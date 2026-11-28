@@ -236,7 +236,14 @@
 
 <!-- ===== BLOK: H3_TIM ===== -->
     <section class="hal" id="hal-tim" data-hal-id="tim" hidden>
+      <div class="wadah tim-tab-wadah">
+        <div class="tab-galeri tab-tim" role="tablist" aria-label="Menu Tim">
+          <button class="tab-tim-btn aktif" type="button" role="tab" data-tim-tab="daftar" aria-selected="true"><svg class="ikon-kecil"><use href="#i-tim"/></svg> Daftar Pemain</button>
+          <button class="tab-tim-btn" type="button" role="tab" data-tim-tab="buku" aria-selected="false"><svg class="ikon-kecil"><use href="#i-dokumen"/></svg> Buku Pemain</button>
+        </div>
+      </div>
       <div class="wadah halaman-isi" id="daftar-tim"><div class="teks-memuat kerangka kerangka-tim" role="status" aria-label="Memuat"><span class="k k-judul-sec"></span><div class="kerangka-pemain"><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div></div></div></div>
+      <div class="wadah halaman-isi buku-pemain" id="buku-pemain" hidden></div>
     </section>
 <!-- ===== AKHIR BLOK: H3_TIM ===== -->
 
@@ -544,6 +551,7 @@
         <div class="kepala-menu">
           <h2 class="judul-section">Data Pemain</h2>
           <div class="aksi-menu">
+            <button class="tombol-garis tombol-kecil" type="button" data-buka-buku><svg class="ikon-kecil"><use href="#i-dokumen"/></svg> Buku Pemain</button>
             <button class="tombol-garis tombol-kecil" type="button" data-muat="m4"><svg class="ikon-kecil"><use href="#i-segar"/></svg> Muat ulang</button>
             <button class="tombol-utama admin-saja" type="button" data-form="pemain" id="btn-tambah-pemain"><svg class="ikon-kecil"><use href="#i-tambah"/></svg> Tambah Pemain</button>
           </div>
@@ -830,6 +838,9 @@
           <label class="field khusus-pemain"><span class="field-label">Label Akademi</span><input class="input" name="LabelAkademi" maxlength="40"></label>
           <label class="field khusus-pemain"><span class="field-label">Tempat Lahir</span><input class="input" name="TempatLahir" maxlength="60"></label>
           <label class="field khusus-pemain"><span class="field-label">Tanggal Lahir</span><input class="input" name="TanggalLahir" type="date"></label>
+          <label class="field khusus-pemain"><span class="field-label">NISN</span><input class="input" name="NISN" inputmode="numeric" maxlength="10" placeholder="10 digit angka"></label>
+          <label class="field khusus-pemain"><span class="field-label">NPG.</span><input class="input" name="NPG" maxlength="30"></label>
+          <label class="field khusus-pemain"><span class="field-label">Posisi Detail (Buku Pemain)</span><input class="input" name="PosisiDetail" maxlength="30" placeholder="Misal: KIPER, STOPPER, STRIKER"></label>
           <label class="field khusus-pemain"><span class="field-label">Urutan</span><input class="input" name="Urutan" type="number" min="0"></label>
           <label class="field khusus-pemain"><span class="field-label">Tinggi Badan (cm)</span><input class="input" name="TinggiBadan" type="number" min="0" step="0.1"></label>
           <label class="field khusus-pemain"><span class="field-label">Berat Badan (kg)</span><input class="input" name="BeratBadan" type="number" min="0" step="0.1"></label>
@@ -1035,6 +1046,33 @@
   </div>
 </div>
 <!-- ===== AKHIR BLOK: MODAL_DOKUMEN ===== -->
+
+<!-- ===== BLOK: BUKU_PEMAIN_MODAL ===== -->
+<div class="modal" id="modal-biodata" hidden>
+  <div class="modal-kotak modal-biodata" role="dialog" aria-modal="true" aria-labelledby="bio-judul">
+    <div class="modal-kepala">
+      <h3 class="modal-judul" id="bio-judul">Biodata Pemain</h3>
+      <div class="aksi-menu">
+        <button class="tombol-garis tombol-kecil" type="button" id="btn-bio-pratinjau"><svg class="ikon-kecil"><use href="#i-mata"/></svg> Pratinjau PDF</button>
+        <button class="tombol-ikon" type="button" data-tutup aria-label="Tutup"><svg class="ikon"><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+    <div class="bio-isi" id="bio-isi"></div>
+  </div>
+</div>
+
+<div class="pratinjau-buku" id="pratinjau-buku" hidden role="dialog" aria-modal="true" aria-label="Pratinjau PDF Buku Pemain">
+  <div class="pv-bar">
+    <button class="tombol-garis tombol-kecil" type="button" data-pv="kembali"><svg class="ikon-kecil"><use href="#i-kiri"/></svg> Kembali ke Daftar Pemain</button>
+    <div class="pv-judul"><b>Pratinjau PDF</b><span id="pv-info"></span></div>
+    <div class="pv-aksi">
+      <button class="tombol-garis tombol-kecil" type="button" data-pv="cetak"><svg class="ikon-kecil"><use href="#i-dokumen"/></svg> Cetak Dokumen</button>
+      <button class="tombol-utama tombol-kecil" type="button" data-pv="unduh"><svg class="ikon-kecil"><use href="#i-unduh"/></svg> Unduh PDF</button>
+    </div>
+  </div>
+  <div class="pv-area" id="pv-area"><div class="pv-halaman" id="pv-halaman"></div></div>
+</div>
+<!-- ===== AKHIR BLOK: BUKU_PEMAIN_MODAL ===== -->
 
 
 <!-- ===== BLOK: MODAL_UMUM ===== -->

@@ -194,7 +194,7 @@ function amati(root) {
 
 function sesiHabis(pesan) {
   if (!S.token) return;
-  S.token = ''; S.pengguna = null; S.wajibGantiPw = false;
+  S.token = ''; S.buku = null; S.pengguna = null; S.wajibGantiPw = false;
   simpanSesi('');
   document.body.classList.remove('peran-pengurus');
   perbaruiNavLogin();
@@ -234,6 +234,7 @@ function rute() {
   const peta = { beranda: 'beranda', jadwal: 'jadwal', tim: 'tim', pemain: 'profil', galeri: 'galeri', prestasi: 'prestasi', kontak: 'kontak', login: 'login' };
   const hal = peta[bagian[0]] || 'beranda';
   S.profilId = hal === 'profil' ? decodeURIComponent(bagian[1] || '') : '';
+  S.timTab = hal === 'tim' && bagian[1] === 'buku' ? 'buku' : 'daftar';
   tampilHal(hal);
 }
 
@@ -256,6 +257,7 @@ function tampilHal(hal) {
 }
 
 function renderHal(hal) {
+  if (hal === 'tim' && S.timTab === 'buku') { renderTim(); return; }
   if (!S.publik) return;
   if (hal === 'beranda') renderBeranda();
   else if (hal === 'jadwal') renderJadwal();
@@ -644,6 +646,8 @@ function pasangPilihBulan() {
 
 // ===== BLOK: H3_TIM =====
 function renderTim() {
+  aturTabTim();
+  if (S.timTab === 'buku') { renderBuku(); return; }
   const html = POSISI.map(function (pos) {
     const isi = S.publik.pemain.filter(function (p) { return p.Posisi === pos; });
     if (!isi.length) return '';
@@ -675,6 +679,356 @@ function renderOfficial() {
     }).join('') + '</div></section>';
 }
 // ===== AKHIR BLOK: H3_TIM =====
+
+// ===== BLOK: BUKU_PEMAIN =====
+// Buku Pemain (menu TIM): rekap sesuai Sheet 1 Excel + biodata per pemain sesuai Sheet 2.
+// Data diambil dari sheet Pemain yang sama lewat bukuPemain() (khusus Admin & Pengurus).
+const NAMA_TIM_BUKU = 'AKADEMI SARANA TALENTA INDONESIA MALUKU UTARA KU 9';
+const BULAN_BUKU = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
+const POSISI_BUKU = { Goalkeepers: 'PG', Defenders: 'BELAKANG', Midfielders: 'TENGAH', Forwards: 'DEPAN' };
+const BARIS_PER_REKAP = 15;
+const BARIS_MIN_REKAP = 12;
+const SKRIP_PDF = [
+  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+];
+
+function ttlBuku(p) {
+  const m = String(p.TanggalLahir || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const tgl = m ? m[3] + ' ' + BULAN_BUKU[Number(m[2]) - 1] + ' ' + m[1] : '';
+  return [String(p.TempatLahir || '').trim().toUpperCase(), tgl].filter(Boolean).join(', ');
+}
+function posisiBuku(p) { return String(p.PosisiDetail || '').trim().toUpperCase() || POSISI_BUKU[p.Posisi] || ''; }
+function selBuku(v) { return v ? esc(v) : '&nbsp;'; }
+function fotoBuku(p) { return (S.buku && S.buku.foto[p.ID]) || urlAman(p.FotoKartu || p.FotoProfil); }
+
+function aturTabTim() {
+  const buku = S.timTab === 'buku';
+  $$('.tab-tim-btn').forEach(function (b) {
+    const aktif = (b.dataset.timTab === 'buku') === buku;
+    b.classList.toggle('aktif', aktif);
+    b.setAttribute('aria-selected', aktif ? 'true' : 'false');
+  });
+  $('#daftar-tim').hidden = buku;
+  $('#buku-pemain').hidden = !buku;
+}
+
+function renderBuku() {
+  const w = $('#buku-pemain');
+  if (!S.token) {
+    S.buku = null;
+    w.innerHTML = '<div class="buku-kunci">' +
+      '<span class="buku-kunci-ikon">' + ikon('i-gembok', 'ikon') + '</span>' +
+      '<h2>Buku Pemain</h2>' +
+      '<p>Buku Pemain berisi data pribadi pemain (NISN, NPG, tempat dan tanggal lahir), sehingga hanya dapat dibuka oleh Admin dan Pengurus ASTI U9.</p>' +
+      '<button class="tombol-utama" type="button" data-buku="login">' + ikon('i-masuk') + ' Login untuk Membuka</button></div>';
+    return;
+  }
+  if (!S.buku) {
+    const baris = '<div class="k-tbaris"><span class="k k-thumb"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div>';
+    w.innerHTML = '<div class="teks-memuat kerangka kerangka-tabel" role="status" aria-label="Memuat">' + baris + baris + baris + baris + '</div>';
+    if (!S.memuatBuku) {
+      S.memuatBuku = panggil('bukuPemain').then(function (d) {
+        S.buku = { data: d || [], pilih: {}, q: '', pos: '', foto: {} };
+        S.buku.data.forEach(function (p) { S.buku.pilih[p.ID] = true; });
+        if (S.timTab === 'buku') renderBuku();
+      }).catch(function (e) {
+        w.innerHTML = '<p class="teks-gagal">Gagal memuat Buku Pemain: ' + esc(e.message) + '</p>';
+      }).finally(function () { S.memuatBuku = null; });
+    }
+    return;
+  }
+  if (!$('.buku-kepala', w)) w.innerHTML = kerangkaBuku();
+  isiTabelBuku();
+}
+
+function kerangkaBuku() {
+  const stat = function (id, ik, label) {
+    return '<div class="buku-stat"><span class="buku-stat-ikon">' + ikon(ik, 'ikon') + '</span><div><b id="' + id + '">0</b><span>' + label + '</span></div></div>';
+  };
+  return '<div class="buku-kepala"><div><p class="buku-sub">' + NAMA_TIM_BUKU + '</p><h2 class="judul-section">Buku Pemain</h2></div>' +
+      '<button class="tombol-garis tombol-kecil" type="button" data-buku="muat">' + ikon('i-segar') + ' Muat ulang</button></div>' +
+    '<div class="buku-statistik">' + stat('bk-total', 'i-tim', 'Pemain Terdaftar') + stat('bk-dipilih', 'i-cek', 'Pemain Dipilih') +
+      stat('bk-nisn', 'i-dokumen', 'NISN Terisi') + stat('bk-foto', 'i-kamera', 'Foto Tersedia') + '</div>' +
+    '<div class="buku-alat">' +
+      '<label class="buku-cari">' + ikon('i-cari') + '<input class="input" id="bk-cari" type="search" placeholder="Cari nama pemain..." autocomplete="off"></label>' +
+      '<select class="input" id="bk-posisi" aria-label="Filter posisi"><option value="">Semua Posisi</option>' +
+        POSISI.map(function (p) { return '<option value="' + p + '">' + p + '</option>'; }).join('') + '</select>' +
+      '<div class="buku-pilih"><button class="tombol-garis tombol-kecil" type="button" data-buku="semua">' + ikon('i-cek') + ' Pilih Semua</button>' +
+      '<button class="tombol-garis tombol-kecil" type="button" data-buku="batal">' + ikon('i-x') + ' Batalkan Semua</button></div></div>' +
+    '<p class="buku-info" id="bk-info"></p>' +
+    '<div class="tabel-wadah"><table class="tabel tabel-buku"><thead><tr>' +
+      '<th class="kolom-cek"><label class="buku-cek"><input type="checkbox" id="bk-cek-semua" aria-label="Pilih semua pemain yang tampil"><span></span></label></th>' +
+      '<th>No.</th><th>Nama Depan Pemain<small>*Sesuai Dapodik</small></th><th>NPG.</th><th>Tgl. Lahir<small>*Tgl / Bln / Thn</small></th>' +
+      '<th>NISN</th><th>Posisi</th><th class="kolom-aksi">Detail</th></tr></thead><tbody id="bk-tabel"></tbody></table></div>' +
+    '<div class="buku-aksi"><span class="buku-aksi-info" id="bk-aksi-info"></span>' +
+      '<button class="tombol-garis" type="button" data-buku="cetak">' + ikon('i-dokumen') + ' Cetak</button>' +
+      '<button class="tombol-garis" type="button" data-buku="unduh">' + ikon('i-unduh') + ' Unduh PDF</button>' +
+      '<button class="tombol-utama" type="button" data-buku="pratinjau">' + ikon('i-mata') + ' Pratinjau PDF</button></div>';
+}
+
+function bukuTampil() {
+  const b = S.buku;
+  return b.data.filter(function (p) {
+    return cocokCari(p.NamaLengkap + ' ' + (p.NISN || '') + ' ' + (p.NomorPunggung || ''), b.q) && (!b.pos || p.Posisi === b.pos);
+  });
+}
+function bukuDipilih() { return S.buku ? S.buku.data.filter(function (p) { return S.buku.pilih[p.ID]; }) : []; }
+
+function isiTabelBuku() {
+  const b = S.buku, isi = bukuTampil(), dipilih = bukuDipilih();
+  $('#bk-tabel').innerHTML = isi.length ? isi.map(function (p, i) {
+    const cek = !!b.pilih[p.ID];
+    return '<tr class="' + (cek ? 'terpilih' : '') + '">' +
+      sel('Pilih', '<label class="buku-cek"><input type="checkbox" data-buku-cek="' + esc(p.ID) + '"' + (cek ? ' checked' : '') + ' aria-label="Pilih ' + esc(p.NamaLengkap) + '"><span></span></label>', 'kolom-cek') +
+      sel('No.', (i + 1) + '.') +
+      sel('Nama', '<strong>' + esc(String(p.NamaLengkap || '').toUpperCase()) + '</strong>') +
+      sel('NPG.', esc(p.NPG || '-')) +
+      sel('Tgl. Lahir', esc(ttlBuku(p) || '-')) +
+      sel('NISN', esc(p.NISN || '-')) +
+      sel('Posisi', esc(posisiBuku(p) || '-')) +
+      sel('', '<button class="tombol-garis tombol-kecil" type="button" data-buku-detail="' + esc(p.ID) + '">' + ikon('i-mata') + ' Detail</button>', 'kolom-aksi') + '</tr>';
+  }).join('') : tdKosong(8, b.data.length ? 'Tidak ada pemain yang cocok' : 'Belum ada pemain aktif');
+
+  $('#bk-total').textContent = b.data.length;
+  $('#bk-dipilih').textContent = dipilih.length;
+  $('#bk-nisn').textContent = b.data.filter(function (p) { return p.NISN; }).length + '/' + b.data.length;
+  $('#bk-foto').textContent = b.data.filter(function (p) { return p.FotoKartu || p.FotoProfil; }).length + '/' + b.data.length;
+  $('#bk-info').innerHTML = '<b>' + b.data.length + '</b> Pemain Terdaftar <span class="buku-pemisah">|</span> <b>' + dipilih.length + '</b> Pemain Dipilih';
+  $('#bk-aksi-info').textContent = dipilih.length ? dipilih.length + ' pemain akan dicetak' : 'Belum ada pemain dipilih';
+
+  const semua = $('#bk-cek-semua');
+  const nTampilDipilih = isi.filter(function (p) { return b.pilih[p.ID]; }).length;
+  semua.checked = isi.length > 0 && nTampilDipilih === isi.length;
+  semua.indeterminate = nTampilDipilih > 0 && nTampilDipilih < isi.length;
+  $$('[data-buku="pratinjau"], [data-buku="cetak"], [data-buku="unduh"]').forEach(function (btn) { btn.disabled = !dipilih.length; });
+}
+
+// ---------- Susunan dokumen (A4) ----------
+function halamanRekap(daftar) {
+  const total = Math.max(daftar.length, BARIS_MIN_REKAP);
+  const halaman = [];
+  for (let awal = 0; awal < total; awal += BARIS_PER_REKAP) {
+    let baris = '';
+    for (let i = awal; i < Math.min(total, awal + BARIS_PER_REKAP); i++) {
+      const p = daftar[i];
+      baris += '<tr><td class="bk-c">' + (i + 1) + '.</td>' +
+        (p ? '<td class="bk-nama">' + selBuku(String(p.NamaLengkap || '').toUpperCase()) + '</td><td class="bk-c">' + selBuku(p.NPG) + '</td><td>' + selBuku(ttlBuku(p)) +
+          '</td><td class="bk-c">' + selBuku(p.NISN) + '</td><td>' + selBuku(posisiBuku(p)) + '</td>'
+          : '<td></td><td></td><td></td><td></td><td></td>') + '</tr>';
+    }
+    halaman.push('<section class="a4 a4-lanskap"><div class="bk-judul">' + NAMA_TIM_BUKU + '</div>' +
+      '<div class="bk-subjudul">NAMA PEMAIN</div>' +
+      '<table class="bk-rekap"><colgroup><col style="width:5%"><col style="width:28.3%"><col style="width:8.4%"><col style="width:26.7%"><col style="width:13.3%"><col style="width:18.3%"></colgroup>' +
+      '<thead><tr><th>NO</th><th>NAMA DEPAN PEMAIN<br>*SESUAI DAPODIK</th><th>NPG.</th><th>TGL. LAHIR<br>*TGL / BLN / THN</th><th>NISN</th><th>POSISI<br>(*PG / BELAKANG / TENGAH / DEPAN)</th></tr></thead>' +
+      '<tbody>' + baris + '</tbody></table></section>');
+  }
+  return halaman;
+}
+
+function halamanBiodata(p) {
+  const foto = fotoBuku(p);
+  const baris = function (label, nilai) { return '<tr><th>' + label + '</th><td>' + selBuku(nilai) + '</td></tr>'; };
+  return '<section class="a4 a4-potret">' +
+    '<table class="bk-tim"><tr><th>NAMA TEAM</th><td>' + NAMA_TIM_BUKU + '</td></tr></table>' +
+    '<div class="bk-bio-judul">BIODATA PEMAIN</div>' +
+    '<div class="bk-bio"><table class="bk-bio-data">' +
+      baris('NAMA LENGKAP', String(p.NamaLengkap || '').toUpperCase()) +
+      baris('POSISI', posisiBuku(p)) +
+      baris('NISN', p.NISN) +
+      baris('TEMPAT TGL LAHIR', ttlBuku(p)) +
+      baris('NOMOR PUNGGUNG', p.NomorPunggung) + '</table>' +
+    '<div class="bk-foto">' + (foto ? '<div class="bk-foto-img" role="img" aria-label="Foto ' + esc(p.NamaLengkap) + '" style="background-image:url(\'' + esc(foto) + '\')"></div>' : '<span>FOTO<br>(3x4)</span>') + '</div></div>' +
+    '</section>';
+}
+
+function susunDokumenBuku(daftar) {
+  return halamanRekap(daftar).concat(daftar.map(halamanBiodata)).join('');
+}
+
+function skalaHalaman(wadah) {
+  const lebar = wadah.clientWidth - 24;
+  $$('.a4', wadah).forEach(function (h) {
+    h.style.zoom = '';
+    const asli = h.offsetWidth;
+    h.style.zoom = asli > lebar ? String(Math.max(0.2, lebar / asli)) : '';
+  });
+}
+
+// ---------- Detail biodata (modal) ----------
+function bukaBiodata(id) {
+  const p = S.buku && S.buku.data.find(function (x) { return x.ID === id; });
+  if (!p) return;
+  S.bukuDetail = p;
+  $('#bio-judul').textContent = 'Biodata: ' + p.NamaLengkap;
+  $('#bio-isi').innerHTML = halamanBiodata(p);
+  bukaModal('modal-biodata');
+  skalaHalaman($('#bio-isi'));
+}
+
+// ---------- Pratinjau, cetak, unduh PDF ----------
+async function bukaPratinjauBuku(daftar) {
+  daftar = daftar || bukuDipilih();
+  if (!daftar.length) { toast('Pilih minimal satu pemain terlebih dahulu.', 'gagal'); return false; }
+  S.pvDaftar = daftar;
+  const ov = $('#pratinjau-buku');
+  ov.hidden = false;
+  document.documentElement.classList.add('pv-buka');
+  document.body.classList.add('modal-terbuka');
+  const nRekap = Math.ceil(Math.max(daftar.length, BARIS_MIN_REKAP) / BARIS_PER_REKAP);
+  $('#pv-info').textContent = daftar.length + ' pemain • ' + (nRekap + daftar.length) + ' halaman A4';
+  $('#pv-halaman').innerHTML = '<p class="pv-memuat">Menyiapkan dokumen dan foto pemain...</p>';
+  const perlu = daftar.filter(function (p) { return (p.FotoKartu || p.FotoProfil) && S.buku.foto[p.ID] === undefined; }).map(function (p) { return p.ID; });
+  for (let i = 0; i < perlu.length; i += 20) {
+    const kelompok = perlu.slice(i, i + 20);
+    try {
+      const f = await panggil('fotoBukuPemain', kelompok);
+      kelompok.forEach(function (id) { S.buku.foto[id] = (f && f[id]) || ''; });
+    } catch (e) { toast('Sebagian foto pemain gagal dimuat.', 'gagal'); }
+  }
+  if (ov.hidden) return false;
+  $('#pv-halaman').innerHTML = susunDokumenBuku(daftar);
+  await tungguGambar($('#pv-halaman'));
+  skalaHalaman($('#pv-area'));
+  return true;
+}
+
+function tutupPratinjauBuku() {
+  $('#pratinjau-buku').hidden = true;
+  $('#pv-halaman').innerHTML = '';
+  document.documentElement.classList.remove('pv-buka');
+  if (!S.modalTerbuka.length) document.body.classList.remove('modal-terbuka');
+}
+
+function tungguGambar(wadah) {
+  return Promise.all($$('.bk-foto-img', wadah).map(function (el) {
+    const m = /url\(["']?(.*?)["']?\)/.exec(el.style.backgroundImage || '');
+    if (!m) return Promise.resolve();
+    return new Promise(function (ok) { const img = new Image(); img.onload = img.onerror = ok; img.src = m[1]; });
+  }));
+}
+
+function cetakBuku() {
+  $$('#pv-halaman .a4').forEach(function (h) { h.dataset.zoom = h.style.zoom; h.style.zoom = ''; });
+  const kembali = function () {
+    $$('#pv-halaman .a4').forEach(function (h) { h.style.zoom = h.dataset.zoom || ''; });
+    window.removeEventListener('afterprint', kembali);
+  };
+  window.addEventListener('afterprint', kembali);
+  setTimeout(function () { window.print(); setTimeout(kembali, 800); }, 60);
+}
+
+const skripTermuat = {};
+function muatSkrip(url) {
+  if (!skripTermuat[url]) {
+    skripTermuat[url] = new Promise(function (ok, gagalMuat) {
+      const s = document.createElement('script');
+      s.src = url;
+      s.onload = ok;
+      s.onerror = function () { delete skripTermuat[url]; gagalMuat(new Error('Pustaka PDF gagal dimuat. Periksa koneksi internet.')); };
+      document.head.appendChild(s);
+    });
+  }
+  return skripTermuat[url];
+}
+
+function simpanBlob(blob, nama) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nama;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+}
+
+async function unduhPdfBuku(btn) {
+  if (btn) tombolMemuat(btn, true);
+  const render = document.createElement('div');
+  render.className = 'pv-render';
+  try {
+    for (const u of SKRIP_PDF) await muatSkrip(u);
+    const halaman = $$('#pv-halaman .a4');
+    if (!halaman.length) throw new Error('Dokumen belum siap.');
+    document.body.appendChild(render);
+    const jsPDF = window.jspdf.jsPDF;
+    let pdf = null;
+    for (let i = 0; i < halaman.length; i++) {
+      const salinan = halaman[i].cloneNode(true);
+      salinan.style.zoom = '';
+      render.innerHTML = '';
+      render.appendChild(salinan);
+      await tungguGambar(render);
+      const lanskap = salinan.classList.contains('a4-lanskap');
+      const kanvas = await window.html2canvas(salinan, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+      const ori = lanskap ? 'landscape' : 'portrait';
+      if (!pdf) pdf = new jsPDF({ orientation: ori, unit: 'mm', format: 'a4', compress: true });
+      else pdf.addPage('a4', ori);
+      pdf.addImage(kanvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, lanskap ? 297 : 210, lanskap ? 210 : 297);
+    }
+    const d = new Date();
+    const tgl = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    simpanBlob(pdf.output('blob'), 'Buku-Pemain-ASTI-U9-' + tgl + '.pdf');
+    toast('PDF Buku Pemain berhasil dibuat.', 'sukses');
+  } catch (err) { gagal(err); }
+  finally { render.remove(); if (btn) tombolMemuat(btn, false); }
+}
+
+function pasangBuku() {
+  $$('.tab-tim-btn').forEach(function (b) {
+    b.addEventListener('click', function () { pergi(b.dataset.timTab === 'buku' ? 'tim/buku' : 'tim'); });
+  });
+  const w = $('#buku-pemain');
+  w.addEventListener('click', function (e) {
+    const detail = e.target.closest('[data-buku-detail]');
+    if (detail) { bukaBiodata(detail.dataset.bukuDetail); return; }
+    const a = e.target.closest('[data-buku]');
+    if (!a || a.disabled) return;
+    const k = a.dataset.buku;
+    if (k === 'login') { try { sessionStorage.setItem('astiLanjut', 'tim/buku'); } catch (er) { /* abaikan */ } pergi('login'); }
+    else if (k === 'muat') { S.buku = null; renderBuku(); }
+    else if (k === 'semua') { bukuTampil().forEach(function (p) { S.buku.pilih[p.ID] = true; }); isiTabelBuku(); }
+    else if (k === 'batal') { S.buku.pilih = {}; isiTabelBuku(); }
+    else if (k === 'pratinjau') bukaPratinjauBuku();
+    else if (k === 'cetak') bukaPratinjauBuku().then(function (ok) { if (ok) cetakBuku(); });
+    else if (k === 'unduh') bukaPratinjauBuku().then(function (ok) { if (ok) unduhPdfBuku($('[data-pv="unduh"]')); });
+  });
+  w.addEventListener('change', function (e) {
+    const c = e.target.closest('[data-buku-cek]');
+    if (c) {
+      if (c.checked) S.buku.pilih[c.dataset.bukuCek] = true; else delete S.buku.pilih[c.dataset.bukuCek];
+      isiTabelBuku();
+    } else if (e.target.id === 'bk-cek-semua') {
+      const on = e.target.checked;
+      bukuTampil().forEach(function (p) { if (on) S.buku.pilih[p.ID] = true; else delete S.buku.pilih[p.ID]; });
+      isiTabelBuku();
+    } else if (e.target.id === 'bk-posisi') { S.buku.pos = e.target.value; isiTabelBuku(); }
+  });
+  const cari = jeda(function () { if (S.buku) { S.buku.q = $('#bk-cari').value.trim(); isiTabelBuku(); } }, 200);
+  w.addEventListener('input', function (e) { if (e.target.id === 'bk-cari') cari(); });
+
+  $('#pratinjau-buku').addEventListener('click', function (e) {
+    const a = e.target.closest('[data-pv]');
+    if (!a || a.disabled) return;
+    if (a.dataset.pv === 'kembali') tutupPratinjauBuku();
+    else if (a.dataset.pv === 'cetak') cetakBuku();
+    else if (a.dataset.pv === 'unduh') unduhPdfBuku(a);
+  });
+  $('#btn-bio-pratinjau').addEventListener('click', function () {
+    const p = S.bukuDetail;
+    tutupModal('modal-biodata');
+    if (p) bukaPratinjauBuku([p]);
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-buka-buku]')) pergi('tim/buku');
+  });
+  window.addEventListener('resize', jeda(function () {
+    if (!$('#pratinjau-buku').hidden) skalaHalaman($('#pv-area'));
+    if (!$('#modal-biodata').hidden) skalaHalaman($('#bio-isi'));
+  }, 150));
+}
+// ===== AKHIR BLOK: BUKU_PEMAIN =====
 
 
 // ===== BLOK: H3_PROFIL_PEMAIN =====
@@ -881,7 +1235,9 @@ function kirimLogin(e) {
     $('#form-login').reset();
     perbaruiNavLogin();
     toast('Selamat datang, ' + hasil.pengguna.NamaLengkap + '.', 'sukses');
-    pergi('admin/m1');
+    let lanjut = '';
+    try { lanjut = sessionStorage.getItem('astiLanjut') || ''; sessionStorage.removeItem('astiLanjut'); } catch (er) { lanjut = ''; }
+    pergi(lanjut && !hasil.pengguna.harusGantiPassword ? lanjut : 'admin/m1');
   }).catch(function (err) { gagal(err); muatCaptcha(); })
     .finally(function () { tombolMemuat(btn, false); });
 }
@@ -1150,7 +1506,7 @@ async function simpanForm(e) {
         (S.data.SorotanPertandingan || []).forEach(function (s) { if (s.ID !== hasil.ID) s.Aktif = 'Tidak'; });
         upsert(tabel, hasil);
       } else upsert(tabel, hasil);
-      if (tabel === 'Pemain') S.data.matriks = null;
+      if (tabel === 'Pemain') { S.data.matriks = null; S.buku = null; }
       tandaiKotor();
       tutupModal('modal-form');
       toast('Data berhasil disimpan.', 'sukses');
@@ -1167,7 +1523,7 @@ async function hapusData(tabel, id) {
   try {
     await panggil(info.hapus, id);
     S.data[tabel] = (S.data[tabel] || []).filter(function (r) { return r.ID !== id; });
-    if (tabel === 'Pemain') { S.data.matriks = null; S.data.PenghargaanPemain = null; }
+    if (tabel === 'Pemain') { S.data.matriks = null; S.data.PenghargaanPemain = null; S.buku = null; }
     if (tabel === 'SorotanPertandingan') S.data.PenghargaanPemain = (S.data.PenghargaanPemain || []).filter(function (x) { return x.SorotanID !== id; });
     if (tabel === 'JenisDokumen') S.data.matriks = null;
     tandaiKotor();
@@ -1674,7 +2030,7 @@ function kirimGantiPw(e) {
 
 function keluar() {
   const t = S.token;
-  S.token = ''; S.pengguna = null; S.pilihan = null; S.data = {}; S.dashboard = null; S.wajibGantiPw = false;
+  S.token = ''; S.buku = null; S.pengguna = null; S.pilihan = null; S.data = {}; S.dashboard = null; S.wajibGantiPw = false;
   simpanSesi('');
   document.body.classList.remove('peran-pengurus');
   perbaruiNavLogin();
@@ -1692,6 +2048,7 @@ const RENDER_MENU = {
 };
 
 function pasangEvent() {
+  pasangBuku();
 
   $('#btn-burger').addEventListener('click', function () {
     const h = $('#situs-header');
