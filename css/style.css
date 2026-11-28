@@ -2468,7 +2468,7 @@ html[data-tema="gelap"] .pratinjau-buku { background: #0F0C13; }
 .bk-rekap td { height: 7mm; font-size: 9.5pt; line-height: 1.3; }
 .bk-rekap tbody tr:nth-child(even) td { background: #FAF8FC; }
 .bk-rekap td.bk-c { text-align: center; }
-.bk-rekap td.bk-nama { color: #C00000; font-weight: 600; }
+.bk-rekap td.bk-nama { font-weight: 600; }
 
 .bk-tim th, .bk-tim td { height: 10mm; padding: 0 4mm; vertical-align: middle; font-family: 'Oswald', Arial, sans-serif; letter-spacing: .6px; }
 .bk-tim th { width: 27%; background: linear-gradient(135deg, #F08CC6 0%, #E879B9 50%, #DB5AA2 100%); color: #fff; font-weight: 700; font-size: 11.5pt; text-align: center; }
@@ -2493,6 +2493,9 @@ html[data-tema="gelap"] .tabel-buku .bk-umur { color: #F6B4D9; }
 .bk-rekap th { overflow-wrap: normal; word-wrap: normal; }
 .bk-rekap td { padding-top: 1mm; padding-bottom: 1mm; }
 .bk-rekap .bk-umur { display: block; margin-top: .5mm; font-size: 7.5pt; font-weight: 600; color: #8A8094; line-height: 1.15; }
+/* Status pemain Pinjaman (tidak tampil di halaman publik, tetap ada di Buku Pemain) */
+.badge-pinjam { background: #FFF3D6; color: #A86A00; }
+html[data-tema="gelap"] .badge-pinjam { background: rgba(245, 181, 74, .16); color: #F5C46E; }
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }

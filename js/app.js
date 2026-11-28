@@ -797,7 +797,7 @@ function isiTabelBuku() {
     return '<tr class="' + (cek ? 'terpilih' : '') + '">' +
       sel('Pilih', '<label class="buku-cek"><input type="checkbox" data-buku-cek="' + esc(p.ID) + '"' + (cek ? ' checked' : '') + ' aria-label="Pilih ' + esc(p.NamaLengkap) + '"><span></span></label>', 'kolom-cek') +
       sel('No.', (i + 1) + '.') +
-      sel('Nama', '<strong>' + esc(String(p.NamaLengkap || '').toUpperCase()) + '</strong>') +
+      sel('Nama', '<strong>' + esc(String(p.NamaLengkap || '').toUpperCase()) + '</strong>' + (p.TimUtama === 'Pinjaman' ? ' <span class="badge-status badge-pinjam">Pinjaman</span>' : '')) +
       sel('Nomor Punggung', esc(p.NomorPunggung || '-'), 'kolom-tengah') +
       sel('Tempat, Tgl. Lahir', esc(ttlBuku(p) || '-') + (umurBuku(p) ? '<small class="bk-umur">' + umurBuku(p) + '</small>' : '')) +
       sel('NISN', esc(p.NISN || '-')) +
@@ -1703,7 +1703,7 @@ function renderM4() {
     const link = urlAman(p.LinkProfilEksternal);
     return '<tr>' + sel('Foto', thumb(p.FotoKartu || p.FotoProfil)) + sel('No', '<strong>' + esc(p.NomorPunggung) + '</strong>') +
       sel('Nama', esc(p.NamaLengkap)) + sel('Posisi', esc(p.Posisi)) + sel('Umur', p.Umur ? esc(p.Umur) + ' thn' : '-') +
-      sel('Tim Utama', badgeYa(p.TimUtama)) +
+      sel('Tim Utama', p.TimUtama === 'Pinjaman' ? '<span class="badge-status badge-pinjam">Pinjaman</span>' : badgeYa(p.TimUtama)) +
       sel('Link Profil', link ? '<a class="link-status link-ada" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + ikon('i-tautan') + 'Terisi</a>' : '<span class="link-status link-kosong">Belum diisi</span>') +
       sel('Status', badgeYa(p.Status)) + sel('', tombolAksi('Pemain', p.ID, { adminSaja: true }), 'kolom-aksi') + '</tr>';
   }).join('') : tdKosong(9, d.length ? 'Tidak ada pemain yang cocok' : 'Belum ada data');
