@@ -1242,7 +1242,7 @@ function daftarLampiran(daftar) {
   const hasil = [];
   urutJenis.forEach(function (jenis) {
     daftar.forEach(function (p) {
-      (p.Lampiran || []).forEach(function (l) { if (l.Jenis === jenis && l.DokID) hasil.push({ p: p, jenis: jenis, dokId: l.DokID }); });
+      (p.Lampiran || []).forEach(function (l) { if (l.Jenis === jenis && l.DokID) hasil.push({ p: p, jenis: jenis, dokId: l.DokID, tipe: l.Tipe }); });
     });
   });
   return hasil;
@@ -1275,7 +1275,7 @@ function kanvasKosong(c) {
     const d = g.getImageData(0, 0, k.width, k.height).data;
     let isi = 0;
     for (let i = 0; i < d.length; i += 4) if (d[i] < 235 || d[i + 1] < 235 || d[i + 2] < 235) isi++;
-    return isi < (d.length / 4) * 0.002;
+    return isi < (d.length / 4) * 0.005;
   } catch (e) { return false; }
 }
 
@@ -1283,12 +1283,14 @@ function kanvasKosong(c) {
 async function halamanDariServer(dokId) {
   const f = await panggil('gambarDokumen', dokId);
   const g = await kecilkanGambar('data:' + f.mime + ';base64,' + f.base64, 1800);
+  if (g) g.sumber = 'server';
   return g ? [g] : [];
 }
 
 // Ubah file dokumen (PDF / JPG / PNG) menjadi gambar per halaman.
 async function halamanDokumen(f, dokId) {
   if (f.mime === 'application/pdf') {
+    if (S.buku.paksaServer && S.buku.paksaServer[dokId]) return halamanDariServer(dokId);
     try {
       const hasil = await renderPdfBrowser(f);
       if (hasil.length && !hasil.some(function (h) { return h.kosong; })) return hasil;
@@ -1332,7 +1334,7 @@ async function siapkanLampiran(items, lapor) {
     while (antre.length) {
       const id = antre.shift();
       try { S.buku.lampiran[id] = await halamanDokumen(await panggil('bukaDokumen', id), id); }
-      catch (e) { S.buku.lampiran[id] = []; console.error('Lampiran ' + id + ': ' + e.message); }
+      catch (e) { S.buku.lampiran[id] = []; console.error('Lampiran ' + id + ': ' + e.message); toast('Lampiran ' + id + ' gagal dimuat: ' + e.message, 'gagal'); }
       selesai++;
       if (lapor) lapor(selesai, perlu.length);
     }
@@ -1348,7 +1350,8 @@ function halamanLampiranHtml(items) {
       html += '<section class="a4 bk-lampiran ' + (h.w > h.h ? 'a4-lanskap' : 'a4-potret') + '">' +
         '<div class="bk-lampiran-kepala"><span class="bk-lampiran-jenis">LAMPIRAN · ' + esc(it.jenis) + '</span>' +
         '<b>' + esc(String(it.p.NamaLengkap || '').toUpperCase()) + '</b>' +
-        (hal.length > 1 ? '<span class="bk-lampiran-hal">Hal. ' + (i + 1) + '/' + hal.length + '</span>' : '') + '</div>' +
+        (hal.length > 1 ? '<span class="bk-lampiran-hal">Hal. ' + (i + 1) + '/' + hal.length + '</span>' : '') +
+        (i === 0 && h.sumber !== 'server' && /pdf/i.test(it.tipe || 'PDF') ? '<button class="pv-render-server" type="button" data-render-server="' + esc(it.dokId) + '" title="Pakai gambar dari Google Drive bila halaman ini tampil kosong">' + ikon('i-segar') + ' Tampil kosong? Muat ulang dari Drive</button>' : '') + '</div>' +
         '<div class="bk-lampiran-isi"><img src="' + h.src + '" alt="' + esc(it.jenis + ' ' + it.p.NamaLengkap) + '"></div></section>';
     });
   });
@@ -1405,6 +1408,22 @@ function lampiranPdf(pdf, items) {
   });
 }
 
+// Paksa satu dokumen dirender oleh Google Drive (server), lalu susun ulang halaman lampiran.
+async function muatUlangDariDrive(dokId, btn) {
+  tombolMemuat(btn, true);
+  try {
+    S.buku.paksaServer = S.buku.paksaServer || {};
+    S.buku.paksaServer[dokId] = true;
+    const hal = await halamanDariServer(dokId);
+    if (!hal.length) throw new Error('Gambar dari Google Drive kosong.');
+    S.buku.lampiran[dokId] = hal;
+    $$('#pv-halaman .bk-lampiran').forEach(function (el) { el.remove(); });
+    $('#pv-halaman').insertAdjacentHTML('beforeend', halamanLampiranHtml(S.pvLampiran || []));
+    skalaHalaman($('#pv-area'));
+    toast('Lampiran dimuat ulang dari Google Drive.', 'sukses');
+  } catch (err) { gagal(err); tombolMemuat(btn, false); }
+}
+
 function pasangBuku() {
   $$('.tab-tim-btn').forEach(function (b) {
     b.addEventListener('click', function () { pergi(b.dataset.timTab === 'buku' ? 'tim/buku' : 'tim'); });
@@ -1440,6 +1459,8 @@ function pasangBuku() {
   w.addEventListener('input', function (e) { if (e.target.id === 'bk-cari') cari(); });
 
   $('#pratinjau-buku').addEventListener('click', function (e) {
+    const rs = e.target.closest('[data-render-server]');
+    if (rs) { muatUlangDariDrive(rs.dataset.renderServer, rs); return; }
     const a = e.target.closest('[data-pv]');
     if (!a || a.disabled) return;
     if (a.dataset.pv === 'kembali') tutupPratinjauBuku();
