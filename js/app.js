@@ -1918,6 +1918,88 @@ function pratinjau(field, url) {
   if (u) img.src = u; else img.removeAttribute('src');
 }
 
+// ===== BLOK: KOMPRES_UNGGAH =====
+// File di atas batas (5 MB) otomatis dikompres di browser sebelum diunggah.
+// PDF: tiap halaman dirender ulang sebagai gambar JPEG lalu disusun kembali menjadi PDF
+// (kualitas diturunkan bertahap sampai ukurannya <= batas). File di bawah batas tidak diubah.
+const SKRIP_PDFLIB = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+function batasUnggah() { return (S.maksMB || 5) * 1024 * 1024; }
+function ukuranMB(b) { return (b / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB'; }
+function gantiEkstensi(n, ext) { return String(n || 'file').replace(/\.[^.]+$/, '') + '.' + ext; }
+
+async function kompresBilaPerlu(file, lapor) {
+  const maks = batasUnggah();
+  if (!file || file.size <= maks) return file;
+  if (file.type === 'application/pdf') return kompresPdf(file, maks, lapor);
+  if (/^image\/(jpeg|png|webp)$/.test(file.type)) return kompresGambar(file, maks, lapor);
+  return file;
+}
+
+async function kompresGambar(file, maks, lapor) {
+  if (lapor) lapor('Mengompres gambar...');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise(function (ok, tolak) {
+      const i = new Image();
+      i.onload = function () { ok(i); };
+      i.onerror = function () { tolak(new Error('Gambar tidak bisa dibaca untuk dikompres.')); };
+      i.src = url;
+    });
+    const png = file.type === 'image/png';
+    const tipe = png ? 'image/png' : 'image/jpeg';
+    const tahap = [[3200, 0.85], [2600, 0.8], [2200, 0.75], [1800, 0.7], [1400, 0.65], [1100, 0.6]];
+    for (const t of tahap) {
+      const s = Math.min(1, t[0] / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      const g = c.getContext('2d');
+      if (!png) { g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); }
+      g.drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise(function (ok) { c.toBlob(ok, tipe, t[1]); });
+      if (blob && blob.size <= maks) return new File([blob], gantiEkstensi(file.name, png ? 'png' : 'jpg'), { type: tipe });
+    }
+  } finally { URL.revokeObjectURL(url); }
+  throw new Error('Gambar masih lebih dari ' + (S.maksMB || 5) + ' MB setelah dikompres. Gunakan gambar yang lebih kecil.');
+}
+
+async function kompresPdf(file, maks, lapor) {
+  if (lapor) lapor('Menyiapkan kompres PDF...');
+  const lib = await muatPdfJs();
+  await muatSkrip(SKRIP_PDFLIB);
+  const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  try {
+    const n = doc.numPages;
+    const tahap = [[150, 0.8], [120, 0.72], [100, 0.65], [85, 0.58], [72, 0.5]];
+    for (let k = 0; k < tahap.length; k++) {
+      const dpi = tahap[k][0], kualitas = tahap[k][1];
+      const pdf = await window.PDFLib.PDFDocument.create();
+      for (let i = 1; i <= n; i++) {
+        if (lapor) lapor('Mengompres PDF ' + i + '/' + n + (k ? ' (tahap ' + (k + 1) + ')' : '') + '...');
+        const hal = await doc.getPage(i);
+        const v1 = hal.getViewport({ scale: 1 });
+        const vp = hal.getViewport({ scale: dpi / 72 });
+        const c = document.createElement('canvas');
+        c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+        const g = c.getContext('2d');
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+        await hal.render({ canvasContext: g, canvas: c, viewport: vp }).promise;
+        if (k === 0 && kanvasKosong(c)) {
+          throw new Error('PDF ini tidak bisa dikompres otomatis (halaman ' + i + ' terbaca kosong di browser). Perkecil file dengan aplikasi lain, misalnya ilovepdf.com, lalu unggah lagi.');
+        }
+        const jpg = await new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', kualitas); });
+        const gambar = await pdf.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
+        const halBaru = pdf.addPage([v1.width, v1.height]);
+        halBaru.drawImage(gambar, { x: 0, y: 0, width: v1.width, height: v1.height });
+        c.width = c.height = 0;
+      }
+      const blob = new Blob([await pdf.save()], { type: 'application/pdf' });
+      if (blob.size <= maks) return new File([blob], file.name, { type: 'application/pdf' });
+    }
+  } finally { try { await doc.destroy(); } catch (e) { /* abaikan */ } }
+  throw new Error('PDF masih lebih dari ' + (S.maksMB || 5) + ' MB setelah dikompres. Kurangi jumlah halamannya lalu unggah lagi.');
+}
+// ===== AKHIR BLOK: KOMPRES_UNGGAH =====
+
 function bacaFile(file) {
   return new Promise(function (resolve, reject) {
     if (file.size > S.maksMB * 1024 * 1024) { reject(new Error('Ukuran file maksimal ' + S.maksMB + ' MB.')); return; }
@@ -1939,6 +2021,7 @@ async function simpanForm(e) {
   const form = e.target;
   if (!cekWajib(form)) return;
   const btn = $('button[type="submit"]', form);
+  const labelAsli = btn.innerHTML;
   tombolMemuat(btn, true);
   try {
     if (form.id === 'form-pengguna') await simpanPenggunaForm(form);
@@ -1955,7 +2038,7 @@ async function simpanForm(e) {
       if (tabel === 'Galeri' && data.Tipe === 'Video' && !embedVideo(data.LinkURL)) throw new Error('Link Video harus link YouTube, Google Drive, atau file .mp4/.webm.');
       const files = {};
       for (const inp of $$('.input-file[data-file]', form)) {
-        if (inp.files && inp.files[0]) files[inp.dataset.file] = await bacaFile(inp.files[0]);
+        if (inp.files && inp.files[0]) files[inp.dataset.file] = await bacaFile(await kompresBilaPerlu(inp.files[0], function (t) { btn.textContent = t; }));
       }
       const hasil = await panggil(form.dataset.fungsi, data, Object.keys(files).length ? files : null);
       if (tabel === 'JenisDokumen') S.data.matriks = null;
@@ -1970,7 +2053,7 @@ async function simpanForm(e) {
       muatMenu(form.dataset.menu, false);
     }
   } catch (err) { gagal(err); }
-  finally { tombolMemuat(btn, false); }
+  finally { btn.innerHTML = labelAsli; tombolMemuat(btn, false); }
 }
 
 async function hapusData(tabel, id) {
@@ -2211,14 +2294,19 @@ async function unggahDokumen() {
   const inp = $('#dok-file');
   if (!inp.files || !inp.files[0]) { toast('Pilih file dokumen terlebih dahulu.', 'gagal'); return; }
   const btn = $('#btn-dok-unggah');
+  const labelAsli = btn.innerHTML;
   tombolMemuat(btn, true);
   try {
-    const file = await bacaFile(inp.files[0]);
+    const asli = inp.files[0];
+    const kecil = await kompresBilaPerlu(asli, function (t) { btn.textContent = t; });
+    if (kecil !== asli) toast('File dikompres dari ' + ukuranMB(asli.size) + ' menjadi ' + ukuranMB(kecil.size) + '.', 'info');
+    btn.textContent = 'Mengunggah...';
+    const file = await bacaFile(kecil);
     const hasil = await panggil('unggahDokumen', S.dokAktif.pemainId, S.dokAktif.jenisId, file);
     perbaruiDokumen(hasil);
     toast('Dokumen berhasil diunggah.', 'sukses');
   } catch (err) { gagal(err); }
-  finally { tombolMemuat(btn, false); }
+  finally { btn.innerHTML = labelAsli; tombolMemuat(btn, false); }
 }
 
 async function verifikasiDokumen(status) {
