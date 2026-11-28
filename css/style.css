@@ -2515,6 +2515,15 @@ html[data-tema="gelap"] .badge-pinjam { background: rgba(245, 181, 74, .16); col
 .bk-rekap td.bk-dok { white-space: nowrap; }
 .bk-rekap td.bk-dok .bk-ya { color: #1E824C; }
 .bk-rekap td.bk-dok .bk-belum { color: #8A8094; }
+/* Kotak ceklist dokumen (Akta | KK) */
+.dok-status { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.dok-pemisah { color: #AAA2B4; font-weight: 400; }
+.dok-cek { position: relative; display: inline-block; width: 16px; height: 16px; border: 1.5px solid #8A8094; border-radius: 3px; background: #fff; vertical-align: middle; flex-shrink: 0; }
+.dok-cek svg { position: absolute; left: -1px; top: -3px; width: 19px; height: 19px; fill: none; stroke: #D63040; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+html[data-tema="gelap"] .tabel-buku .dok-cek { background: #fff; }
+.bk-rekap .dok-cek { width: 3.6mm; height: 3.6mm; border-width: 1px; border-radius: .7mm; }
+.bk-rekap .dok-cek svg { left: -.3mm; top: -.8mm; width: 4.4mm; height: 4.4mm; }
+.bk-rekap .dok-status { gap: 2mm; }
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }
