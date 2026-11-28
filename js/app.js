@@ -896,7 +896,32 @@ function susunDokumenBuku(daftar) {
   return halamanRekap(daftar).concat(halamanBiodata(isiBiodataKosong(daftar))).join('');
 }
 
+// Catatan kaki setiap halaman: sumber dokumen (website ASTI-MALUT), waktu cetak, dan nomor halaman.
+function situsBuku() {
+  const h = String(location.hostname || '');
+  return /google|googleusercontent|^localhost$|^127\./.test(h) || !h ? '' : h;
+}
+function waktuCetakBuku() {
+  const d = new Date();
+  const bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  return d.getDate() + ' ' + bln[d.getMonth()] + ' ' + d.getFullYear() + ', ' + String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0');
+}
+function teksSumberBuku() {
+  const situs = situsBuku();
+  return 'Sumber dokumen: Website resmi ASTI-MALUT' + (situs ? ' · ' + situs : '');
+}
+function nomoriHalaman() {
+  const hal = $$('#pv-halaman .a4');
+  const waktu = waktuCetakBuku();
+  hal.forEach(function (h, i) {
+    let kaki = $('.bk-kaki', h);
+    if (!kaki) { kaki = document.createElement('div'); kaki.className = 'bk-kaki'; h.appendChild(kaki); }
+    kaki.innerHTML = '<span>' + esc(teksSumberBuku()) + '</span><span>Dicetak ' + esc(waktu) + ' · Halaman ' + (i + 1) + ' dari ' + hal.length + '</span>';
+  });
+}
+
 function skalaHalaman(wadah) {
+  if (wadah && wadah.id === 'pv-area') nomoriHalaman();
   const lebar = wadah.clientWidth - 24;
   $$('.a4', wadah).forEach(function (h) {
     h.style.zoom = '';
@@ -1210,6 +1235,17 @@ async function unduhPdfBuku(btn) {
       biodataPdf(pdf, bio.slice(i, i + BIO_PER_HALAMAN), foto);
     }
     lampiranPdf(pdf, lampiran);
+    // Catatan kaki di setiap halaman PDF.
+    const jmlHal = pdf.getNumberOfPages(), waktuCetak = waktuCetakBuku();
+    for (let i = 1; i <= jmlHal; i++) {
+      pdf.setPage(i);
+      const PW = pdf.internal.pageSize.getWidth(), PH = pdf.internal.pageSize.getHeight(), M = 14, Y = PH - 8;
+      garisPdf(pdf, [228, 221, 232], 0.25);
+      pdf.line(M, Y - 3.2, PW - M, Y - 3.2);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(138, 128, 148);
+      pdf.text(teksSumberBuku().replace('·', '-'), M, Y, { baseline: 'middle' });
+      pdf.text('Dicetak ' + waktuCetak + ' - Halaman ' + i + ' dari ' + jmlHal, PW - M, Y, { baseline: 'middle', align: 'right' });
+    }
     const d = new Date();
     const tgl = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     simpanBlob(pdf.output('blob'), 'Buku-Pemain-ASTI-U9-' + tgl + '.pdf');
