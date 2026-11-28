@@ -682,7 +682,7 @@ function renderOfficial() {
 // ===== BLOK: BUKU_PEMAIN =====
 // Buku Pemain (menu TIM): rekap sesuai Sheet 1 Excel + biodata per pemain sesuai Sheet 2.
 // Data diambil dari sheet Pemain yang sama lewat bukuPemain() (khusus Admin & Pengurus).
-const NAMA_TIM_BUKU = 'AKADEMI SARANA TALENTA INDONESIA MALUKU UTARA KU 9';
+const NAMA_TIM_BUKU = 'AKADEMI SARANA TALENTA INDONESIA MALUKU UTARA (ASTI-MALUT)';
 const BULAN_BUKU = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
 const BARIS_PER_REKAP = 14;
 const BIO_PER_HALAMAN = 5;
@@ -1140,7 +1140,7 @@ function biodataPdf(pdf, kelompok, foto) {
   pdf.line(X + KIRI, 16, X + KIRI, 26);
   pdf.roundedRect(X, 16, L, 10, 3, 3, 'S');
   teksSel(pdf, 'NAMA TEAM', X, 16, KIRI, 10, { tebal: true, ukuran: 10.5, tengah: true, warna: WARNA_PDF.putih });
-  teksSel(pdf, NAMA_TIM_BUKU, X + KIRI, 16, L - KIRI, 10, { tebal: true, ukuran: 10.2, pad: 4, maks: 1 });
+  teksSel(pdf, NAMA_TIM_BUKU, X + KIRI, 16, L - KIRI, 10, { tebal: true, ukuran: 9.6, pad: 4, maks: 2 });
   teksSel(pdf, 'BIODATA PEMAIN', X, 29, L, 8, { tebal: true, ukuran: 12, tengah: true, warna: [43, 38, 51] });
   isiPdf(pdf, WARNA_PDF.pink);
   pdf.roundedRect(105 - 7, 37.5, 14, 1, 0.5, 0.5, 'F');
