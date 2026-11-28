@@ -2496,6 +2496,20 @@ html[data-tema="gelap"] .tabel-buku .bk-umur { color: #F6B4D9; }
 /* Status pemain Pinjaman (tidak tampil di halaman publik, tetap ada di Buku Pemain) */
 .badge-pinjam { background: #FFF3D6; color: #A86A00; }
 html[data-tema="gelap"] .badge-pinjam { background: rgba(245, 181, 74, .16); color: #F5C46E; }
+.bk-rekap td.bk-dok { font-weight: 700; font-size: 8.5pt; color: #8A8094; }
+.bk-rekap td.bk-dok.bk-ya { color: #1E824C; }
+.tabel-buku th, .tabel-buku td { padding-left: 10px; padding-right: 10px; }
+.tabel-buku td:nth-child(5) { min-width: 150px; }
+/* Lampiran dokumen (Akta, KK) di Buku Pemain */
+.buku-lampir { display: inline-flex; align-items: center; gap: 8px; margin-right: 6px; font-size: 13.5px; font-weight: 600; color: var(--text-judul); cursor: pointer; white-space: nowrap; }
+.a4.bk-lampiran { padding: 14mm; display: flex; flex-direction: column; }
+.bk-lampiran-kepala { display: flex; align-items: center; gap: 3mm; padding-bottom: 3mm; margin-bottom: 5mm; border-bottom: 1px solid #E4DDE8; }
+.bk-lampiran-jenis { padding: 1.2mm 3.2mm; border-radius: 999px; background: #FCE7F3; color: #DB5AA2; font-weight: 700; font-size: 7.5pt; letter-spacing: .5px; white-space: nowrap; }
+.bk-lampiran-kepala b { font-family: 'Oswald', Arial, sans-serif; font-size: 11.5pt; letter-spacing: .4px; }
+.bk-lampiran-hal { margin-left: auto; font-size: 8pt; color: #8A8094; }
+.bk-lampiran-isi { flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: center; }
+.bk-lampiran-isi img { max-width: 100%; max-height: 100%; object-fit: contain; border: 1px solid #E4DDE8; }
+@media (max-width: 600px) { .buku-lampir { width: 100%; justify-content: center; margin: 0; font-size: 12.5px; } }
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }

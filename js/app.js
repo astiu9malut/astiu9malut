@@ -687,10 +687,7 @@ const BULAN_BUKU = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JUL
 const BARIS_PER_REKAP = 14;
 const BIO_PER_HALAMAN = 5;
 const BARIS_MIN_REKAP = 12;
-const SKRIP_PDF = [
-  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
-];
+const SKRIP_JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 
 function ttlBuku(p) {
   const m = String(p.TanggalLahir || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -744,7 +741,8 @@ function renderBuku() {
     w.innerHTML = '<div class="teks-memuat kerangka kerangka-tabel" role="status" aria-label="Memuat">' + baris + baris + baris + baris + '</div>';
     if (!S.memuatBuku) {
       S.memuatBuku = panggil('bukuPemain').then(function (d) {
-        S.buku = { data: d || [], pilih: {}, q: '', pos: '', foto: {} };
+        S.buku = { data: d || [], pilih: {}, q: '', pos: '', foto: {}, lampiran: {} };
+        if (S.bukuLampiran === undefined) S.bukuLampiran = true;
         S.buku.data.forEach(function (p) { S.buku.pilih[p.ID] = true; });
         if (S.timTab === 'buku') renderBuku();
       }).catch(function (e) {
@@ -775,8 +773,9 @@ function kerangkaBuku() {
     '<div class="tabel-wadah"><table class="tabel tabel-buku"><thead><tr>' +
       '<th class="kolom-cek"><label class="buku-cek"><input type="checkbox" id="bk-cek-semua" aria-label="Pilih semua pemain yang tampil"><span></span></label></th>' +
       '<th>No.</th><th>Nama Depan Pemain<small>*Sesuai Dapodik</small></th><th class="kolom-tengah">Nomor Punggung</th><th>Tempat, Tgl. Lahir<small>*Tgl / Bln / Thn</small></th>' +
-      '<th>NISN</th><th>Posisi</th><th class="kolom-aksi">Detail</th></tr></thead><tbody id="bk-tabel"></tbody></table></div>' +
+      '<th>NISN</th><th class="kolom-tengah">Dokumen Identitas<small>Akta / KK</small></th><th>Posisi</th><th class="kolom-aksi">Detail</th></tr></thead><tbody id="bk-tabel"></tbody></table></div>' +
     '<div class="buku-aksi"><span class="buku-aksi-info" id="bk-aksi-info"></span>' +
+      '<label class="buku-lampir"><span class="buku-cek"><input type="checkbox" id="bk-lampiran"' + (S.bukuLampiran !== false ? ' checked' : '') + '><span></span></span> Lampirkan Akta &amp; KK</label>' +
       '<button class="tombol-garis" type="button" data-buku="cetak">' + ikon('i-dokumen') + ' Cetak</button>' +
       '<button class="tombol-garis" type="button" data-buku="unduh">' + ikon('i-unduh') + ' Unduh PDF</button>' +
       '<button class="tombol-utama" type="button" data-buku="pratinjau">' + ikon('i-mata') + ' Pratinjau PDF</button></div>';
@@ -801,9 +800,10 @@ function isiTabelBuku() {
       sel('Nomor Punggung', esc(p.NomorPunggung || '-'), 'kolom-tengah') +
       sel('Tempat, Tgl. Lahir', esc(ttlBuku(p) || '-') + (umurBuku(p) ? '<small class="bk-umur">' + umurBuku(p) + '</small>' : '')) +
       sel('NISN', esc(p.NISN || '-')) +
+      sel('Dokumen Identitas', '<span class="badge-status ' + (p.Dokumen === 'YA' ? 'badge-ya' : 'badge-tidak') + '">' + (p.Dokumen === 'YA' ? 'YA' : 'BELUM') + '</span>', 'kolom-tengah') +
       sel('Posisi', esc(posisiBuku(p) || '-')) +
-      sel('', '<button class="tombol-garis tombol-kecil" type="button" data-buku-detail="' + esc(p.ID) + '">' + ikon('i-mata') + ' Detail</button>', 'kolom-aksi') + '</tr>';
-  }).join('') : tdKosong(8, b.data.length ? 'Tidak ada pemain yang cocok' : 'Belum ada pemain aktif');
+      sel('', '<button class="tombol-ikon-kecil" type="button" data-buku-detail="' + esc(p.ID) + '" title="Lihat biodata" aria-label="Lihat biodata ' + esc(p.NamaLengkap) + '">' + ikon('i-mata') + '</button>', 'kolom-aksi') + '</tr>';
+  }).join('') : tdKosong(9, b.data.length ? 'Tidak ada pemain yang cocok' : 'Belum ada pemain aktif');
 
   $('#bk-total').textContent = b.data.length;
   $('#bk-dipilih').textContent = dipilih.length;
@@ -829,13 +829,13 @@ function halamanRekap(daftar) {
       const p = daftar[i];
       baris += '<tr><td class="bk-c">' + (i + 1) + '.</td>' +
         (p ? '<td class="bk-nama">' + selBuku(String(p.NamaLengkap || '').toUpperCase()) + '</td><td class="bk-c">' + selBuku(p.NomorPunggung) + '</td><td>' + selBuku(ttlBuku(p)) + (umurBuku(p) ? '<span class="bk-umur">' + umurBuku(p) + '</span>' : '') +
-          '</td><td class="bk-c">' + selBuku(p.NISN) + '</td><td>' + selBuku(posisiBuku(p)) + '</td>'
-          : '<td></td><td></td><td></td><td></td><td></td>') + '</tr>';
+          '</td><td class="bk-c">' + selBuku(p.NISN) + '</td><td class="bk-c bk-dok' + (p.Dokumen === 'YA' ? ' bk-ya' : '') + '">' + (p.Dokumen === 'YA' ? 'YA' : 'BELUM') + '</td><td>' + selBuku(posisiBuku(p)) + '</td>'
+          : '<td></td><td></td><td></td><td></td><td></td><td></td>') + '</tr>';
     }
     halaman.push('<section class="a4 a4-lanskap"><div class="bk-judul">' + NAMA_TIM_BUKU + '</div>' +
       '<div class="bk-subjudul">NAMA PEMAIN</div>' +
-      '<div class="bk-bingkai"><table class="bk-rekap"><colgroup><col style="width:5%"><col style="width:27%"><col style="width:11%"><col style="width:27%"><col style="width:13%"><col style="width:17%"></colgroup>' +
-      '<thead><tr><th>NO</th><th>NAMA DEPAN PEMAIN<small>*SESUAI DAPODIK</small></th><th>NOMOR PUNGGUNG</th><th>TEMPAT, TGL. LAHIR<small>*TGL / BLN / THN</small></th><th>NISN</th><th>POSISI</th></tr></thead>' +
+      '<div class="bk-bingkai"><table class="bk-rekap"><colgroup><col style="width:5%"><col style="width:25%"><col style="width:10%"><col style="width:25%"><col style="width:12%"><col style="width:11%"><col style="width:12%"></colgroup>' +
+      '<thead><tr><th>NO</th><th>NAMA DEPAN PEMAIN<small>*SESUAI DAPODIK</small></th><th>NOMOR PUNGGUNG</th><th>TEMPAT, TGL. LAHIR<small>*TGL / BLN / THN</small></th><th>NISN</th><th>DOKUMEN IDENTITAS<small>AKTA / KK</small></th><th>POSISI</th></tr></thead>' +
       '<tbody>' + baris + '</tbody></table></div></section>');
   }
   return halaman;
@@ -843,7 +843,8 @@ function halamanRekap(daftar) {
 
 // Satu blok biodata (format Sheet 2): 5 baris data + kotak foto 3x4 di kanan.
 function blokBiodata(p) {
-  const foto = fotoBuku(p);
+  p = p || {};
+  const foto = p.ID ? fotoBuku(p) : '';
   const baris = function (label, nilai) { return '<tr><th>' + label + '</th><td>' + selBuku(nilai) + '</td></tr>'; };
   return '<div class="bk-bio"><div class="bk-bingkai"><table class="bk-bio-data">' +
       baris('NAMA LENGKAP', String(p.NamaLengkap || '').toUpperCase()) +
@@ -855,6 +856,13 @@ function blokBiodata(p) {
 }
 
 // Halaman biodata: beberapa pemain per lembar A4 (hemat kertas), urut sesuai daftar yang dicentang.
+// Daftar biodata ditambah form kosong sampai minimal 12 (seperti baris kosong di rekap).
+function isiBiodataKosong(daftar) {
+  const hasil = daftar.slice();
+  while (hasil.length < BARIS_MIN_REKAP) hasil.push(null);
+  return hasil;
+}
+
 function halamanBiodata(daftar) {
   const halaman = [];
   for (let i = 0; i < daftar.length; i += BIO_PER_HALAMAN) {
@@ -867,11 +875,11 @@ function halamanBiodata(daftar) {
 }
 
 function jumlahHalamanBuku(n) {
-  return Math.ceil(Math.max(n, BARIS_MIN_REKAP) / BARIS_PER_REKAP) + Math.ceil(n / BIO_PER_HALAMAN);
+  return Math.ceil(Math.max(n, BARIS_MIN_REKAP) / BARIS_PER_REKAP) + Math.ceil(Math.max(n, BARIS_MIN_REKAP) / BIO_PER_HALAMAN);
 }
 
 function susunDokumenBuku(daftar) {
-  return halamanRekap(daftar).concat(halamanBiodata(daftar)).join('');
+  return halamanRekap(daftar).concat(halamanBiodata(isiBiodataKosong(daftar))).join('');
 }
 
 function skalaHalaman(wadah) {
@@ -907,6 +915,7 @@ async function bukaPratinjauBuku(daftar) {
   $('#pv-halaman').innerHTML = susunDokumenBuku(daftar);
   $('#pv-area').scrollTop = 0;
   skalaHalaman($('#pv-area'));
+  S.pvLampiranJanji = muatLampiranPratinjau(daftar);
   return true;
 }
 
@@ -931,6 +940,8 @@ async function siapkanFotoPdf(daftar, lapor) {
 }
 
 function tutupPratinjauBuku() {
+  S.pvDaftar = null;
+  S.pvLampiran = [];
   $('#pratinjau-buku').hidden = true;
   $('#pv-halaman').innerHTML = '';
   document.documentElement.classList.remove('pv-buka');
@@ -938,15 +949,19 @@ function tutupPratinjauBuku() {
 }
 
 function tungguGambar(wadah) {
-  return Promise.all($$('.bk-foto-img', wadah).map(function (el) {
+  const gambar = $$('img', wadah).map(function (img) {
+    return img.complete ? Promise.resolve() : new Promise(function (ok) { img.onload = img.onerror = ok; });
+  });
+  return Promise.all(gambar.concat($$('.bk-foto-img', wadah).map(function (el) {
     const m = /url\(["']?(.*?)["']?\)/.exec(el.style.backgroundImage || '');
     if (!m) return Promise.resolve();
     return new Promise(function (ok) { const img = new Image(); img.onload = img.onerror = ok; img.src = m[1]; });
-  }));
+  })));
 }
 
 async function cetakBuku() {
   toast('Menyiapkan dokumen untuk dicetak...', 'info');
+  await S.pvLampiranJanji;
   await tungguGambar($('#pv-halaman'));
   $$('#pv-halaman .a4').forEach(function (h) { h.dataset.zoom = h.style.zoom; h.style.zoom = ''; });
   const kembali = function () {
@@ -982,43 +997,350 @@ function simpanBlob(blob, nama) {
   setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
 }
 
+// ---------- PDF vektor (jsPDF): teks tajam & rata tengah, foto resolusi tinggi ----------
+const WARNA_PDF = {
+  teks: [31, 27, 36], garis: [207, 198, 214], garisDalam: [221, 213, 226], kepala: [217, 225, 242], kepalaTeks: [31, 42, 68],
+  zebra: [250, 248, 252], pink: [232, 121, 185], labelBg: [251, 246, 250], labelTeks: [74, 67, 82], abu: [138, 128, 148], putih: [255, 255, 255]
+};
+
+// Foto 3x4 dipotong rapi (cover, rata atas) dengan sudut membulat, hasil JPEG 600x800.
+function fotoPdf(src) {
+  return new Promise(function (ok) {
+    if (!src) { ok(null); return; }
+    const img = new Image();
+    if (!/^data:/.test(src)) img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      try {
+        const W = 600, H = 800, R = 54;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const g = c.getContext('2d');
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, W, H);
+        g.beginPath();
+        g.moveTo(R, 0); g.lineTo(W - R, 0); g.quadraticCurveTo(W, 0, W, R); g.lineTo(W, H - R); g.quadraticCurveTo(W, H, W - R, H);
+        g.lineTo(R, H); g.quadraticCurveTo(0, H, 0, H - R); g.lineTo(0, R); g.quadraticCurveTo(0, 0, R, 0); g.closePath();
+        g.clip();
+        const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+        const w = img.naturalWidth * s, h = img.naturalHeight * s;
+        g.drawImage(img, (W - w) / 2, 0, w, h);
+        ok(c.toDataURL('image/jpeg', 0.92));
+      } catch (e) { ok(null); }
+    };
+    img.onerror = function () { ok(null); };
+    img.src = src;
+  });
+}
+
+function teksSel(pdf, isi, x, y, w, h, o) {
+  o = o || {};
+  pdf.setFont('helvetica', o.tebal ? 'bold' : 'normal');
+  pdf.setFontSize(o.ukuran || 9);
+  pdf.setTextColor.apply(pdf, o.warna || WARNA_PDF.teks);
+  const pad = o.pad === undefined ? 2.5 : o.pad;
+  const baris = pdf.splitTextToSize(String(isi || ''), w - pad * 2).slice(0, o.maks || 2);
+  const tinggiBaris = (o.ukuran || 9) * 0.3528 * 1.2;
+  const awal = y + h / 2 - (baris.length - 1) * tinggiBaris / 2;
+  const tx = o.tengah ? x + w / 2 : (o.kanan ? x + w - pad : x + pad);
+  const rata = o.tengah ? 'center' : (o.kanan ? 'right' : 'left');
+  baris.forEach(function (b, i) { pdf.text(b, tx, awal + i * tinggiBaris, { baseline: 'middle', align: rata }); });
+}
+
+function garisPdf(pdf, warna, tebal) { pdf.setDrawColor.apply(pdf, warna); pdf.setLineWidth(tebal); }
+function isiPdf(pdf, warna) { pdf.setFillColor.apply(pdf, warna); }
+
+function rekapPdf(pdf, daftar, awal, total) {
+  const X = 16, L = 265;
+  garisPdf(pdf, [43, 38, 51], 0.45);
+  pdf.roundedRect(X, 14, L, 11, 3, 3, 'S');
+  teksSel(pdf, NAMA_TIM_BUKU, X, 14, L, 11, { tebal: true, ukuran: 14, tengah: true });
+  teksSel(pdf, 'NAMA PEMAIN', X, 27, L, 8, { tebal: true, ukuran: 11.5, tengah: true, warna: [43, 38, 51] });
+
+  const persen = [5, 25, 10, 25, 12, 11, 12];
+  const lebar = persen.map(function (p) { return L * p / 100; });
+  const kolX = []; let cx = X; lebar.forEach(function (w) { kolX.push(cx); cx += w; });
+  const kepala = [['NO'], ['NAMA DEPAN PEMAIN', '*SESUAI DAPODIK'], ['NOMOR PUNGGUNG'], ['TEMPAT, TGL. LAHIR', '*TGL / BLN / THN'], ['NISN'], ['DOKUMEN IDENTITAS', 'AKTA / KK'], ['POSISI']];
+  const Y = 37, HK = 12, HB = 9;
+  const akhir = Math.min(total, awal + BARIS_PER_REKAP);
+  const nBaris = akhir - awal;
+  const tinggi = HK + nBaris * HB;
+
+  isiPdf(pdf, WARNA_PDF.kepala);
+  pdf.roundedRect(X, Y, L, HK + 3, 3, 3, 'F');
+  for (let i = 0; i < nBaris; i++) {
+    isiPdf(pdf, i % 2 ? WARNA_PDF.zebra : WARNA_PDF.putih);
+    pdf.rect(X, Y + HK + i * HB, L, HB, 'F');
+  }
+  kepala.forEach(function (k, c) {
+    if (k.length === 1) { teksSel(pdf, k[0], kolX[c], Y, lebar[c], HK, { tebal: true, ukuran: 7.6, tengah: true, warna: WARNA_PDF.kepalaTeks, pad: 1.5 }); return; }
+    teksSel(pdf, k[0], kolX[c], Y - 1.8, lebar[c], HK, { tebal: true, ukuran: 7.6, tengah: true, warna: WARNA_PDF.kepalaTeks, pad: 1.5 });
+    teksSel(pdf, k[1], kolX[c], Y + 2.4, lebar[c], HK, { tebal: true, ukuran: 5.8, tengah: true, warna: [90, 100, 125], pad: 1.5 });
+  });
+  for (let i = 0; i < nBaris; i++) {
+    const n = awal + i, p = daftar[n], y = Y + HK + i * HB;
+    teksSel(pdf, (n + 1) + '.', kolX[0], y, lebar[0], HB, { tengah: true });
+    if (!p) continue;
+    teksSel(pdf, String(p.NamaLengkap || '').toUpperCase(), kolX[1], y, lebar[1], HB, { tebal: true, ukuran: 8.6 });
+    teksSel(pdf, p.NomorPunggung, kolX[2], y, lebar[2], HB, { tengah: true });
+    const umur = umurBuku(p);
+    if (umur) {
+      teksSel(pdf, ttlBuku(p), kolX[3], y - 1.7, lebar[3], HB, { ukuran: 8.6, maks: 1 });
+      teksSel(pdf, umur, kolX[3], y + 2.3, lebar[3], HB, { tebal: true, ukuran: 6.6, warna: WARNA_PDF.abu, maks: 1 });
+    } else teksSel(pdf, ttlBuku(p), kolX[3], y, lebar[3], HB, { ukuran: 8.6 });
+    teksSel(pdf, p.NISN, kolX[4], y, lebar[4], HB, { tengah: true });
+    teksSel(pdf, p.Dokumen || 'BELUM', kolX[5], y, lebar[5], HB, { tengah: true, tebal: true, ukuran: 8.4, warna: p.Dokumen === 'YA' ? [30, 130, 76] : WARNA_PDF.abu });
+    teksSel(pdf, posisiBuku(p), kolX[6], y, lebar[6], HB, { ukuran: 8.6 });
+  }
+  garisPdf(pdf, WARNA_PDF.garisDalam, 0.2);
+  for (let c = 1; c < kolX.length; c++) pdf.line(kolX[c], Y, kolX[c], Y + tinggi);
+  pdf.line(X, Y + HK, X + L, Y + HK);
+  for (let i = 1; i < nBaris; i++) pdf.line(X, Y + HK + i * HB, X + L, Y + HK + i * HB);
+  garisPdf(pdf, WARNA_PDF.garis, 0.3);
+  pdf.roundedRect(X, Y, L, tinggi, 3, 3, 'S');
+}
+
+function biodataPdf(pdf, kelompok, foto) {
+  const X = 16, L = 178, KIRI = 48;
+  isiPdf(pdf, WARNA_PDF.pink);
+  pdf.roundedRect(X, 16, KIRI + 3, 10, 3, 3, 'F');
+  isiPdf(pdf, WARNA_PDF.putih);
+  pdf.rect(X + KIRI, 16.2, 3.2, 9.6, 'F');
+  garisPdf(pdf, WARNA_PDF.garis, 0.3);
+  pdf.line(X + KIRI, 16, X + KIRI, 26);
+  pdf.roundedRect(X, 16, L, 10, 3, 3, 'S');
+  teksSel(pdf, 'NAMA TEAM', X, 16, KIRI, 10, { tebal: true, ukuran: 10.5, tengah: true, warna: WARNA_PDF.putih });
+  teksSel(pdf, NAMA_TIM_BUKU, X + KIRI, 16, L - KIRI, 10, { tebal: true, ukuran: 10.2, pad: 4, maks: 1 });
+  teksSel(pdf, 'BIODATA PEMAIN', X, 29, L, 8, { tebal: true, ukuran: 12, tengah: true, warna: [43, 38, 51] });
+  isiPdf(pdf, WARNA_PDF.pink);
+  pdf.roundedRect(105 - 7, 37.5, 14, 1, 0.5, 0.5, 'F');
+
+  const FOTO_W = 28, H_BARIS = 7.4, H = H_BARIS * 5, JARAK = 6;
+  const LD = L - 5 - FOTO_W, LABEL = LD * 0.36;
+  kelompok.forEach(function (p, k) {
+    p = p || {};
+    const y = 44 + k * (H + JARAK);
+    const baris = [['NAMA LENGKAP', String(p.NamaLengkap || '').toUpperCase()], ['POSISI', posisiBuku(p)], ['NISN', p.NISN], ['TEMPAT TGL LAHIR', ttlBuku(p)], ['NOMOR PUNGGUNG', p.NomorPunggung]];
+    isiPdf(pdf, WARNA_PDF.labelBg);
+    pdf.roundedRect(X, y, LABEL + 2.5, H, 2.5, 2.5, 'F');
+    isiPdf(pdf, WARNA_PDF.putih);
+    pdf.rect(X + LABEL, y + 0.2, 2.7, H - 0.4, 'F');
+    garisPdf(pdf, [228, 221, 232], 0.2);
+    pdf.line(X + LABEL, y, X + LABEL, y + H);
+    for (let i = 1; i < 5; i++) pdf.line(X, y + i * H_BARIS, X + LD, y + i * H_BARIS);
+    garisPdf(pdf, WARNA_PDF.garis, 0.3);
+    pdf.roundedRect(X, y, LD, H, 2.5, 2.5, 'S');
+    baris.forEach(function (b, i) {
+      teksSel(pdf, b[0], X, y + i * H_BARIS, LABEL, H_BARIS, { tebal: true, ukuran: 7.4, warna: WARNA_PDF.labelTeks, pad: 3, maks: 1 });
+      teksSel(pdf, b[1], X + LABEL, y + i * H_BARIS, LD - LABEL, H_BARIS, { ukuran: 9.2, pad: 3, maks: 1 });
+    });
+    const fx = X + L - FOTO_W;
+    const gambar = p.ID ? foto[p.ID] : null;
+    if (gambar) pdf.addImage(gambar, 'JPEG', fx, y, FOTO_W, H);
+    else {
+      isiPdf(pdf, WARNA_PDF.labelBg);
+      pdf.roundedRect(fx, y, FOTO_W, H, 2.5, 2.5, 'F');
+      teksSel(pdf, 'FOTO', fx, y - 1.6, FOTO_W, H, { tebal: true, ukuran: 7.2, tengah: true, warna: [154, 146, 163] });
+      teksSel(pdf, '(3x4)', fx, y + 1.8, FOTO_W, H, { tebal: true, ukuran: 7.2, tengah: true, warna: [154, 146, 163] });
+    }
+    garisPdf(pdf, WARNA_PDF.garis, 0.3);
+    pdf.roundedRect(fx, y, FOTO_W, H, 2.5, 2.5, 'S');
+  });
+}
+
 async function unduhPdfBuku(btn) {
   if (btn) tombolMemuat(btn, true);
-  const render = document.createElement('div');
-  render.className = 'pv-render';
   const labelAsli = btn ? btn.innerHTML : '';
   try {
-    const muatPustaka = Promise.all(SKRIP_PDF.map(muatSkrip));
+    const muatPustaka = muatSkrip(SKRIP_JSPDF);
     const daftar = S.pvDaftar || [];
+    if (!daftar.length) throw new Error('Dokumen belum siap.');
+    if (btn) btn.innerHTML = 'Menunggu lampiran...';
+    await S.pvLampiranJanji;
+    const lampiran = S.pvLampiran || [];
     await siapkanFotoPdf(daftar, function (n, total) { if (btn) btn.innerHTML = 'Foto ' + n + '/' + total + '...'; });
-    $('#pv-halaman').innerHTML = susunDokumenBuku(daftar);
+    $('#pv-halaman').innerHTML = susunDokumenBuku(daftar) + halamanLampiranHtml(lampiran);
     skalaHalaman($('#pv-area'));
-    await muatPustaka;
-    const halaman = $$('#pv-halaman .a4');
-    if (!halaman.length) throw new Error('Dokumen belum siap.');
-    document.body.appendChild(render);
-    const jsPDF = window.jspdf.jsPDF;
-    let pdf = null;
-    for (let i = 0; i < halaman.length; i++) {
-      if (btn) btn.innerHTML = 'Halaman ' + (i + 1) + '/' + halaman.length + '...';
-      const salinan = halaman[i].cloneNode(true);
-      salinan.style.zoom = '';
-      render.innerHTML = '';
-      render.appendChild(salinan);
-      await tungguGambar(render);
-      const lanskap = salinan.classList.contains('a4-lanskap');
-      const kanvas = await window.html2canvas(salinan, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
-      const ori = lanskap ? 'landscape' : 'portrait';
-      if (!pdf) pdf = new jsPDF({ orientation: ori, unit: 'mm', format: 'a4', compress: true });
-      else pdf.addPage('a4', ori);
-      pdf.addImage(kanvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, lanskap ? 297 : 210, lanskap ? 210 : 297);
+    const foto = {};
+    for (let i = 0; i < daftar.length; i++) {
+      if (btn) btn.innerHTML = 'Menyusun ' + (i + 1) + '/' + daftar.length + '...';
+      foto[daftar[i].ID] = await fotoPdf(S.buku.foto[daftar[i].ID] || fotoBuku(daftar[i]));
     }
+    await muatPustaka;
+    const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
+    pdf.setProperties({ title: 'Buku Pemain - ' + NAMA_TIM_BUKU, creator: 'ASTI U9 Maluku Utara' });
+    const total = Math.max(daftar.length, BARIS_MIN_REKAP);
+    for (let awal = 0; awal < total; awal += BARIS_PER_REKAP) {
+      if (awal > 0) pdf.addPage('a4', 'landscape');
+      rekapPdf(pdf, daftar, awal, total);
+    }
+    const bio = isiBiodataKosong(daftar);
+    for (let i = 0; i < bio.length; i += BIO_PER_HALAMAN) {
+      pdf.addPage('a4', 'portrait');
+      biodataPdf(pdf, bio.slice(i, i + BIO_PER_HALAMAN), foto);
+    }
+    lampiranPdf(pdf, lampiran);
     const d = new Date();
     const tgl = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     simpanBlob(pdf.output('blob'), 'Buku-Pemain-ASTI-U9-' + tgl + '.pdf');
     toast('PDF Buku Pemain berhasil dibuat.', 'sukses');
   } catch (err) { gagal(err); }
-  finally { render.remove(); if (btn) { btn.innerHTML = labelAsli; tombolMemuat(btn, false); } }
+  finally { if (btn) { btn.innerHTML = labelAsli; tombolMemuat(btn, false); } }
+}
+
+// ---------- Lampiran dokumen (Akta Kelahiran, Kartu Keluarga, ...) ----------
+// Urutan: semua dokumen jenis pertama sesuai urutan pemain, lalu jenis berikutnya, dst.
+const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs';
+const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';
+const MAKS_HAL_LAMPIRAN = 6;
+let pdfjsJanji = null;
+
+function muatPdfJs() {
+  if (!pdfjsJanji) {
+    pdfjsJanji = import(PDFJS_URL).then(function (m) {
+      const lib = m.getDocument ? m : (m.default || m);
+      lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+      return lib;
+    }).catch(function () { pdfjsJanji = null; throw new Error('Pustaka pembaca PDF gagal dimuat. Periksa koneksi internet.'); });
+  }
+  return pdfjsJanji;
+}
+
+function daftarLampiran(daftar) {
+  const urutJenis = [];
+  daftar.forEach(function (p) { (p.Lampiran || []).forEach(function (l) { if (urutJenis.indexOf(l.Jenis) === -1) urutJenis.push(l.Jenis); }); });
+  const hasil = [];
+  urutJenis.forEach(function (jenis) {
+    daftar.forEach(function (p) {
+      (p.Lampiran || []).forEach(function (l) { if (l.Jenis === jenis && l.DokID) hasil.push({ p: p, jenis: jenis, dokId: l.DokID }); });
+    });
+  });
+  return hasil;
+}
+
+function kecilkanGambar(src, maks) {
+  return new Promise(function (ok) {
+    const img = new Image();
+    img.onload = function () {
+      const s = Math.min(1, maks / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      const g = c.getContext('2d');
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      ok({ src: c.toDataURL('image/jpeg', 0.88), w: c.width, h: c.height });
+    };
+    img.onerror = function () { ok(null); };
+    img.src = src;
+  });
+}
+
+// Ubah file dokumen (PDF / JPG / PNG) menjadi gambar per halaman.
+async function halamanDokumen(f) {
+  if (f.mime === 'application/pdf') {
+    const lib = await muatPdfJs();
+    const biner = atob(f.base64);
+    const data = new Uint8Array(biner.length);
+    for (let i = 0; i < biner.length; i++) data[i] = biner.charCodeAt(i);
+    const doc = await lib.getDocument({ data: data }).promise;
+    const hasil = [];
+    for (let i = 1; i <= Math.min(doc.numPages, MAKS_HAL_LAMPIRAN); i++) {
+      const hal = await doc.getPage(i);
+      const v1 = hal.getViewport({ scale: 1 });
+      const vp = hal.getViewport({ scale: Math.min(2.5, 1600 / Math.max(v1.width, v1.height)) });
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+      const g = c.getContext('2d');
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+      await hal.render({ canvasContext: g, canvas: c, viewport: vp }).promise;
+      hasil.push({ src: c.toDataURL('image/jpeg', 0.88), w: c.width, h: c.height });
+    }
+    try { await doc.destroy(); } catch (e) { /* abaikan */ }
+    return hasil;
+  }
+  const g = await kecilkanGambar('data:' + f.mime + ';base64,' + f.base64, 1800);
+  return g ? [g] : [];
+}
+
+async function siapkanLampiran(items, lapor) {
+  const perlu = [];
+  items.forEach(function (it) { if (!S.buku.lampiran[it.dokId] && perlu.indexOf(it.dokId) === -1) perlu.push(it.dokId); });
+  let selesai = 0;
+  const antre = perlu.slice();
+  const kerja = async function () {
+    while (antre.length) {
+      const id = antre.shift();
+      try { S.buku.lampiran[id] = await halamanDokumen(await panggil('bukaDokumen', id)); }
+      catch (e) { S.buku.lampiran[id] = []; console.error('Lampiran ' + id + ': ' + e.message); }
+      selesai++;
+      if (lapor) lapor(selesai, perlu.length);
+    }
+  };
+  await Promise.all([kerja(), kerja()]);
+}
+
+function halamanLampiranHtml(items) {
+  let html = '';
+  items.forEach(function (it) {
+    const hal = S.buku.lampiran[it.dokId] || [];
+    hal.forEach(function (h, i) {
+      html += '<section class="a4 bk-lampiran ' + (h.w > h.h ? 'a4-lanskap' : 'a4-potret') + '">' +
+        '<div class="bk-lampiran-kepala"><span class="bk-lampiran-jenis">LAMPIRAN · ' + esc(it.jenis) + '</span>' +
+        '<b>' + esc(String(it.p.NamaLengkap || '').toUpperCase()) + '</b>' +
+        (hal.length > 1 ? '<span class="bk-lampiran-hal">Hal. ' + (i + 1) + '/' + hal.length + '</span>' : '') + '</div>' +
+        '<div class="bk-lampiran-isi"><img src="' + h.src + '" alt="' + esc(it.jenis + ' ' + it.p.NamaLengkap) + '"></div></section>';
+    });
+  });
+  return html;
+}
+
+// Muat lampiran untuk pratinjau yang sedang terbuka, lalu tempel setelah halaman biodata.
+function muatLampiranPratinjau(daftar) {
+  S.pvLampiran = [];
+  if (!S.bukuLampiran) return Promise.resolve();
+  const items = daftar ? daftarLampiran(daftar) : [];
+  if (!items.length) return Promise.resolve();
+  const wadah = $('#pv-halaman');
+  const status = document.createElement('p');
+  status.className = 'pv-memuat pv-lampiran-status';
+  status.textContent = 'Memuat lampiran dokumen...';
+  wadah.appendChild(status);
+  const lapor = function (n, total) { status.textContent = 'Memuat lampiran dokumen ' + n + '/' + total + '...'; };
+  return siapkanLampiran(items, lapor).then(function () {
+    if (S.pvDaftar !== daftar) return;
+    S.pvLampiran = items;
+    status.insertAdjacentHTML('beforebegin', halamanLampiranHtml(items));
+    status.remove();
+    skalaHalaman($('#pv-area'));
+    const nHal = $$('#pv-halaman .bk-lampiran').length;
+    $('#pv-info').textContent = daftar.length + ' pemain • ' + $$('#pv-halaman .a4').length + ' halaman A4 (' + nHal + ' lampiran)';
+  }).catch(function (e) { status.textContent = 'Lampiran gagal dimuat: ' + e.message; status.classList.add('teks-gagal'); });
+}
+
+function lampiranPdf(pdf, items) {
+  items.forEach(function (it) {
+    const hal = S.buku.lampiran[it.dokId] || [];
+    hal.forEach(function (h, i) {
+      const lanskap = h.w > h.h;
+      const PW = lanskap ? 297 : 210, PH = lanskap ? 210 : 297, M = 14;
+      pdf.addPage('a4', lanskap ? 'landscape' : 'portrait');
+      const label = 'LAMPIRAN · ' + it.jenis;
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.2);
+      const lw = pdf.getTextWidth(label) + 6;
+      isiPdf(pdf, [252, 231, 243]);
+      pdf.roundedRect(M, M, lw, 6, 3, 3, 'F');
+      teksSel(pdf, label, M, M, lw, 6, { tebal: true, ukuran: 7.2, tengah: true, warna: [219, 90, 162], pad: 0 });
+      teksSel(pdf, String(it.p.NamaLengkap || '').toUpperCase(), M + lw + 2, M, PW - 2 * M - lw - 30, 6, { tebal: true, ukuran: 10.5, pad: 1, maks: 1 });
+      if (hal.length > 1) teksSel(pdf, 'Hal. ' + (i + 1) + '/' + hal.length, PW - M - 30, M, 30, 6, { ukuran: 8, warna: WARNA_PDF.abu, pad: 0, kanan: true });
+      garisPdf(pdf, [228, 221, 232], 0.25);
+      pdf.line(M, M + 9, PW - M, M + 9);
+      const aw = PW - 2 * M, ah = PH - M - (M + 14);
+      const s = Math.min(aw / h.w, ah / h.h);
+      const w = h.w * s, t = h.h * s;
+      pdf.addImage(h.src, 'JPEG', M + (aw - w) / 2, M + 14, w, t);
+      garisPdf(pdf, [228, 221, 232], 0.25);
+      pdf.rect(M + (aw - w) / 2, M + 14, w, t, 'S');
+    });
+  });
 }
 
 function pasangBuku() {
@@ -1050,6 +1372,7 @@ function pasangBuku() {
       bukuTampil().forEach(function (p) { if (on) S.buku.pilih[p.ID] = true; else delete S.buku.pilih[p.ID]; });
       isiTabelBuku();
     } else if (e.target.id === 'bk-posisi') { S.buku.pos = e.target.value; isiTabelBuku(); }
+    else if (e.target.id === 'bk-lampiran') { S.bukuLampiran = e.target.checked; }
   });
   const cari = jeda(function () { if (S.buku) { S.buku.q = $('#bk-cari').value.trim(); isiTabelBuku(); } }, 200);
   w.addEventListener('input', function (e) { if (e.target.id === 'bk-cari') cari(); });
