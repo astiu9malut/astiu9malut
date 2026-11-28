@@ -387,14 +387,6 @@
             </span>
           </label>
 
-          <div class="login-field">
-            <span class="login-label"><svg class="ikon-kecil"><use href="#i-perisai"/></svg> Verifikasi Captcha</span>
-            <div class="captcha-baris">
-              <div class="captcha-gambar" id="captcha-gambar"><span class="teks-memuat">Memuat...</span></div>
-              <button class="tombol-captcha" id="btn-captcha" type="button" aria-label="Muat ulang captcha"><svg class="ikon-kecil"><use href="#i-segar"/></svg></button>
-            </div>
-            <input class="login-input" id="login-captcha" maxlength="5" autocomplete="off" placeholder="Masukkan kode captcha">
-          </div>
 
           <button class="login-tombol" id="btn-login" type="submit"><svg class="ikon"><use href="#i-masuk"/></svg> Login</button>
           <div class="login-lupa"><button class="tautan-teks" id="btn-lupa" type="button">Lupa Password?</button></div>
@@ -838,9 +830,12 @@
           <label class="field khusus-pemain"><span class="field-label">Label Akademi</span><input class="input" name="LabelAkademi" maxlength="40"></label>
           <label class="field khusus-pemain"><span class="field-label">Tempat Lahir</span><input class="input" name="TempatLahir" maxlength="60"></label>
           <label class="field khusus-pemain"><span class="field-label">Tanggal Lahir</span><input class="input" name="TanggalLahir" type="date"></label>
-          <label class="field khusus-pemain"><span class="field-label">NISN</span><input class="input" name="NISN" inputmode="numeric" maxlength="10" placeholder="10 digit angka"></label>
-          <label class="field khusus-pemain"><span class="field-label">NPG.</span><input class="input" name="NPG" maxlength="30"></label>
-          <label class="field khusus-pemain"><span class="field-label">Posisi Detail (Buku Pemain)</span><input class="input" name="PosisiDetail" maxlength="30" placeholder="Misal: KIPER, STOPPER, STRIKER"></label>
+          <label class="field khusus-pemain"><span class="field-label">NISN</span>
+            <span class="input-gabung">
+              <input class="input" name="NISN" inputmode="numeric" maxlength="10" placeholder="10 digit angka">
+              <a class="tombol-garis tombol-kecil" href="https://nisn.data.kemendikdasmen.go.id/" target="_blank" rel="noopener noreferrer" title="Cari NISN di situs resmi Kemendikdasmen"><svg class="ikon-kecil"><use href="#i-cari"/></svg> Cek NISN</a>
+            </span>
+          </label>
           <label class="field khusus-pemain"><span class="field-label">Urutan</span><input class="input" name="Urutan" type="number" min="0"></label>
           <label class="field khusus-pemain"><span class="field-label">Tinggi Badan (cm)</span><input class="input" name="TinggiBadan" type="number" min="0" step="0.1"></label>
           <label class="field khusus-pemain"><span class="field-label">Berat Badan (kg)</span><input class="input" name="BeratBadan" type="number" min="0" step="0.1"></label>

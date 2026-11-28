@@ -252,7 +252,6 @@ function tampilHal(hal) {
   $('#situs-header').classList.toggle('header-profil', hal === 'profil');
   tutupBurger();
   window.scrollTo(0, 0);
-  if (hal === 'login') muatCaptcha();
   renderHal(hal);
 }
 
@@ -685,7 +684,6 @@ function renderOfficial() {
 // Data diambil dari sheet Pemain yang sama lewat bukuPemain() (khusus Admin & Pengurus).
 const NAMA_TIM_BUKU = 'AKADEMI SARANA TALENTA INDONESIA MALUKU UTARA KU 9';
 const BULAN_BUKU = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
-const POSISI_BUKU = { Goalkeepers: 'PG', Defenders: 'BELAKANG', Midfielders: 'TENGAH', Forwards: 'DEPAN' };
 const BARIS_PER_REKAP = 18;
 const BIO_PER_HALAMAN = 5;
 const BARIS_MIN_REKAP = 12;
@@ -699,7 +697,7 @@ function ttlBuku(p) {
   const tgl = m ? m[3] + ' ' + BULAN_BUKU[Number(m[2]) - 1] + ' ' + m[1] : '';
   return [String(p.TempatLahir || '').trim().toUpperCase(), tgl].filter(Boolean).join(', ');
 }
-function posisiBuku(p) { return String(p.PosisiDetail || '').trim().toUpperCase() || POSISI_BUKU[p.Posisi] || ''; }
+function posisiBuku(p) { return String(p.Posisi || '').trim().toUpperCase(); }
 function selBuku(v) { return v ? esc(v) : '&nbsp;'; }
 // Foto untuk lembar biodata: versi kecil dari Google Drive (cepat dimuat), atau data base64 saat membuat PDF.
 function fotoKecil(u) {
@@ -726,7 +724,7 @@ function renderBuku() {
     w.innerHTML = '<div class="buku-kunci">' +
       '<span class="buku-kunci-ikon">' + ikon('i-gembok', 'ikon') + '</span>' +
       '<h2>Buku Pemain</h2>' +
-      '<p>Buku Pemain berisi data pribadi pemain (NISN, NPG, tempat dan tanggal lahir), sehingga hanya dapat dibuka oleh Admin dan Pengurus ASTI U9.</p>' +
+      '<p>Buku Pemain berisi data pribadi pemain (NISN, tempat dan tanggal lahir), sehingga hanya dapat dibuka oleh Admin dan Pengurus ASTI U9.</p>' +
       '<button class="tombol-utama" type="button" data-buku="login">' + ikon('i-masuk') + ' Login untuk Membuka</button></div>';
     return;
   }
@@ -765,7 +763,7 @@ function kerangkaBuku() {
     '<p class="buku-info" id="bk-info"></p>' +
     '<div class="tabel-wadah"><table class="tabel tabel-buku"><thead><tr>' +
       '<th class="kolom-cek"><label class="buku-cek"><input type="checkbox" id="bk-cek-semua" aria-label="Pilih semua pemain yang tampil"><span></span></label></th>' +
-      '<th>No.</th><th>Nama Depan Pemain<small>*Sesuai Dapodik</small></th><th>NPG.</th><th>Tgl. Lahir<small>*Tgl / Bln / Thn</small></th>' +
+      '<th>No.</th><th>Nama Depan Pemain<small>*Sesuai Dapodik</small></th><th>Nomor Punggung</th><th>Tgl. Lahir<small>*Tgl / Bln / Thn</small></th>' +
       '<th>NISN</th><th>Posisi</th><th class="kolom-aksi">Detail</th></tr></thead><tbody id="bk-tabel"></tbody></table></div>' +
     '<div class="buku-aksi"><span class="buku-aksi-info" id="bk-aksi-info"></span>' +
       '<button class="tombol-garis" type="button" data-buku="cetak">' + ikon('i-dokumen') + ' Cetak</button>' +
@@ -789,7 +787,7 @@ function isiTabelBuku() {
       sel('Pilih', '<label class="buku-cek"><input type="checkbox" data-buku-cek="' + esc(p.ID) + '"' + (cek ? ' checked' : '') + ' aria-label="Pilih ' + esc(p.NamaLengkap) + '"><span></span></label>', 'kolom-cek') +
       sel('No.', (i + 1) + '.') +
       sel('Nama', '<strong>' + esc(String(p.NamaLengkap || '').toUpperCase()) + '</strong>') +
-      sel('NPG.', esc(p.NPG || '-')) +
+      sel('Nomor Punggung', esc(p.NomorPunggung || '-')) +
       sel('Tgl. Lahir', esc(ttlBuku(p) || '-')) +
       sel('NISN', esc(p.NISN || '-')) +
       sel('Posisi', esc(posisiBuku(p) || '-')) +
@@ -819,14 +817,14 @@ function halamanRekap(daftar) {
     for (let i = awal; i < Math.min(total, awal + BARIS_PER_REKAP); i++) {
       const p = daftar[i];
       baris += '<tr><td class="bk-c">' + (i + 1) + '.</td>' +
-        (p ? '<td class="bk-nama">' + selBuku(String(p.NamaLengkap || '').toUpperCase()) + '</td><td class="bk-c">' + selBuku(p.NPG) + '</td><td>' + selBuku(ttlBuku(p)) +
+        (p ? '<td class="bk-nama">' + selBuku(String(p.NamaLengkap || '').toUpperCase()) + '</td><td class="bk-c">' + selBuku(p.NomorPunggung) + '</td><td>' + selBuku(ttlBuku(p)) +
           '</td><td class="bk-c">' + selBuku(p.NISN) + '</td><td>' + selBuku(posisiBuku(p)) + '</td>'
           : '<td></td><td></td><td></td><td></td><td></td>') + '</tr>';
     }
     halaman.push('<section class="a4 a4-lanskap"><div class="bk-judul">' + NAMA_TIM_BUKU + '</div>' +
       '<div class="bk-subjudul">NAMA PEMAIN</div>' +
       '<div class="bk-bingkai"><table class="bk-rekap"><colgroup><col style="width:5%"><col style="width:28.3%"><col style="width:8.4%"><col style="width:26.7%"><col style="width:13.3%"><col style="width:18.3%"></colgroup>' +
-      '<thead><tr><th>NO</th><th>NAMA DEPAN PEMAIN<small>*SESUAI DAPODIK</small></th><th>NPG.</th><th>TGL. LAHIR<small>*TGL / BLN / THN</small></th><th>NISN</th><th>POSISI<small>(*PG / BELAKANG / TENGAH / DEPAN)</small></th></tr></thead>' +
+      '<thead><tr><th>NO</th><th>NAMA DEPAN PEMAIN<small>*SESUAI DAPODIK</small></th><th>NOMOR PUNGGUNG</th><th>TGL. LAHIR<small>*TGL / BLN / THN</small></th><th>NISN</th><th>POSISI</th></tr></thead>' +
       '<tbody>' + baris + '</tbody></table></div></section>');
   }
   return halaman;
@@ -1247,25 +1245,15 @@ function kirimKontak(e) {
 
 
 // ===== BLOK: LOGIN =====
-function muatCaptcha() {
-  const kotak = $('#captcha-gambar');
-  kotak.innerHTML = '<span class="teks-memuat">Memuat...</span>';
-  $('#login-captcha').value = '';
-  panggil('buatCaptcha').then(function (c) {
-    S.captchaId = c.id;
-    kotak.innerHTML = c.svg;
-  }).catch(function (e) { kotak.innerHTML = '<span class="teks-gagal">Gagal</span>'; gagal(e); });
-}
 
 function kirimLogin(e) {
   e.preventDefault();
   const u = $('#login-username').value.trim();
   const p = $('#login-password').value;
-  const c = $('#login-captcha').value.trim();
-  if (!u || !p || !c) { toast('Username, password, dan kode captcha wajib diisi.', 'gagal'); return; }
+  if (!u || !p) { toast('Username dan password wajib diisi.', 'gagal'); return; }
   const btn = $('#btn-login');
   tombolMemuat(btn, true);
-  panggil('login', u, p, S.captchaId, c).then(function (hasil) {
+  panggil('login', u, p).then(function (hasil) {
     S.token = hasil.token;
     S.pengguna = hasil.pengguna;
     simpanSesi(hasil.token);
@@ -1275,7 +1263,7 @@ function kirimLogin(e) {
     let lanjut = '';
     try { lanjut = sessionStorage.getItem('astiLanjut') || ''; sessionStorage.removeItem('astiLanjut'); } catch (er) { lanjut = ''; }
     pergi(lanjut && !hasil.pengguna.harusGantiPassword ? lanjut : 'admin/m1');
-  }).catch(function (err) { gagal(err); muatCaptcha(); })
+  }).catch(function (err) { gagal(err); })
     .finally(function () { tombolMemuat(btn, false); });
 }
 
@@ -2153,7 +2141,6 @@ function pasangEvent() {
   $('#form-kontak').addEventListener('submit', kirimKontak);
 
   $('#form-login').addEventListener('submit', kirimLogin);
-  $('#btn-captcha').addEventListener('click', muatCaptcha);
   $('#btn-lihat-pw').addEventListener('click', lihatPassword);
   $('#btn-lupa').addEventListener('click', function () { $('#login-info').hidden = !$('#login-info').hidden; });
 
