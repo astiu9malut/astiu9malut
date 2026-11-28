@@ -686,7 +686,8 @@ function renderOfficial() {
 const NAMA_TIM_BUKU = 'AKADEMI SARANA TALENTA INDONESIA MALUKU UTARA KU 9';
 const BULAN_BUKU = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
 const POSISI_BUKU = { Goalkeepers: 'PG', Defenders: 'BELAKANG', Midfielders: 'TENGAH', Forwards: 'DEPAN' };
-const BARIS_PER_REKAP = 15;
+const BARIS_PER_REKAP = 18;
+const BIO_PER_HALAMAN = 5;
 const BARIS_MIN_REKAP = 12;
 const SKRIP_PDF = [
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
@@ -700,7 +701,12 @@ function ttlBuku(p) {
 }
 function posisiBuku(p) { return String(p.PosisiDetail || '').trim().toUpperCase() || POSISI_BUKU[p.Posisi] || ''; }
 function selBuku(v) { return v ? esc(v) : '&nbsp;'; }
-function fotoBuku(p) { return (S.buku && S.buku.foto[p.ID]) || urlAman(p.FotoKartu || p.FotoProfil); }
+// Foto untuk lembar biodata: versi kecil dari Google Drive (cepat dimuat), atau data base64 saat membuat PDF.
+function fotoKecil(u) {
+  u = urlAman(u);
+  return /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(u) ? u + '=w480' : u;
+}
+function fotoBuku(p) { return (S.buku && S.buku.foto[p.ID]) || fotoKecil(p.FotoKartu || p.FotoProfil); }
 
 function aturTabTim() {
   const buku = S.timTab === 'buku';
@@ -819,31 +825,44 @@ function halamanRekap(daftar) {
     }
     halaman.push('<section class="a4 a4-lanskap"><div class="bk-judul">' + NAMA_TIM_BUKU + '</div>' +
       '<div class="bk-subjudul">NAMA PEMAIN</div>' +
-      '<table class="bk-rekap"><colgroup><col style="width:5%"><col style="width:28.3%"><col style="width:8.4%"><col style="width:26.7%"><col style="width:13.3%"><col style="width:18.3%"></colgroup>' +
-      '<thead><tr><th>NO</th><th>NAMA DEPAN PEMAIN<br>*SESUAI DAPODIK</th><th>NPG.</th><th>TGL. LAHIR<br>*TGL / BLN / THN</th><th>NISN</th><th>POSISI<br>(*PG / BELAKANG / TENGAH / DEPAN)</th></tr></thead>' +
-      '<tbody>' + baris + '</tbody></table></section>');
+      '<div class="bk-bingkai"><table class="bk-rekap"><colgroup><col style="width:5%"><col style="width:28.3%"><col style="width:8.4%"><col style="width:26.7%"><col style="width:13.3%"><col style="width:18.3%"></colgroup>' +
+      '<thead><tr><th>NO</th><th>NAMA DEPAN PEMAIN<small>*SESUAI DAPODIK</small></th><th>NPG.</th><th>TGL. LAHIR<small>*TGL / BLN / THN</small></th><th>NISN</th><th>POSISI<small>(*PG / BELAKANG / TENGAH / DEPAN)</small></th></tr></thead>' +
+      '<tbody>' + baris + '</tbody></table></div></section>');
   }
   return halaman;
 }
 
-function halamanBiodata(p) {
+// Satu blok biodata (format Sheet 2): 5 baris data + kotak foto 3x4 di kanan.
+function blokBiodata(p) {
   const foto = fotoBuku(p);
   const baris = function (label, nilai) { return '<tr><th>' + label + '</th><td>' + selBuku(nilai) + '</td></tr>'; };
-  return '<section class="a4 a4-potret">' +
-    '<table class="bk-tim"><tr><th>NAMA TEAM</th><td>' + NAMA_TIM_BUKU + '</td></tr></table>' +
-    '<div class="bk-bio-judul">BIODATA PEMAIN</div>' +
-    '<div class="bk-bio"><table class="bk-bio-data">' +
+  return '<div class="bk-bio"><div class="bk-bingkai"><table class="bk-bio-data">' +
       baris('NAMA LENGKAP', String(p.NamaLengkap || '').toUpperCase()) +
       baris('POSISI', posisiBuku(p)) +
       baris('NISN', p.NISN) +
       baris('TEMPAT TGL LAHIR', ttlBuku(p)) +
-      baris('NOMOR PUNGGUNG', p.NomorPunggung) + '</table>' +
-    '<div class="bk-foto">' + (foto ? '<div class="bk-foto-img" role="img" aria-label="Foto ' + esc(p.NamaLengkap) + '" style="background-image:url(\'' + esc(foto) + '\')"></div>' : '<span>FOTO<br>(3x4)</span>') + '</div></div>' +
-    '</section>';
+      baris('NOMOR PUNGGUNG', p.NomorPunggung) + '</table></div>' +
+    '<div class="bk-foto">' + (foto ? '<div class="bk-foto-img" role="img" aria-label="Foto ' + esc(p.NamaLengkap) + '" style="background-image:url(\'' + esc(foto) + '\')"></div>' : '<span>FOTO<br>(3x4)</span>') + '</div></div>';
+}
+
+// Halaman biodata: beberapa pemain per lembar A4 (hemat kertas), urut sesuai daftar yang dicentang.
+function halamanBiodata(daftar) {
+  const halaman = [];
+  for (let i = 0; i < daftar.length; i += BIO_PER_HALAMAN) {
+    halaman.push('<section class="a4 a4-potret">' +
+      '<div class="bk-bingkai"><table class="bk-tim"><tr><th>NAMA TEAM</th><td>' + NAMA_TIM_BUKU + '</td></tr></table></div>' +
+      '<div class="bk-bio-judul">BIODATA PEMAIN</div>' +
+      '<div class="bk-bio-daftar">' + daftar.slice(i, i + BIO_PER_HALAMAN).map(blokBiodata).join('') + '</div></section>');
+  }
+  return halaman;
+}
+
+function jumlahHalamanBuku(n) {
+  return Math.ceil(Math.max(n, BARIS_MIN_REKAP) / BARIS_PER_REKAP) + Math.ceil(n / BIO_PER_HALAMAN);
 }
 
 function susunDokumenBuku(daftar) {
-  return halamanRekap(daftar).concat(daftar.map(halamanBiodata)).join('');
+  return halamanRekap(daftar).concat(halamanBiodata(daftar)).join('');
 }
 
 function skalaHalaman(wadah) {
@@ -861,7 +880,7 @@ function bukaBiodata(id) {
   if (!p) return;
   S.bukuDetail = p;
   $('#bio-judul').textContent = 'Biodata: ' + p.NamaLengkap;
-  $('#bio-isi').innerHTML = halamanBiodata(p);
+  $('#bio-isi').innerHTML = halamanBiodata([p]).join('');
   bukaModal('modal-biodata');
   skalaHalaman($('#bio-isi'));
 }
@@ -875,22 +894,31 @@ async function bukaPratinjauBuku(daftar) {
   ov.hidden = false;
   document.documentElement.classList.add('pv-buka');
   document.body.classList.add('modal-terbuka');
-  const nRekap = Math.ceil(Math.max(daftar.length, BARIS_MIN_REKAP) / BARIS_PER_REKAP);
-  $('#pv-info').textContent = daftar.length + ' pemain • ' + (nRekap + daftar.length) + ' halaman A4';
-  $('#pv-halaman').innerHTML = '<p class="pv-memuat">Menyiapkan dokumen dan foto pemain...</p>';
-  const perlu = daftar.filter(function (p) { return (p.FotoKartu || p.FotoProfil) && S.buku.foto[p.ID] === undefined; }).map(function (p) { return p.ID; });
-  for (let i = 0; i < perlu.length; i += 20) {
-    const kelompok = perlu.slice(i, i + 20);
-    try {
-      const f = await panggil('fotoBukuPemain', kelompok);
-      kelompok.forEach(function (id) { S.buku.foto[id] = (f && f[id]) || ''; });
-    } catch (e) { toast('Sebagian foto pemain gagal dimuat.', 'gagal'); }
-  }
-  if (ov.hidden) return false;
+  $('#pv-info').textContent = daftar.length + ' pemain • ' + jumlahHalamanBuku(daftar.length) + ' halaman A4';
   $('#pv-halaman').innerHTML = susunDokumenBuku(daftar);
-  await tungguGambar($('#pv-halaman'));
+  $('#pv-area').scrollTop = 0;
   skalaHalaman($('#pv-area'));
   return true;
+}
+
+// Ambil foto sebagai base64 (khusus Unduh PDF), 5 pemain per panggilan, 3 panggilan sekaligus.
+async function siapkanFotoPdf(daftar, lapor) {
+  const perlu = daftar.filter(function (p) { return (p.FotoKartu || p.FotoProfil) && S.buku.foto[p.ID] === undefined; }).map(function (p) { return p.ID; });
+  const kelompok = [];
+  for (let i = 0; i < perlu.length; i += 5) kelompok.push(perlu.slice(i, i + 5));
+  let selesai = 0;
+  const kerja = async function () {
+    while (kelompok.length) {
+      const ids = kelompok.shift();
+      try {
+        const f = await panggil('fotoBukuPemain', ids);
+        ids.forEach(function (id) { S.buku.foto[id] = (f && f[id]) || ''; });
+      } catch (e) { ids.forEach(function (id) { S.buku.foto[id] = ''; }); }
+      selesai += ids.length;
+      if (lapor) lapor(selesai, perlu.length);
+    }
+  };
+  await Promise.all([kerja(), kerja(), kerja()]);
 }
 
 function tutupPratinjauBuku() {
@@ -908,7 +936,9 @@ function tungguGambar(wadah) {
   }));
 }
 
-function cetakBuku() {
+async function cetakBuku() {
+  toast('Menyiapkan dokumen untuk dicetak...', 'info');
+  await tungguGambar($('#pv-halaman'));
   $$('#pv-halaman .a4').forEach(function (h) { h.dataset.zoom = h.style.zoom; h.style.zoom = ''; });
   const kembali = function () {
     $$('#pv-halaman .a4').forEach(function (h) { h.style.zoom = h.dataset.zoom || ''; });
@@ -947,14 +977,21 @@ async function unduhPdfBuku(btn) {
   if (btn) tombolMemuat(btn, true);
   const render = document.createElement('div');
   render.className = 'pv-render';
+  const labelAsli = btn ? btn.innerHTML : '';
   try {
-    for (const u of SKRIP_PDF) await muatSkrip(u);
+    const muatPustaka = Promise.all(SKRIP_PDF.map(muatSkrip));
+    const daftar = S.pvDaftar || [];
+    await siapkanFotoPdf(daftar, function (n, total) { if (btn) btn.innerHTML = 'Foto ' + n + '/' + total + '...'; });
+    $('#pv-halaman').innerHTML = susunDokumenBuku(daftar);
+    skalaHalaman($('#pv-area'));
+    await muatPustaka;
     const halaman = $$('#pv-halaman .a4');
     if (!halaman.length) throw new Error('Dokumen belum siap.');
     document.body.appendChild(render);
     const jsPDF = window.jspdf.jsPDF;
     let pdf = null;
     for (let i = 0; i < halaman.length; i++) {
+      if (btn) btn.innerHTML = 'Halaman ' + (i + 1) + '/' + halaman.length + '...';
       const salinan = halaman[i].cloneNode(true);
       salinan.style.zoom = '';
       render.innerHTML = '';
@@ -972,7 +1009,7 @@ async function unduhPdfBuku(btn) {
     simpanBlob(pdf.output('blob'), 'Buku-Pemain-ASTI-U9-' + tgl + '.pdf');
     toast('PDF Buku Pemain berhasil dibuat.', 'sukses');
   } catch (err) { gagal(err); }
-  finally { render.remove(); if (btn) tombolMemuat(btn, false); }
+  finally { render.remove(); if (btn) { btn.innerHTML = labelAsli; tombolMemuat(btn, false); } }
 }
 
 function pasangBuku() {
