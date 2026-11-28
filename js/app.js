@@ -1333,9 +1333,18 @@ function masukAdmin(menu) {
   }).catch(gagal);
 }
 
+// Urutan kosong = paling akhir.
+function nilaiUrutan(x) {
+  const u = String(x.Urutan === undefined || x.Urutan === null ? '' : x.Urutan).trim();
+  return u === '' || isNaN(Number(u)) ? 1e9 : Number(u);
+}
+
+// Cadangan pilihan bila server belum diperbarui (agar dropdown tidak kosong).
+const PILIHAN_CADANGAN = { TimUtama: ['Ya', 'Tidak', 'Pinjaman'], YaTidak: ['Ya', 'Tidak'] };
+
 function isiPilihan() {
   $$('select[data-pilihan]').forEach(function (sel) {
-    const opsi = S.pilihan[sel.dataset.pilihan] || [];
+    const opsi = S.pilihan[sel.dataset.pilihan] || PILIHAN_CADANGAN[sel.dataset.pilihan] || [];
     const semua = sel.dataset.semua ? '<option value="">' + esc(sel.dataset.semua) + '</option>' : '';
     sel.innerHTML = semua + opsi.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('');
   });
@@ -1692,7 +1701,7 @@ function renderM4() {
   const q = $('#cari-m4').value.trim(), pos = $('#filter-m4-posisi').value, st = $('#filter-m4-status').value;
   const isi = d.filter(function (p) {
     return cocokCari(p.NamaLengkap + ' ' + p.NamaPanggilan + ' ' + p.NomorPunggung, q) && (!pos || p.Posisi === pos) && (!st || p.Status === st);
-  }).sort(function (a, b) { return urutPosisi(a) - urutPosisi(b) || (isOfficial(a) ? urutJabatan(a) - urutJabatan(b) : 0) || (Number(a.Urutan) || 0) - (Number(b.Urutan) || 0); });
+  }).sort(function (a, b) { return urutPosisi(a) - urutPosisi(b) || (isOfficial(a) ? urutJabatan(a) - urutJabatan(b) : 0) || nilaiUrutan(a) - nilaiUrutan(b) || String(a.Dibuat || '').localeCompare(String(b.Dibuat || '')); });
   $('#tabel-m4').innerHTML = isi.length ? isi.map(function (p) {
     if (isOfficial(p)) {
       return '<tr class="baris-official">' + sel('Foto', thumb(p.FotoKartu)) + sel('No', '-') +
@@ -1871,7 +1880,7 @@ function renderPenghargaan() {
   const nama = {};
   (S.data.Pemain || []).forEach(function (p) { nama[p.ID] = p.NamaLengkap; });
   const d = (S.data.PenghargaanPemain || []).filter(function (x) { return x.SorotanID === id; })
-    .sort(function (a, b) { return (Number(a.Urutan) || 0) - (Number(b.Urutan) || 0); });
+    .sort(function (a, b) { return nilaiUrutan(a) - nilaiUrutan(b) || String(a.Dibuat || '').localeCompare(String(b.Dibuat || '')); });
   $('#tabel-penghargaan').innerHTML = d.length ? d.map(function (r) {
     return '<tr>' + sel('Foto', thumb(r.Foto)) + sel('Pemain', esc(r.NamaPemain || nama[r.PemainID] || '-')) + sel('Kategori', esc(r.Kategori || '-')) +
       sel('Gelar', '<strong>' + esc(r.Gelar) + '</strong>') + sel('Urutan', esc(r.Urutan || '-')) +
