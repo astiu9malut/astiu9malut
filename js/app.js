@@ -684,7 +684,7 @@ function renderOfficial() {
 // Data diambil dari sheet Pemain yang sama lewat bukuPemain() (khusus Admin & Pengurus).
 const NAMA_TIM_BUKU = 'AKADEMI SARANA TALENTA INDONESIA MALUKU UTARA KU 9';
 const BULAN_BUKU = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
-const BARIS_PER_REKAP = 18;
+const BARIS_PER_REKAP = 14;
 const BIO_PER_HALAMAN = 5;
 const BARIS_MIN_REKAP = 12;
 const SKRIP_PDF = [
@@ -696,6 +696,17 @@ function ttlBuku(p) {
   const m = String(p.TanggalLahir || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
   const tgl = m ? m[3] + ' ' + BULAN_BUKU[Number(m[2]) - 1] + ' ' + m[1] : '';
   return [String(p.TempatLahir || '').trim().toUpperCase(), tgl].filter(Boolean).join(', ');
+}
+// Umur saat ini, contoh: "8 Tahun 2 Bulan".
+function umurBuku(p) {
+  const m = String(p.TanggalLahir || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return '';
+  const kini = new Date();
+  let th = kini.getFullYear() - Number(m[1]);
+  let bl = kini.getMonth() + 1 - Number(m[2]);
+  if (kini.getDate() < Number(m[3])) bl--;
+  if (bl < 0) { th--; bl += 12; }
+  return th < 0 ? '' : th + ' Tahun ' + bl + ' Bulan';
 }
 function posisiBuku(p) { return String(p.Posisi || '').trim().toUpperCase(); }
 function selBuku(v) { return v ? esc(v) : '&nbsp;'; }
@@ -763,7 +774,7 @@ function kerangkaBuku() {
     '<p class="buku-info" id="bk-info"></p>' +
     '<div class="tabel-wadah"><table class="tabel tabel-buku"><thead><tr>' +
       '<th class="kolom-cek"><label class="buku-cek"><input type="checkbox" id="bk-cek-semua" aria-label="Pilih semua pemain yang tampil"><span></span></label></th>' +
-      '<th>No.</th><th>Nama Depan Pemain<small>*Sesuai Dapodik</small></th><th>Nomor Punggung</th><th>Tgl. Lahir<small>*Tgl / Bln / Thn</small></th>' +
+      '<th>No.</th><th>Nama Depan Pemain<small>*Sesuai Dapodik</small></th><th class="kolom-tengah">Nomor Punggung</th><th>Tempat, Tgl. Lahir<small>*Tgl / Bln / Thn</small></th>' +
       '<th>NISN</th><th>Posisi</th><th class="kolom-aksi">Detail</th></tr></thead><tbody id="bk-tabel"></tbody></table></div>' +
     '<div class="buku-aksi"><span class="buku-aksi-info" id="bk-aksi-info"></span>' +
       '<button class="tombol-garis" type="button" data-buku="cetak">' + ikon('i-dokumen') + ' Cetak</button>' +
@@ -787,8 +798,8 @@ function isiTabelBuku() {
       sel('Pilih', '<label class="buku-cek"><input type="checkbox" data-buku-cek="' + esc(p.ID) + '"' + (cek ? ' checked' : '') + ' aria-label="Pilih ' + esc(p.NamaLengkap) + '"><span></span></label>', 'kolom-cek') +
       sel('No.', (i + 1) + '.') +
       sel('Nama', '<strong>' + esc(String(p.NamaLengkap || '').toUpperCase()) + '</strong>') +
-      sel('Nomor Punggung', esc(p.NomorPunggung || '-')) +
-      sel('Tgl. Lahir', esc(ttlBuku(p) || '-')) +
+      sel('Nomor Punggung', esc(p.NomorPunggung || '-'), 'kolom-tengah') +
+      sel('Tempat, Tgl. Lahir', esc(ttlBuku(p) || '-') + (umurBuku(p) ? '<small class="bk-umur">' + umurBuku(p) + '</small>' : '')) +
       sel('NISN', esc(p.NISN || '-')) +
       sel('Posisi', esc(posisiBuku(p) || '-')) +
       sel('', '<button class="tombol-garis tombol-kecil" type="button" data-buku-detail="' + esc(p.ID) + '">' + ikon('i-mata') + ' Detail</button>', 'kolom-aksi') + '</tr>';
@@ -817,14 +828,14 @@ function halamanRekap(daftar) {
     for (let i = awal; i < Math.min(total, awal + BARIS_PER_REKAP); i++) {
       const p = daftar[i];
       baris += '<tr><td class="bk-c">' + (i + 1) + '.</td>' +
-        (p ? '<td class="bk-nama">' + selBuku(String(p.NamaLengkap || '').toUpperCase()) + '</td><td class="bk-c">' + selBuku(p.NomorPunggung) + '</td><td>' + selBuku(ttlBuku(p)) +
+        (p ? '<td class="bk-nama">' + selBuku(String(p.NamaLengkap || '').toUpperCase()) + '</td><td class="bk-c">' + selBuku(p.NomorPunggung) + '</td><td>' + selBuku(ttlBuku(p)) + (umurBuku(p) ? '<span class="bk-umur">' + umurBuku(p) + '</span>' : '') +
           '</td><td class="bk-c">' + selBuku(p.NISN) + '</td><td>' + selBuku(posisiBuku(p)) + '</td>'
           : '<td></td><td></td><td></td><td></td><td></td>') + '</tr>';
     }
     halaman.push('<section class="a4 a4-lanskap"><div class="bk-judul">' + NAMA_TIM_BUKU + '</div>' +
       '<div class="bk-subjudul">NAMA PEMAIN</div>' +
-      '<div class="bk-bingkai"><table class="bk-rekap"><colgroup><col style="width:5%"><col style="width:28.3%"><col style="width:8.4%"><col style="width:26.7%"><col style="width:13.3%"><col style="width:18.3%"></colgroup>' +
-      '<thead><tr><th>NO</th><th>NAMA DEPAN PEMAIN<small>*SESUAI DAPODIK</small></th><th>NOMOR PUNGGUNG</th><th>TGL. LAHIR<small>*TGL / BLN / THN</small></th><th>NISN</th><th>POSISI</th></tr></thead>' +
+      '<div class="bk-bingkai"><table class="bk-rekap"><colgroup><col style="width:5%"><col style="width:27%"><col style="width:11%"><col style="width:27%"><col style="width:13%"><col style="width:17%"></colgroup>' +
+      '<thead><tr><th>NO</th><th>NAMA DEPAN PEMAIN<small>*SESUAI DAPODIK</small></th><th>NOMOR PUNGGUNG</th><th>TEMPAT, TGL. LAHIR<small>*TGL / BLN / THN</small></th><th>NISN</th><th>POSISI</th></tr></thead>' +
       '<tbody>' + baris + '</tbody></table></div></section>');
   }
   return halaman;
