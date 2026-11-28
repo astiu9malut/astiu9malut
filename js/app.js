@@ -2081,7 +2081,7 @@ const INFO_TABEL = {
   Prestasi: { form: 'prestasi', hapus: 'hapusPrestasi', menu: 'm8', label: 'prestasi' },
   Sponsor: { form: 'sponsor', hapus: 'hapusSponsor', menu: 'm9', label: 'sponsor' },
   PesanKontak: { hapus: 'hapusPesan', menu: 'm10', label: 'pesan' },
-  Pengguna: { form: 'pengguna', menu: 'm12', label: 'akun' },
+  Pengguna: { form: 'pengguna', hapus: 'hapusPengguna', menu: 'm12', label: 'akun', ekstra: ' Pengguna ini tidak akan bisa login lagi.' },
   SuratIzin: { form: 'surat', hapus: 'hapusSurat', menu: 'm13', label: 'surat' }
 };
 
@@ -2886,7 +2886,7 @@ function renderM12() {
   $('#tabel-m12').innerHTML = d.length ? d.map(function (u) {
     return '<tr>' + sel('Username', '<strong>' + esc(u.Username) + '</strong>') + sel('Nama Lengkap', esc(u.NamaLengkap)) +
       sel('Role', '<span class="badge-status badge-info">' + esc(u.Role) + '</span>') + sel('Status', badgeYa(u.Status)) +
-      sel('', tombolAksi('Pengguna', u.ID, { tanpaHapus: true, ekstra: [{ aksi: 'reset', ikon: 'i-gembok', judul: 'Reset password' }] }), 'kolom-aksi') + '</tr>';
+      sel('', tombolAksi('Pengguna', u.ID, { tanpaHapus: !!(S.pengguna && S.pengguna.ID === u.ID), ekstra: [{ aksi: 'reset', ikon: 'i-gembok', judul: 'Reset password' }] }), 'kolom-aksi') + '</tr>';
   }).join('') : tdKosong(5);
 }
 
