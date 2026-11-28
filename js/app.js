@@ -2285,6 +2285,7 @@ function perbaruiDokumen(baru, hapusId) {
   const m = S.data.matriks;
   m.dokumen = m.dokumen.filter(function (x) { return x.ID !== hapusId && !(baru && x.PemainID === baru.PemainID && x.JenisDokumenID === baru.JenisDokumenID); });
   if (baru) m.dokumen.push(baru);
+  S.buku = null; // Buku Pemain & lampiran dimuat ulang agar memakai file terbaru
   tandaiKotor();
   renderM5();
   isiModalDokumen();
@@ -2304,7 +2305,7 @@ async function unggahDokumen() {
     const file = await bacaFile(kecil);
     const hasil = await panggil('unggahDokumen', S.dokAktif.pemainId, S.dokAktif.jenisId, file);
     perbaruiDokumen(hasil);
-    toast('Dokumen berhasil diunggah.', 'sukses');
+    toast('Dokumen berhasil diunggah: ' + hasil.NamaFile + ' (' + hasil.UkuranKB + ' KB). Status kembali menjadi Belum Diverifikasi.', 'sukses');
   } catch (err) { gagal(err); }
   finally { btn.innerHTML = labelAsli; tombolMemuat(btn, false); }
 }

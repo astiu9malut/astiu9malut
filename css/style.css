@@ -2534,6 +2534,17 @@ html[data-tema="gelap"] .tabel-buku .dok-cek { background: #fff; }
 @media print { .pv-lampiran-alat { display: none !important; } }
 #modal-viewer { z-index: 9500; }
 .toast-wadah { z-index: 9600; }
+/* Sidebar admin: scrollbar menu tipis & simetris agar logo dan menu tepat di tengah */
+@media (min-width: 901px) {
+  .admin-nav { scrollbar-gutter: stable both-edges; scrollbar-width: thin; scrollbar-color: #E6D3E0 transparent; }
+  .admin-nav::-webkit-scrollbar { width: 6px; }
+  .admin-nav::-webkit-scrollbar-thumb { background: #E6D3E0; border-radius: 6px; }
+  .admin-nav::-webkit-scrollbar-track { background: transparent; }
+  html[data-tema="gelap"] .admin-nav { scrollbar-color: #4A3F52 transparent; }
+  html[data-tema="gelap"] .admin-nav::-webkit-scrollbar-thumb { background: #4A3F52; }
+  .admin-logo { padding: 0 16px; }
+  .admin-logo img { display: block; margin: 0 auto; }
+}
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }
