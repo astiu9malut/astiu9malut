@@ -2549,6 +2549,11 @@ html[data-tema="gelap"] .tabel-buku .dok-cek { background: #fff; }
 .a4 { position: relative; }
 .bk-kaki { position: absolute; left: 14mm; right: 14mm; bottom: 6mm; display: flex; justify-content: space-between; gap: 6mm; padding-top: 1.8mm; border-top: 1px solid #E4DDE8; font-family: 'Montserrat', Arial, sans-serif; font-size: 7pt; color: #8A8094; line-height: 1.3; }
 .bk-kaki span:last-child { white-space: nowrap; }
+/* Surat Izin (admin) */
+.surat-bantu { margin: -6px 0 16px; }
+.surat-siswa { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.surat-baris { display: grid; grid-template-columns: 1.6fr 1.3fr .6fr auto; gap: 8px; align-items: center; }
+@media (max-width: 600px) { .surat-baris { grid-template-columns: 1fr 1fr auto; } .surat-baris [data-k="n"] { grid-column: 1 / -1; } }
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }

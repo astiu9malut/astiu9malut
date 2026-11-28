@@ -444,6 +444,7 @@
       <a class="admin-link" href="#admin/m10" data-menu="m10" id="nav-m10" data-role="Admin"><svg class="ikon"><use href="#i-kotak-masuk"/></svg><span>Pesan Kontak</span></a>
       <a class="admin-link" href="#admin/m11" data-menu="m11" id="nav-m11" data-role="Admin"><svg class="ikon"><use href="#i-gerigi"/></svg><span>Pengaturan</span></a>
       <a class="admin-link" href="#admin/m12" data-menu="m12" id="nav-m12" data-role="Admin"><svg class="ikon"><use href="#i-kunci-user"/></svg><span>Pengguna</span></a>
+      <a class="admin-link" href="#admin/m13" data-menu="m13" id="nav-m13" data-role="Admin"><svg class="ikon"><use href="#i-surat"/></svg><span>Surat Izin</span></a>
     </nav>
     <div class="admin-akun">
       <span class="admin-akun-nama" id="admin-nama"></span>
@@ -702,6 +703,25 @@
       </section>
 <!-- ===== AKHIR BLOK: M9_SPONSOR ===== -->
 
+<!-- ===== BLOK: M13_SURAT_IZIN ===== -->
+      <section class="menu" id="m13" data-judul="Surat Izin Digital" hidden>
+        <div class="kepala-menu">
+          <h2 class="judul-section">Surat Izin</h2>
+          <div class="aksi-menu">
+            <button class="tombol-garis tombol-kecil" type="button" data-muat="m13"><svg class="ikon-kecil"><use href="#i-segar"/></svg> Muat ulang</button>
+            <button class="tombol-utama" type="button" data-form="surat" id="btn-tambah-surat"><svg class="ikon-kecil"><use href="#i-tambah"/></svg> Buat Surat</button>
+          </div>
+        </div>
+        <p class="teks-bantu surat-bantu">Surat permohonan izin belajar untuk sekolah pemain. Hanya dapat diakses Admin dan tidak tampil di halaman publik. Klik <b>PDF</b> untuk melihat dan mengunduh surat.</p>
+        <div class="tabel-wadah">
+          <table class="tabel">
+            <thead><tr><th>Nomor</th><th>Tanggal</th><th>Kepada</th><th>Kegiatan</th><th>Siswa</th><th class="kolom-aksi">Aksi</th></tr></thead>
+            <tbody id="tabel-m13"></tbody>
+          </table>
+        </div>
+      </section>
+<!-- ===== AKHIR BLOK: M13_SURAT_IZIN ===== -->
+
 
 <!-- ===== BLOK: M10_PESAN_KONTAK ===== -->
       <section class="menu" id="m10" data-judul="Pesan Kontak" hidden>
@@ -947,6 +967,35 @@
           <input class="input" name="GambarTrofi" type="url" placeholder="atau URL https://...">
         </div>
         <label class="field"><span class="field-label">Urutan</span><input class="input" name="Urutan" type="number" min="0"></label>
+        <div class="form-aksi"><button class="tombol-garis" type="button" data-tutup>Batal</button><button class="tombol-utama" type="submit">Simpan</button></div>
+      </form>
+
+      <form class="form-admin" id="form-surat" data-tabel="SuratIzin" data-fungsi="simpanSurat" data-menu="m13" novalidate hidden>
+        <input type="hidden" name="ID">
+        <input type="hidden" name="DaftarSiswa" id="surat-daftar-json">
+        <div class="form-2">
+          <label class="field"><span class="field-label">Nomor Surat *</span><input class="input" name="Nomor" maxlength="60" required placeholder="11/ASTIMALUT/VII/2026"></label>
+          <label class="field"><span class="field-label">Tanggal Surat *</span><input class="input" name="Tanggal" type="date" required></label>
+          <label class="field"><span class="field-label">Perihal *</span><input class="input" name="Perihal" maxlength="120" required></label>
+          <label class="field"><span class="field-label">Lampiran</span><input class="input" name="Lampiran" maxlength="60" placeholder="-"></label>
+          <label class="field"><span class="field-label">Kepada Yth. *</span><input class="input" name="Tujuan" maxlength="150" required placeholder="Kepala Sekolah SDIT Wahdah Islamiyah"></label>
+          <label class="field"><span class="field-label">Alamat Tujuan</span><input class="input" name="TujuanAlamat" maxlength="100" placeholder="Kota Ternate"></label>
+        </div>
+        <label class="field"><span class="field-label">Nama Kegiatan *</span><input class="input" name="NamaKegiatan" maxlength="150" required placeholder="FESTIVAL SIDANGOLI TERBIT TAHUN 2026"></label>
+        <div class="form-2">
+          <label class="field"><span class="field-label">Tanggal Kegiatan</span><input class="input" name="TanggalKegiatan" maxlength="60" placeholder="23–28 Juli 2026"></label>
+          <label class="field"><span class="field-label">Tempat Kegiatan</span><input class="input" name="TempatKegiatan" maxlength="80" placeholder="Sidangoli"></label>
+        </div>
+        <div class="field">
+          <span class="field-label">Daftar Siswa * <small>(maks. 15; ketik atau pilih nama pemain)</small></span>
+          <div class="surat-siswa" id="surat-siswa"></div>
+          <datalist id="surat-pemain"></datalist>
+          <button class="tombol-garis tombol-kecil" type="button" id="btn-surat-tambah-siswa"><svg class="ikon-kecil"><use href="#i-tambah"/></svg> Tambah Siswa</button>
+        </div>
+        <div class="form-2">
+          <label class="field"><span class="field-label">Nama Penandatangan</span><input class="input" name="Penandatangan" maxlength="80" placeholder="Nama lengkap"></label>
+          <label class="field"><span class="field-label">Jabatan</span><input class="input" name="Jabatan" maxlength="60" placeholder="Sekretaris"></label>
+        </div>
         <div class="form-aksi"><button class="tombol-garis" type="button" data-tutup>Batal</button><button class="tombol-utama" type="submit">Simpan</button></div>
       </form>
 

@@ -1464,6 +1464,284 @@ async function muatUlangDariDrive(dokId, btn) {
   } catch (err) { gagal(err); tombolMemuat(btn, false); }
 }
 
+// ===== BLOK: M13_SURAT_IZIN =====
+// Surat izin digital (khusus Admin). Data tersimpan di sheet SuratIzin, PDF dibuat di browser.
+const BULAN_SURAT = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const MAKS_SISWA_SURAT = 15;
+
+function tglSurat(t) {
+  const m = String(t || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? Number(m[3]) + ' ' + BULAN_SURAT[Number(m[2]) - 1] + ' ' + m[1] : String(t || '');
+}
+function hariIniIso() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function siswaSurat(r) {
+  try { const d = JSON.parse(r.DaftarSiswa || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; }
+}
+function nomorSuratBerikut() {
+  const d = new Date();
+  let maks = 0;
+  (S.data.SuratIzin || []).forEach(function (r) {
+    if (String(r.Nomor || '').indexOf('/' + d.getFullYear()) === -1) return;
+    const n = parseInt(String(r.Nomor), 10);
+    if (n > maks) maks = n;
+  });
+  return (maks + 1) + '/ASTIMALUT/' + ROMAWI[d.getMonth()] + '/' + d.getFullYear();
+}
+
+function renderM13() {
+  const d = S.data.SuratIzin || [];
+  $('#tabel-m13').innerHTML = d.length ? d.map(function (r) {
+    const siswa = siswaSurat(r);
+    return '<tr>' + sel('Nomor', '<strong>' + esc(r.Nomor) + '</strong>') + sel('Tanggal', esc(tglSurat(r.Tanggal))) +
+      sel('Kepada', esc(r.Tujuan)) + sel('Kegiatan', esc(r.NamaKegiatan)) +
+      sel('Siswa', esc(siswa.map(function (x) { return x.n; }).join(', ') || '-')) +
+      sel('', '<div class="aksi-tabel"><button class="tombol-garis tombol-kecil" type="button" data-surat-pdf="' + esc(r.ID) + '">' + ikon('i-dokumen') + ' PDF</button>' +
+        tombolAksi('SuratIzin', r.ID).replace('<div class="aksi-tabel">', ''), 'kolom-aksi') + '</tr>';
+  }).join('') : tdKosong(6, 'Belum ada surat. Klik "Buat Surat" untuk membuat surat izin baru.');
+}
+
+function barisSiswaHtml(x) {
+  x = x || {};
+  return '<div class="surat-baris">' +
+    '<input class="input" list="surat-pemain" data-k="n" maxlength="80" placeholder="Nama siswa" value="' + esc(x.n || '') + '" aria-label="Nama siswa">' +
+    '<input class="input" data-k="s" maxlength="60" placeholder="Sekolah" value="' + esc(x.s || '') + '" aria-label="Sekolah">' +
+    '<input class="input" data-k="k" maxlength="15" placeholder="Kelas" value="' + esc(x.k || '') + '" aria-label="Kelas">' +
+    '<button class="tombol-ikon-kecil bahaya" type="button" data-hapus-siswa aria-label="Hapus baris">' + ikon('i-hapus') + '</button></div>';
+}
+function syncSiswaSurat() {
+  const d = $$('#surat-siswa .surat-baris').map(function (b) {
+    return { n: $('[data-k="n"]', b).value.trim(), s: $('[data-k="s"]', b).value.trim(), k: $('[data-k="k"]', b).value.trim() };
+  }).filter(function (x) { return x.n || x.s || x.k; });
+  $('#surat-daftar-json').value = JSON.stringify(d);
+  $('#btn-surat-tambah-siswa').disabled = $$('#surat-siswa .surat-baris').length >= MAKS_SISWA_SURAT;
+}
+function siapkanFormSurat(baris) {
+  const form = $('#form-surat');
+  let daftar = [];
+  try { daftar = JSON.parse(form.DaftarSiswa.value || '[]'); } catch (e) { daftar = []; }
+  if (!baris) {
+    const akhir = (S.data.SuratIzin || [])[0] || {};
+    form.Nomor.value = nomorSuratBerikut();
+    form.Tanggal.value = hariIniIso();
+    form.Perihal.value = 'Permohonan Izin Belajar';
+    form.Lampiran.value = '-';
+    form.TujuanAlamat.value = 'Kota Ternate';
+    form.Penandatangan.value = akhir.Penandatangan || '';
+    form.Jabatan.value = akhir.Jabatan || 'Sekretaris';
+  }
+  $('#surat-siswa').innerHTML = (daftar.length ? daftar : [{}]).map(barisSiswaHtml).join('');
+  $('#surat-pemain').innerHTML = (S.data.Pemain || []).filter(function (p) { return p.Status === 'Aktif' && !isOfficial(p); })
+    .map(function (p) { return '<option value="' + esc(String(p.NamaLengkap || '').toUpperCase()) + '">'; }).join('');
+  syncSiswaSurat();
+}
+
+// ---------- PDF surat ----------
+function gambarLogoSurat() {
+  const el = $('img[data-aset="logoAsti"]');
+  const src = el && (el.currentSrc || el.src);
+  return new Promise(function (ok) {
+    if (!src) { ok(null); return; }
+    const img = new Image();
+    if (!/^data:/.test(src)) img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 300; c.height = 300;
+        c.getContext('2d').drawImage(img, 0, 0, 300, 300);
+        ok(c.toDataURL('image/png'));
+      } catch (e) { ok(null); }
+    };
+    img.onerror = function () { ok(null); };
+    img.src = src;
+  });
+}
+
+function paragrafSurat(pdf, teks, x, y, w, o) {
+  o = o || {};
+  pdf.setFont('helvetica', o.tebal ? 'bold' : 'normal');
+  pdf.setFontSize(o.ukuran || 10.5);
+  pdf.setTextColor.apply(pdf, o.warna || [31, 27, 36]);
+  const baris = pdf.splitTextToSize(String(teks || ''), w);
+  const lh = (o.ukuran || 10.5) * 0.3528 * 1.55;
+  baris.forEach(function (b, i) { pdf.text(b, x, y + i * lh, { align: o.kanan ? 'right' : 'left' }); });
+  return y + baris.length * lh;
+}
+
+function gambarSurat(pdf, r, logo) {
+  const P = S.publik && S.publik.pengaturan ? S.publik.pengaturan : {};
+  const X = 20, L = 170, PINK = [219, 90, 162], ABU = [110, 102, 120], TEKS = [31, 27, 36];
+  // Pita warna atas (khas dokumen digital)
+  isiPdf(pdf, [240, 140, 198]); pdf.rect(0, 0, 105, 2.2, 'F');
+  isiPdf(pdf, PINK); pdf.rect(105, 0, 105, 2.2, 'F');
+
+  // Kop surat
+  if (logo) pdf.addImage(logo, 'PNG', X, 11, 25, 25);
+  const kx = logo ? X + 31 : X;
+  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(15); pdf.setTextColor.apply(pdf, TEKS);
+  pdf.text('AKADEMI SARANA TALENTA INDONESIA', kx, 17.5);
+  pdf.setTextColor.apply(pdf, PINK);
+  pdf.text('MALUKU UTARA', kx, 23.5);
+  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.6); pdf.setTextColor.apply(pdf, ABU);
+  const alamat = String(P.AlamatMarkas || 'Kelurahan Marikurubu, Ternate Tengah\nKota Ternate, Maluku Utara').split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean).join(', ');
+  pdf.text(pdf.splitTextToSize(alamat, L - (kx - X))[0], kx, 28.6);
+  const kontak = [P.Telepon ? 'HP: ' + P.Telepon : '', 'Email: ' + (P.Email || 'astimalut@gmail.com')].filter(Boolean).join('   ·   ');
+  pdf.text(kontak, kx, 33);
+  garisPdf(pdf, PINK, 0.8); pdf.line(X, 40, X + L, 40);
+  garisPdf(pdf, [228, 221, 232], 0.25); pdf.line(X, 41.4, X + L, 41.4);
+
+  // Tanggal, nomor, lampiran, perihal
+  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10.5); pdf.setTextColor.apply(pdf, TEKS);
+  pdf.text('Ternate, ' + tglSurat(r.Tanggal), X + L, 50, { align: 'right' });
+  const meta = [['Nomor', r.Nomor], ['Lampiran', r.Lampiran || '-'], ['Perihal', r.Perihal]];
+  meta.forEach(function (m, i) {
+    const y = 57 + i * 6;
+    pdf.setFont('helvetica', 'normal'); pdf.setTextColor.apply(pdf, ABU); pdf.text(m[0], X, y);
+    pdf.text(':', X + 22, y);
+    pdf.setTextColor.apply(pdf, TEKS); pdf.setFont('helvetica', i === 2 ? 'bold' : 'normal');
+    pdf.text(String(m[1] || ''), X + 25, y);
+    if (i === 2) { garisPdf(pdf, TEKS, 0.3); pdf.line(X + 25, y + 1, X + 25 + pdf.getTextWidth(String(m[1] || '')), y + 1); }
+  });
+
+  // Tujuan
+  let y = 80;
+  y = paragrafSurat(pdf, 'Kepada Yth.', X, y, L);
+  y = paragrafSurat(pdf, r.Tujuan, X, y, 110, { tebal: true });
+  if (r.TujuanAlamat) y = paragrafSurat(pdf, r.TujuanAlamat, X, y, 110);
+  y = paragrafSurat(pdf, 'di Tempat', X, y, L);
+
+  // Isi
+  y += 5;
+  y = paragrafSurat(pdf, 'Salam Olahraga,', X, y, L, { tebal: true });
+  y += 1.5;
+  y = paragrafSurat(pdf, 'Teriring salam serta doa semoga kita senantiasa berada dalam lindungan Tuhan Yang Maha Kuasa dalam menjalankan aktivitas sehari-hari. Aamiin.', X, y, L);
+  y += 1.5;
+  y = paragrafSurat(pdf, 'Sehubungan dengan keikutsertaan Akademi Sarana Talenta Indonesia Maluku Utara (ASTI-MALUT) dalam kegiatan berikut:', X, y, L);
+
+  // Kotak kegiatan
+  const info = [['Kegiatan', r.NamaKegiatan], ['Tanggal', r.TanggalKegiatan], ['Tempat', r.TempatKegiatan]].filter(function (x) { return x[1]; });
+  const hKotak = 5 + info.length * 6;
+  y += 2;
+  isiPdf(pdf, [252, 243, 249]); pdf.roundedRect(X, y, L, hKotak, 2.5, 2.5, 'F');
+  isiPdf(pdf, PINK); pdf.rect(X, y + 2, 1.2, hKotak - 4, 'F');
+  info.forEach(function (it, i) {
+    const yy = y + 6.5 + i * 6;
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10); pdf.setTextColor.apply(pdf, ABU); pdf.text(it[0], X + 6, yy);
+    pdf.text(':', X + 26, yy);
+    pdf.setFont('helvetica', 'bold'); pdf.setTextColor.apply(pdf, i === 0 ? PINK : TEKS);
+    pdf.text(pdf.splitTextToSize(String(it[1]), L - 36)[0], X + 29, yy);
+  });
+  y += hKotak + 6;
+  y = paragrafSurat(pdf, 'Untuk itu, kami memohon kesediaan Bapak/Ibu untuk memberikan izin belajar kepada siswa berikut:', X, y, L);
+
+  // Tabel siswa
+  y += 2;
+  const kol = [12, 78, 58, 22], kx2 = [X]; kol.forEach(function (w, i) { if (i) kx2.push(kx2[i - 1] + kol[i - 1]); });
+  const siswa = siswaSurat(r), HK = 8, HB = 7.5, tinggi = HK + siswa.length * HB;
+  isiPdf(pdf, [252, 231, 243]); pdf.roundedRect(X, y, L, HK + 3, 2.5, 2.5, 'F');
+  siswa.forEach(function (s, i) { isiPdf(pdf, i % 2 ? [250, 248, 252] : [255, 255, 255]); pdf.rect(X, y + HK + i * HB, L, HB, 'F'); });
+  ['NO', 'NAMA', 'SEKOLAH', 'KELAS'].forEach(function (h, i) {
+    teksSel(pdf, h, kx2[i], y, kol[i], HK, { tebal: true, ukuran: 8.6, tengah: i !== 1 && i !== 2, warna: [176, 60, 128], pad: 3 });
+  });
+  siswa.forEach(function (s, i) {
+    const yy = y + HK + i * HB;
+    teksSel(pdf, String(i + 1), kx2[0], yy, kol[0], HB, { tengah: true, ukuran: 9.6 });
+    teksSel(pdf, String(s.n || '').toUpperCase(), kx2[1], yy, kol[1], HB, { tebal: true, ukuran: 9.6, pad: 3, maks: 1 });
+    teksSel(pdf, s.s, kx2[2], yy, kol[2], HB, { ukuran: 9.6, pad: 3, maks: 1 });
+    teksSel(pdf, s.k, kx2[3], yy, kol[3], HB, { tengah: true, ukuran: 9.6 });
+  });
+  garisPdf(pdf, [228, 221, 232], 0.2);
+  for (let i = 1; i < kx2.length; i++) pdf.line(kx2[i], y, kx2[i], y + tinggi);
+  for (let i = 0; i < siswa.length; i++) pdf.line(X, y + HK + i * HB, X + L, y + HK + i * HB);
+  garisPdf(pdf, [207, 198, 214], 0.3); pdf.roundedRect(X, y, L, tinggi, 2.5, 2.5, 'S');
+  y += tinggi + 8;
+
+  y = paragrafSurat(pdf, 'Demikian surat permohonan izin belajar ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.', X, y, L);
+
+  // Tanda tangan
+  if (y > 225) { pdf.addPage('a4', 'portrait'); y = 25; }
+  const tx = X + 100;
+  y += 9;
+  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10.5); pdf.setTextColor.apply(pdf, TEKS);
+  pdf.text('Hormat kami,', tx, y);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Akademi Sarana Talenta Indonesia', tx, y + 5.5);
+  pdf.text('Maluku Utara', tx, y + 11);
+  const ny = y + 36;
+  if (r.Penandatangan) {
+    pdf.text(String(r.Penandatangan).toUpperCase(), tx, ny);
+    garisPdf(pdf, TEKS, 0.3); pdf.line(tx, ny + 1.2, tx + pdf.getTextWidth(String(r.Penandatangan).toUpperCase()), ny + 1.2);
+  } else {
+    garisPdf(pdf, [170, 162, 180], 0.3); pdf.line(tx, ny + 1.2, tx + 55, ny + 1.2);
+  }
+  pdf.setFont('helvetica', 'normal'); pdf.setTextColor.apply(pdf, ABU);
+  pdf.text(String(r.Jabatan || ''), tx, ny + 6);
+
+  // Catatan kaki di setiap halaman
+  const total = pdf.getNumberOfPages();
+  for (let i = 1; i <= total; i++) {
+    pdf.setPage(i);
+    garisPdf(pdf, [228, 221, 232], 0.25); pdf.line(X, 282, X + L, 282);
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(138, 128, 148);
+    const situs = situsBuku();
+    pdf.text('Surat digital ASTI-MALUT - ID ' + r.ID + (situs ? ' - ' + situs : '') + ' - dibuat ' + waktuCetakBuku(), X, 286);
+    pdf.text('Halaman ' + i + ' dari ' + total, X + L, 286, { align: 'right' });
+  }
+}
+
+function tampilkanPdf(blob, nama) {
+  if (S.urlViewer) URL.revokeObjectURL(S.urlViewer);
+  S.urlViewer = URL.createObjectURL(blob);
+  $('#viewer-judul').textContent = nama;
+  const unduh = $('#viewer-unduh');
+  unduh.href = S.urlViewer;
+  unduh.setAttribute('download', nama);
+  $('#viewer-isi').innerHTML = '<iframe class="viewer-frame" src="' + esc(S.urlViewer) + '" title="' + esc(nama) + '"></iframe>';
+  bukaModal('modal-viewer');
+}
+
+async function pdfSurat(id, btn) {
+  const r = (S.data.SuratIzin || []).find(function (x) { return x.ID === id; });
+  if (!r) return;
+  tombolMemuat(btn, true);
+  try {
+    await muatSkrip(SKRIP_JSPDF);
+    const logo = await gambarLogoSurat();
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    pdf.setProperties({ title: 'Surat ' + r.Perihal + ' - ' + r.Nomor, creator: 'ASTI-MALUT' });
+    gambarSurat(pdf, r, logo);
+    tampilkanPdf(pdf.output('blob'), 'Surat-Izin-' + String(r.Nomor).replace(/[^\w-]+/g, '-') + '.pdf');
+  } catch (err) { gagal(err); }
+  finally { tombolMemuat(btn, false); }
+}
+
+function pasangSurat() {
+  $('#surat-siswa').addEventListener('input', syncSiswaSurat);
+  $('#surat-siswa').addEventListener('click', function (e) {
+    const h = e.target.closest('[data-hapus-siswa]');
+    if (!h) return;
+    const baris = $$('#surat-siswa .surat-baris');
+    if (baris.length > 1) h.closest('.surat-baris').remove();
+    else $$('input', baris[0]).forEach(function (i) { i.value = ''; });
+    syncSiswaSurat();
+  });
+  $('#btn-surat-tambah-siswa').addEventListener('click', function () {
+    if ($$('#surat-siswa .surat-baris').length >= MAKS_SISWA_SURAT) return;
+    $('#surat-siswa').insertAdjacentHTML('beforeend', barisSiswaHtml({}));
+    syncSiswaSurat();
+    const akhir = $$('#surat-siswa .surat-baris').pop();
+    if (akhir) $('[data-k="n"]', akhir).focus();
+  });
+  $('#tabel-m13').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-surat-pdf]');
+    if (b) pdfSurat(b.dataset.suratPdf, b);
+  });
+}
+// ===== AKHIR BLOK: M13_SURAT_IZIN =====
+
 function pasangBuku() {
   $$('.tab-tim-btn').forEach(function (b) {
     b.addEventListener('click', function () { pergi(b.dataset.timTab === 'buku' ? 'tim/buku' : 'tim'); });
@@ -1748,12 +2026,13 @@ const INFO_TABEL = {
   Prestasi: { form: 'prestasi', hapus: 'hapusPrestasi', menu: 'm8', label: 'prestasi' },
   Sponsor: { form: 'sponsor', hapus: 'hapusSponsor', menu: 'm9', label: 'sponsor' },
   PesanKontak: { hapus: 'hapusPesan', menu: 'm10', label: 'pesan' },
-  Pengguna: { form: 'pengguna', menu: 'm12', label: 'akun' }
+  Pengguna: { form: 'pengguna', menu: 'm12', label: 'akun' },
+  SuratIzin: { form: 'surat', hapus: 'hapusSurat', menu: 'm13', label: 'surat' }
 };
 
 const JUDUL_FORM = {
   slider: 'Slide', jadwal: 'Jadwal', pemain: 'Pemain', jenis: 'Jenis Dokumen', sorotan: 'Sorotan',
-  penghargaan: 'Penghargaan', galeri: 'Item Galeri', prestasi: 'Prestasi', sponsor: 'Sponsor', pengguna: 'Akun'
+  penghargaan: 'Penghargaan', galeri: 'Item Galeri', prestasi: 'Prestasi', sponsor: 'Sponsor', pengguna: 'Akun', surat: 'Surat Izin'
 };
 
 const BAWAAN_FORM = {
@@ -1853,6 +2132,10 @@ function muatMenu(menu, paksa) {
   else if (menu === 'm9') { if (paksa || !S.data.Sponsor) barisMemuat('tabel-m9', 6); janji = muatTabel('Sponsor', paksa); }
   else if (menu === 'm10') { if (paksa || !S.data.PesanKontak) barisMemuat('tabel-m10', 6); janji = muatTabel('PesanKontak', paksa); }
   else if (menu === 'm11') janji = (S.data.pengaturan && !paksa) ? Promise.resolve() : panggil('ambilPengaturan').then(function (d) { S.data.pengaturan = d; });
+  else if (menu === 'm13') {
+    if (paksa || !S.data.SuratIzin) barisMemuat('tabel-m13', 6);
+    janji = Promise.all([muatTabel('SuratIzin', paksa), muatTabel('Pemain', false)]);
+  }
   else if (menu === 'm12') {
     if (paksa || !S.data.Pengguna) barisMemuat('tabel-m12', 5);
     janji = (S.data.Pengguna && !paksa) ? Promise.resolve() : panggil('daftarPengguna').then(function (d) { S.data.Pengguna = d; });
@@ -1915,6 +2198,7 @@ function bukaForm(nama, baris) {
   }
   $('#modal-form-judul').textContent = (baris ? 'Ubah ' : 'Tambah ') + (JUDUL_FORM[nama] || '');
   if (nama === 'pemain') aturFieldOfficial();
+  if (nama === 'surat') siapkanFormSurat(baris);
   bukaModal('modal-form');
 }
 
@@ -2626,11 +2910,12 @@ function keluar() {
 // ===== BLOK: INIT =====
 const RENDER_MENU = {
   m1: renderM1, m2: renderM2, m3: renderM3, m4: renderM4, m5: renderM5, m6: renderM6,
-  m7: renderM7, m8: renderM8, m9: renderM9, m10: renderM10, m11: renderM11, m12: renderM12
+  m7: renderM7, m8: renderM8, m9: renderM9, m10: renderM10, m11: renderM11, m12: renderM12, m13: renderM13
 };
 
 function pasangEvent() {
   pasangBuku();
+  pasangSurat();
 
   $('#btn-burger').addEventListener('click', function () {
     const h = $('#situs-header');
