@@ -2554,6 +2554,14 @@ html[data-tema="gelap"] .tabel-buku .dok-cek { background: #fff; }
 .surat-siswa { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .surat-baris { display: grid; grid-template-columns: 1.6fr 1.3fr .6fr auto; gap: 8px; align-items: center; }
 @media (max-width: 600px) { .surat-baris { grid-template-columns: 1fr 1fr auto; } .surat-baris [data-k="n"] { grid-column: 1 / -1; } }
+.surat-ttd { display: flex; gap: 20px; align-items: center; margin-bottom: 18px; padding: 18px; }
+.surat-ttd-pratinjau { flex: 0 0 200px; height: 96px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--garis); border-radius: 14px; background: repeating-conic-gradient(#F6F2F8 0 25%, #fff 0 50%) 0 0 / 16px 16px; color: var(--text-redup); font-size: 12.5px; font-weight: 600; }
+.surat-ttd-pratinjau.ada { border-style: solid; }
+.surat-ttd-pratinjau img { max-width: 90%; max-height: 84px; object-fit: contain; }
+.surat-ttd-info h3 { margin: 0 0 6px; font-family: var(--font-judul); font-size: 17px; text-transform: uppercase; color: var(--text-judul); }
+.surat-ttd-info p { margin: 0 0 10px; }
+#btn-ttd-pilih { cursor: pointer; }
+@media (max-width: 600px) { .surat-ttd { flex-direction: column; align-items: stretch; } .surat-ttd-pratinjau { flex-basis: auto; } }
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }

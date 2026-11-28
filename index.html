@@ -437,6 +437,7 @@
       <a class="admin-link" href="#admin/m3" data-menu="m3" id="nav-m3" data-role="Admin"><svg class="ikon"><use href="#i-kalender"/></svg><span>Jadwal</span></a>
       <a class="admin-link" href="#admin/m4" data-menu="m4" id="nav-m4"><svg class="ikon"><use href="#i-tim"/></svg><span>Pemain</span></a>
       <a class="admin-link" href="#admin/m5" data-menu="m5" id="nav-m5"><svg class="ikon"><use href="#i-dokumen"/></svg><span>Dokumen Pemain</span></a>
+      <a class="admin-link" href="#admin/m13" data-menu="m13" id="nav-m13" data-role="Admin"><svg class="ikon"><use href="#i-surat"/></svg><span>Surat Izin</span></a>
       <a class="admin-link" href="#admin/m6" data-menu="m6" id="nav-m6" data-role="Admin"><svg class="ikon"><use href="#i-bintang"/></svg><span>Sorotan</span></a>
       <a class="admin-link" href="#admin/m7" data-menu="m7" id="nav-m7" data-role="Admin"><svg class="ikon"><use href="#i-kamera"/></svg><span>Galeri</span></a>
       <a class="admin-link" href="#admin/m8" data-menu="m8" id="nav-m8" data-role="Admin"><svg class="ikon"><use href="#i-piala"/></svg><span>Prestasi</span></a>
@@ -444,7 +445,6 @@
       <a class="admin-link" href="#admin/m10" data-menu="m10" id="nav-m10" data-role="Admin"><svg class="ikon"><use href="#i-kotak-masuk"/></svg><span>Pesan Kontak</span></a>
       <a class="admin-link" href="#admin/m11" data-menu="m11" id="nav-m11" data-role="Admin"><svg class="ikon"><use href="#i-gerigi"/></svg><span>Pengaturan</span></a>
       <a class="admin-link" href="#admin/m12" data-menu="m12" id="nav-m12" data-role="Admin"><svg class="ikon"><use href="#i-kunci-user"/></svg><span>Pengguna</span></a>
-      <a class="admin-link" href="#admin/m13" data-menu="m13" id="nav-m13" data-role="Admin"><svg class="ikon"><use href="#i-surat"/></svg><span>Surat Izin</span></a>
     </nav>
     <div class="admin-akun">
       <span class="admin-akun-nama" id="admin-nama"></span>
@@ -710,6 +710,17 @@
           <div class="aksi-menu">
             <button class="tombol-garis tombol-kecil" type="button" data-muat="m13"><svg class="ikon-kecil"><use href="#i-segar"/></svg> Muat ulang</button>
             <button class="tombol-utama" type="button" data-form="surat" id="btn-tambah-surat"><svg class="ikon-kecil"><use href="#i-tambah"/></svg> Buat Surat</button>
+          </div>
+        </div>
+        <div class="kartu-panel surat-ttd">
+          <div class="surat-ttd-pratinjau" id="ttd-pratinjau"><span>Belum ada tanda tangan</span></div>
+          <div class="surat-ttd-info">
+            <h3>Tanda Tangan Digital</h3>
+            <p class="teks-bantu">Unggah tanda tangan berformat <b>PNG</b> (sebaiknya latar transparan, maks. 1 MB). Tanda tangan dicetak otomatis di atas nama penandatangan pada PDF surat. File disimpan privat dan hanya dapat diakses Admin.</p>
+            <div class="aksi-menu">
+              <label class="tombol-garis tombol-kecil" id="btn-ttd-pilih"><svg class="ikon-kecil"><use href="#i-unggah"/></svg> <span id="ttd-label">Unggah PNG</span><input type="file" id="ttd-file" accept="image/png" hidden></label>
+              <button class="tombol-garis tombol-kecil bahaya" type="button" id="btn-ttd-hapus" hidden><svg class="ikon-kecil"><use href="#i-hapus"/></svg> Hapus</button>
+            </div>
           </div>
         </div>
         <p class="teks-bantu surat-bantu">Surat permohonan izin belajar untuk sekolah pemain. Hanya dapat diakses Admin dan tidak tampil di halaman publik. Klik <b>PDF</b> untuk melihat dan mengunduh surat.</p>
@@ -992,6 +1003,7 @@
           <datalist id="surat-pemain"></datalist>
           <button class="tombol-garis tombol-kecil" type="button" id="btn-surat-tambah-siswa"><svg class="ikon-kecil"><use href="#i-tambah"/></svg> Tambah Siswa</button>
         </div>
+        <label class="field"><span class="field-label">Tanda Tangan Digital</span><select class="input" name="PakaiTandaTangan"><option value="Ya">Ya, cetak tanda tangan digital</option><option value="Tidak">Tidak (ditandatangani manual)</option></select></label>
         <div class="form-2">
           <label class="field"><span class="field-label">Nama Penandatangan</span><input class="input" name="Penandatangan" maxlength="80" placeholder="Nama lengkap"></label>
           <label class="field"><span class="field-label">Jabatan</span><input class="input" name="Jabatan" maxlength="60" placeholder="Sekretaris"></label>
