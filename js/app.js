@@ -1713,11 +1713,6 @@ function gambarSurat(pdf, r, logo) {
   pdf.text('Akademi Sarana Talenta Indonesia', tx, y + 5.5);
   pdf.text('Maluku Utara', tx, y + 11);
   const ny = y + 36;
-  if (S.ttd && r.PakaiTandaTangan !== 'Tidak') {
-    const uk = S.ttdUkuran || { w: 3, h: 1 };
-    const s2 = Math.min(50 / uk.w, 20 / uk.h);
-    pdf.addImage(S.ttd, 'PNG', tx, ny - 4 - uk.h * s2, uk.w * s2, uk.h * s2);
-  }
   if (r.Penandatangan) {
     pdf.text(String(r.Penandatangan).toUpperCase(), tx, ny);
     garisPdf(pdf, TEKS, 0.3); pdf.line(tx, ny + 1.2, tx + pdf.getTextWidth(String(r.Penandatangan).toUpperCase()), ny + 1.2);
@@ -1726,6 +1721,14 @@ function gambarSurat(pdf, r, logo) {
   }
   pdf.setFont('helvetica', 'normal'); pdf.setTextColor.apply(pdf, ABU);
   pdf.text(String(r.Jabatan || ''), tx, ny + 6);
+  // Tanda tangan / cap digital: dibuat besar dan sedikit ke kiri, menimpa blok "Hormat kami" sampai nama
+  // (seperti cap & tanda tangan basah). Digambar terakhir agar tampil di atas teks.
+  if (S.ttd && r.PakaiTandaTangan !== 'Tidak') {
+    const uk = S.ttdUkuran || { w: 3, h: 2 };
+    const sk = Math.min(82 / uk.w, 46 / uk.h);
+    const w = uk.w * sk, h = uk.h * sk;
+    pdf.addImage(S.ttd, 'PNG', tx - 24, ny + 6 - h, w, h);
+  }
 
   // Catatan kaki di setiap halaman
   const total = pdf.getNumberOfPages();
