@@ -705,6 +705,11 @@ function umurBuku(p) {
   if (bl < 0) { th--; bl += 12; }
   return th < 0 ? '' : th + ' Tahun ' + bl + ' Bulan';
 }
+// Status per dokumen sesuai urutan jenis (Akta / KK): true = sudah diunggah.
+function statusDokumen(p) {
+  if (p.Lampiran && p.Lampiran.length) return p.Lampiran.map(function (l) { return !!l.DokID; });
+  return [p.Dokumen === 'YA', p.Dokumen === 'YA'];
+}
 function posisiBuku(p) { return String(p.Posisi || '').trim().toUpperCase(); }
 function selBuku(v) { return v ? esc(v) : '&nbsp;'; }
 // Foto untuk lembar biodata: versi kecil dari Google Drive (cepat dimuat), atau data base64 saat membuat PDF.
@@ -800,7 +805,9 @@ function isiTabelBuku() {
       sel('Nomor Punggung', esc(p.NomorPunggung || '-'), 'kolom-tengah') +
       sel('Tempat, Tgl. Lahir', esc(ttlBuku(p) || '-') + (umurBuku(p) ? '<small class="bk-umur">' + umurBuku(p) + '</small>' : '')) +
       sel('NISN', esc(p.NISN || '-')) +
-      sel('Dokumen Identitas', '<span class="badge-status ' + (p.Dokumen === 'YA' ? 'badge-ya' : 'badge-tidak') + '">' + (p.Dokumen === 'YA' ? 'YA' : 'BELUM') + '</span>', 'kolom-tengah') +
+      sel('Dokumen Identitas', '<span class="dok-status">' + statusDokumen(p).map(function (ada) {
+        return '<span class="badge-status ' + (ada ? 'badge-ya' : 'badge-tidak') + '">' + (ada ? 'YA' : 'BELUM') + '</span>';
+      }).join('<span class="dok-pemisah">/</span>') + '</span>', 'kolom-tengah') +
       sel('Posisi', esc(posisiBuku(p) || '-')) +
       sel('', '<button class="tombol-ikon-kecil" type="button" data-buku-detail="' + esc(p.ID) + '" title="Lihat biodata" aria-label="Lihat biodata ' + esc(p.NamaLengkap) + '">' + ikon('i-mata') + '</button>', 'kolom-aksi') + '</tr>';
   }).join('') : tdKosong(9, b.data.length ? 'Tidak ada pemain yang cocok' : 'Belum ada pemain aktif');
@@ -829,7 +836,7 @@ function halamanRekap(daftar) {
       const p = daftar[i];
       baris += '<tr><td class="bk-c">' + (i + 1) + '.</td>' +
         (p ? '<td class="bk-nama">' + selBuku(String(p.NamaLengkap || '').toUpperCase()) + '</td><td class="bk-c">' + selBuku(p.NomorPunggung) + '</td><td>' + selBuku(ttlBuku(p)) + (umurBuku(p) ? '<span class="bk-umur">' + umurBuku(p) + '</span>' : '') +
-          '</td><td class="bk-c">' + selBuku(p.NISN) + '</td><td class="bk-c bk-dok' + (p.Dokumen === 'YA' ? ' bk-ya' : '') + '">' + (p.Dokumen === 'YA' ? 'YA' : 'BELUM') + '</td><td>' + selBuku(posisiBuku(p)) + '</td>'
+          '</td><td class="bk-c">' + selBuku(p.NISN) + '</td><td class="bk-c bk-dok">' + statusDokumen(p).map(function (ada) { return '<span class="' + (ada ? 'bk-ya' : 'bk-belum') + '">' + (ada ? 'YA' : 'BELUM') + '</span>'; }).join(' / ') + '</td><td>' + selBuku(posisiBuku(p)) + '</td>'
           : '<td></td><td></td><td></td><td></td><td></td><td></td>') + '</tr>';
     }
     halaman.push('<section class="a4 a4-lanskap"><div class="bk-judul">' + NAMA_TIM_BUKU + '</div>' +
@@ -1088,7 +1095,19 @@ function rekapPdf(pdf, daftar, awal, total) {
       teksSel(pdf, umur, kolX[3], y + 2.3, lebar[3], HB, { tebal: true, ukuran: 6.6, warna: WARNA_PDF.abu, maks: 1 });
     } else teksSel(pdf, ttlBuku(p), kolX[3], y, lebar[3], HB, { ukuran: 8.6 });
     teksSel(pdf, p.NISN, kolX[4], y, lebar[4], HB, { tengah: true });
-    teksSel(pdf, p.Dokumen || 'BELUM', kolX[5], y, lebar[5], HB, { tengah: true, tebal: true, ukuran: 8.4, warna: p.Dokumen === 'YA' ? [30, 130, 76] : WARNA_PDF.abu });
+    // "YA / BELUM" per dokumen (Akta / KK), tiap bagian diberi warna sendiri.
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8);
+    const bagian = [];
+    statusDokumen(p).forEach(function (ada, k) {
+      if (k) bagian.push({ t: ' / ', w: [138, 128, 148] });
+      bagian.push({ t: ada ? 'YA' : 'BELUM', w: ada ? [30, 130, 76] : WARNA_PDF.abu });
+    });
+    let bx = kolX[5] + (lebar[5] - bagian.reduce(function (a, b) { return a + pdf.getTextWidth(b.t); }, 0)) / 2;
+    bagian.forEach(function (b) {
+      pdf.setTextColor.apply(pdf, b.w);
+      pdf.text(b.t, bx, y + HB / 2, { baseline: 'middle' });
+      bx += pdf.getTextWidth(b.t);
+    });
     teksSel(pdf, posisiBuku(p), kolX[6], y, lebar[6], HB, { ukuran: 8.6 });
   }
   garisPdf(pdf, WARNA_PDF.garisDalam, 0.2);

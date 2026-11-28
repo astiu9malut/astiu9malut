@@ -2510,6 +2510,11 @@ html[data-tema="gelap"] .badge-pinjam { background: rgba(245, 181, 74, .16); col
 .bk-lampiran-isi { flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: center; }
 .bk-lampiran-isi img { max-width: 100%; max-height: 100%; object-fit: contain; border: 1px solid #E4DDE8; }
 @media (max-width: 600px) { .buku-lampir { width: 100%; justify-content: center; margin: 0; font-size: 12.5px; } }
+.dok-status { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.dok-pemisah { color: var(--text-redup); font-weight: 600; }
+.bk-rekap td.bk-dok { white-space: nowrap; }
+.bk-rekap td.bk-dok .bk-ya { color: #1E824C; }
+.bk-rekap td.bk-dok .bk-belum { color: #8A8094; }
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }
