@@ -2528,6 +2528,12 @@ html[data-tema="gelap"] .tabel-buku .dok-cek { background: #fff; }
 .pv-render-server:hover { background: #FCE7F3; }
 .bk-lampiran-hal + .pv-render-server { margin-left: 8px; }
 @media print { .pv-render-server { display: none !important; } }
+.pv-lampiran-alat { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.pv-lampiran-alat .pv-render-server { margin-left: 0; }
+.pv-sumber { font: 600 10px 'Montserrat', Arial, sans-serif; color: #8A8094; }
+@media print { .pv-lampiran-alat { display: none !important; } }
+#modal-viewer { z-index: 9500; }
+.toast-wadah { z-index: 9600; }
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }

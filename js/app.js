@@ -1351,7 +1351,11 @@ function halamanLampiranHtml(items) {
         '<div class="bk-lampiran-kepala"><span class="bk-lampiran-jenis">LAMPIRAN · ' + esc(it.jenis) + '</span>' +
         '<b>' + esc(String(it.p.NamaLengkap || '').toUpperCase()) + '</b>' +
         (hal.length > 1 ? '<span class="bk-lampiran-hal">Hal. ' + (i + 1) + '/' + hal.length + '</span>' : '') +
-        (i === 0 && h.sumber !== 'server' && /pdf/i.test(it.tipe || 'PDF') ? '<button class="pv-render-server" type="button" data-render-server="' + esc(it.dokId) + '" title="Pakai gambar dari Google Drive bila halaman ini tampil kosong">' + ikon('i-segar') + ' Tampil kosong? Muat ulang dari Drive</button>' : '') + '</div>' +
+        (i === 0 ? '<span class="pv-lampiran-alat">' +
+          '<span class="pv-sumber">' + (h.sumber === 'server' ? 'Gambar: Google Drive' : 'Gambar: browser') + '</span>' +
+          '<button class="pv-render-server" type="button" data-render-server="' + esc(it.dokId) + '" title="Ambil ulang gambar dokumen dari Google Drive">' + ikon('i-segar') + ' Tampil kosong? Muat ulang dari Drive</button>' +
+          '<button class="pv-render-server" type="button" data-lihat-asli="' + esc(it.dokId) + '" title="Buka file asli dokumen">' + ikon('i-mata') + ' Lihat file asli</button>' +
+          '</span>' : '') + '</div>' +
         '<div class="bk-lampiran-isi"><img src="' + h.src + '" alt="' + esc(it.jenis + ' ' + it.p.NamaLengkap) + '"></div></section>';
     });
   });
@@ -1461,6 +1465,8 @@ function pasangBuku() {
   $('#pratinjau-buku').addEventListener('click', function (e) {
     const rs = e.target.closest('[data-render-server]');
     if (rs) { muatUlangDariDrive(rs.dataset.renderServer, rs); return; }
+    const asli = e.target.closest('[data-lihat-asli]');
+    if (asli) { bukaViewer(asli.dataset.lihatAsli); return; }
     const a = e.target.closest('[data-pv]');
     if (!a || a.disabled) return;
     if (a.dataset.pv === 'kembali') tutupPratinjauBuku();
