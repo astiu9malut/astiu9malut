@@ -2128,7 +2128,7 @@ function renderM14() {
   $('#bz-acara-sub').innerHTML = 'Acara aktif: <b>' + esc(st.acara || '-') + '</b>';
   $('#bz-status-ai').innerHTML = st.aiAktif
     ? '<span class="bz-titik ok"></span> AI aktif: nama, nomor, dan menu terbaca otomatis.'
-    : '<span class="bz-titik"></span> AI belum aktif: hanya nomor kupon yang dibaca otomatis. ' + (S.pengguna && S.pengguna.Role === 'Admin' ? 'Pasang kunci API Gemini (gratis) di <b>Pengaturan</b>.' : 'Hubungi Admin untuk mengaktifkan.');
+    : '<span class="bz-titik"></span> AI belum aktif: hanya nomor kupon yang dibaca otomatis. ' + (S.pengguna && S.pengguna.Role === 'Admin' ? '<button class="bz-tautan" type="button" data-bz-atur>Pasang kunci API Gemini (gratis)</button>' : 'Hubungi Admin untuk mengaktifkan.');
   $('#bz-status-ai').innerHTML += '<br><span class="bz-titik' + (st.publik === false ? '' : ' ok') + '"></span> Halaman publik kupon: ' + (st.publik === false ? 'ditutup' : 'aktif' + (st.pin ? ' (PIN kasir: <b>' + esc(st.pin) + '</b>)' : (S.pengguna && S.pengguna.Role === 'Admin' ? ' tanpa PIN' : '')));
 
   // Link halaman kasir (folder /bazar/ di website yang sama, tidak ditautkan di menu publik).
@@ -2476,6 +2476,7 @@ function pasangBazar() {
   $('#bz-galeri').addEventListener('change', function () { const f = this.files; mulaiAntreKupon(f); this.value = ''; });
   $('#btn-bz-manual').addEventListener('click', bukaKuponManual);
   $('#btn-bz-atur').addEventListener('click', bukaPengaturanBazar);
+  $('#bz-status-ai').addEventListener('click', function (e) { if (e.target.closest('[data-bz-atur]')) bukaPengaturanBazar(); });
   $('#btn-bz-excel').addEventListener('click', function () { unduhExcelBazar(this); });
   $('#bz-filter-acara').addEventListener('change', function () { S.bzAcara = this.value; renderM14(); });
   $('#bz-cari').addEventListener('input', jeda(function () { S.bzCari = $('#bz-cari').value.trim(); renderM14(); }, 200));

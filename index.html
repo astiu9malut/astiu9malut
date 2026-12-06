@@ -61,6 +61,7 @@
   <symbol id="i-album" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/><circle cx="8.5" cy="12" r="1.5"/><path d="m3 19 5-5 4 4 2-2 3 3"/></g></symbol>
   <symbol id="i-kamera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></g></symbol>
   <symbol id="i-putar" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5Z"/></symbol>
+  <symbol id="i-salin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g></symbol>
   <symbol id="i-kupon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5Z"/><path stroke-linecap="round" d="M14.5 5.5v2M14.5 11v2M14.5 16.5v2"/></g></symbol>
   <symbol id="i-surat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></g></symbol>
   <symbol id="i-telepon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol>
@@ -766,14 +767,17 @@
         </div>
 
         <div class="kartu-panel bz-link" id="bz-link" hidden>
-          <div class="bz-link-teks">
-            <h3 class="panel-judul">Link Halaman Kasir</h3>
-            <p class="teks-bantu">Halaman khusus kasir untuk memotret kupon tanpa login. Tidak tampil di menu website (link tersembunyi), bagikan hanya ke kasir/panitia.</p>
-            <code class="bz-url" id="bz-url"></code>
+          <div class="bz-link-kepala">
+            <span class="bz-link-ikon" aria-hidden="true"><svg class="ikon"><use href="#i-tautan"/></svg></span>
+            <div>
+              <h3 class="panel-judul">Link Halaman Kasir</h3>
+              <p class="teks-bantu">Untuk memotret kupon tanpa login. Tidak tampil di menu website, bagikan hanya ke kasir/panitia.</p>
+            </div>
           </div>
-          <div class="aksi-menu">
-            <button class="tombol-garis tombol-kecil" type="button" id="btn-bz-salin"><svg class="ikon-kecil"><use href="#i-tautan"/></svg> Salin Link</button>
-            <a class="tombol-utama tombol-kecil" id="btn-bz-buka" target="_blank" rel="noopener"><svg class="ikon-kecil"><use href="#i-panah-serong"/></svg> Buka Halaman</a>
+          <div class="bz-link-baris">
+            <span class="bz-url" id="bz-url"></span>
+            <button class="tombol-garis" type="button" id="btn-bz-salin"><svg class="ikon-kecil"><use href="#i-salin"/></svg> Salin</button>
+            <a class="tombol-utama" id="btn-bz-buka" target="_blank" rel="noopener"><svg class="ikon-kecil"><use href="#i-panah-serong"/></svg> Buka</a>
           </div>
         </div>
 
