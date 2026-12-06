@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kupon Bazar · ASTI-MALUT</title>
+<meta name="description" content="Foto kupon bazar ASTI-MALUT, nama, nomor, dan menu terbaca otomatis lalu masuk ke rekap penjualan.">
+<meta name="theme-color" content="#DB5AA2">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/ikon/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/ikon/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FBF6FA; --surface: #FFFFFF; --surface-2: #F7F1F6; --garis: #EADFE8; --teks: #2A2430; --teks-judul: #1F1B24; --redup: #7A7083;
+  --pink: #E879B9; --pink-aktif: #DB5AA2; --pink-lembut: #FCE7F3; --ungu: #A85FA6;
+  --grad: linear-gradient(135deg, #F08CC6 0%, #E879B9 50%, #DB5AA2 100%);
+  --ok: #1E8A4C; --ok-bg: rgba(46, 170, 92, .1); --waspada: #8A5A0B; --waspada-bg: rgba(224, 160, 48, .13); --bahaya: #B0242F; --bahaya-bg: rgba(214, 48, 64, .08);
+  --bayangan: 0 10px 30px rgba(150, 70, 120, .12);
+  --font-judul: 'Oswald', 'Arial Narrow', Arial, sans-serif; --font: 'Montserrat', Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="terang"]) {
+    --bg: #120F16; --surface: #1E1924; --surface-2: #26202D; --garis: #352D3D; --teks: #E9E3EE; --teks-judul: #FFFFFF; --redup: #A79CB1;
+    --pink-lembut: rgba(240, 140, 198, .16); --pink-aktif: #F6A5D2;
+    --ok: #7FD9A2; --waspada: #F2C46D; --bahaya: #FF9AA3; --bayangan: 0 10px 30px rgba(0, 0, 0, .35);
+  }
+}
+:root[data-tema="gelap"] {
+  --bg: #120F16; --surface: #1E1924; --surface-2: #26202D; --garis: #352D3D; --teks: #E9E3EE; --teks-judul: #FFFFFF; --redup: #A79CB1;
+  --pink-lembut: rgba(240, 140, 198, .16); --pink-aktif: #F6A5D2;
+  --ok: #7FD9A2; --waspada: #F2C46D; --bahaya: #FF9AA3; --bayangan: 0 10px 30px rgba(0, 0, 0, .35);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--teks); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
+body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 260px; background: var(--grad); opacity: .14; pointer-events: none; z-index: 0; }
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.wadah { position: relative; z-index: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)); }
+.ikon { width: 22px; height: 22px; flex-shrink: 0; }
+.ikon-kecil { width: 17px; height: 17px; flex-shrink: 0; }
+
+/* Kepala */
+.kepala { display: flex; align-items: center; gap: 12px; padding: 6px 0 16px; }
+.kepala img { width: 52px; height: 52px; border-radius: 50%; box-shadow: 0 6px 16px rgba(0, 0, 0, .15); background: #fff; }
+.kepala-teks { flex: 1; min-width: 0; }
+.kepala-teks small { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--pink-aktif); text-transform: uppercase; }
+.kepala-teks h1 { margin: 0; font-family: var(--font-judul); font-size: 26px; line-height: 1.1; letter-spacing: .6px; color: var(--teks-judul); text-transform: uppercase; }
+.chip-acara { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; max-width: 100%; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--garis); font-size: 12px; font-weight: 600; color: var(--teks); }
+.chip-acara span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tombol-tema { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--garis); background: var(--surface); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--teks); }
+
+/* Kartu */
+.kartu { background: var(--surface); border: 1px solid var(--garis); border-radius: 22px; box-shadow: var(--bayangan); padding: 18px; margin-bottom: 16px; }
+.kartu-judul { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; font-family: var(--font-judul); font-size: 18px; letter-spacing: .5px; text-transform: uppercase; color: var(--teks-judul); }
+
+/* Tombol */
+.tombol { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid var(--garis); background: var(--surface); color: var(--teks-judul); font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; transition: transform .12s ease, box-shadow .15s ease, background-color .15s ease; }
+.tombol:active { transform: scale(.98); }
+.tombol:focus-visible, .shutter:focus-visible { outline: 3px solid rgba(232, 121, 185, .5); outline-offset: 2px; }
+.tombol-utama { border: 0; background: var(--grad); color: #fff; box-shadow: 0 8px 20px rgba(219, 90, 162, .35); }
+.tombol-kecil { min-height: 38px; padding: 0 14px; font-size: 13px; border-radius: 12px; }
+.tombol:disabled { opacity: .55; cursor: not-allowed; }
+.tombol-penuh { width: 100%; }
+.baris-tombol { display: flex; gap: 10px; }
+.baris-tombol > .tombol { flex: 1; }
+
+/* Kartu kamera */
+.kamera-awal { text-align: center; padding: 8px 4px 4px; }
+.kamera-ikon { width: 84px; height: 84px; margin: 4px auto 14px; border-radius: 26px; background: var(--grad); display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 12px 28px rgba(219, 90, 162, .38); position: relative; }
+.kamera-ikon::after { content: ''; position: absolute; inset: -8px; border-radius: 32px; border: 2px solid rgba(232, 121, 185, .35); animation: denyut 2s ease-out infinite; }
+@keyframes denyut { from { transform: scale(.92); opacity: 1; } to { transform: scale(1.18); opacity: 0; } }
+.kamera-ikon .ikon { width: 40px; height: 40px; }
+.kamera-awal h2 { margin: 0 0 6px; font-family: var(--font-judul); font-size: 24px; letter-spacing: .5px; text-transform: uppercase; color: var(--teks-judul); }
+.kamera-awal p { margin: 0 auto 16px; max-width: 440px; color: var(--redup); font-size: 14px; }
+.kamera-awal .tombol-utama { min-height: 56px; font-size: 17px; }
+.kamera-awal .tombol + .tombol { margin-top: 10px; }
+.status-ai { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font-size: 12.5px; color: var(--redup); }
+.titik { width: 9px; height: 9px; border-radius: 50%; background: #E0A030; box-shadow: 0 0 0 3px rgba(224, 160, 48, .2); flex-shrink: 0; }
+.titik.ok { background: #2EAA5C; box-shadow: 0 0 0 3px rgba(46, 170, 92, .2); }
+
+/* Jendela kamera */
+.jendela { position: relative; overflow: hidden; border-radius: 18px; background: #000; height: min(68vh, 620px); min-height: 360px; }
+.jendela video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bingkai { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .5); }
+.bingkai::before, .bingkai::after, .bingkai i::before, .bingkai i::after { content: ''; position: absolute; width: 30px; height: 30px; border: 4px solid #F08CC6; }
+.bingkai::before { left: -3px; top: -3px; border-right: 0; border-bottom: 0; border-top-left-radius: 14px; }
+.bingkai::after { right: -3px; top: -3px; border-left: 0; border-bottom: 0; border-top-right-radius: 14px; }
+.bingkai i::before { left: -3px; bottom: -3px; border-right: 0; border-top: 0; border-bottom-left-radius: 14px; }
+.bingkai i::after { right: -3px; bottom: -3px; border-left: 0; border-top: 0; border-bottom-right-radius: 14px; }
+.bingkai b { position: absolute; background: rgba(240, 140, 198, .22); border: 1.5px dashed rgba(255, 255, 255, .55); border-radius: 6px; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.petunjuk { position: absolute; left: 12px; right: 12px; top: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(0, 0, 0, .55); color: #fff; font-size: 12.5px; text-align: center; backdrop-filter: blur(4px); }
+.kontrol { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-around; padding: 14px 12px calc(16px + env(safe-area-inset-bottom) * 0); background: linear-gradient(transparent, rgba(0, 0, 0, .7)); }
+.kontrol-kecil { width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .18); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(4px); }
+.shutter { width: 76px; height: 76px; border-radius: 50%; border: 5px solid #fff; background: var(--grad); cursor: pointer; box-shadow: 0 0 0 4px rgba(240, 140, 198, .45); transition: transform .1s ease; }
+.shutter:active { transform: scale(.92); }
+.kilat { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.kilat.aktif { animation: kilat .35s ease-out; }
+@keyframes kilat { from { opacity: .85; } to { opacity: 0; } }
+
+/* Membaca */
+.foto-wadah { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--garis); background: #111; }
+.foto-wadah img { display: block; width: 100%; max-height: 44vh; object-fit: contain; }
+.garis-pindai { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, #F08CC6, #DB5AA2, #F08CC6, transparent); box-shadow: 0 0 16px 4px rgba(232, 121, 185, .75); animation: pindai 1.5s ease-in-out infinite alternate; }
+@keyframes pindai { from { top: 3%; } to { top: 95%; } }
+.memindai img { filter: brightness(.85); }
+.teks-membaca { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0 4px; font-weight: 600; color: var(--redup); }
+.putar { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--pink-lembut); border-top-color: var(--pink-aktif); animation: putar .8s linear infinite; }
+@keyframes putar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .garis-pindai, .kamera-ikon::after { animation: none; } .garis-pindai { top: 50%; } }
+
+/* Periksa */
+.info { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; margin: 14px 0; border: 1px solid var(--garis); background: var(--surface-2); }
+.info.ok { background: var(--ok-bg); border-color: rgba(46, 170, 92, .35); color: var(--ok); }
+.info.waspada { background: var(--waspada-bg); border-color: rgba(224, 160, 48, .45); color: var(--waspada); }
+.info.bahaya { background: var(--bahaya-bg); border-color: rgba(214, 48, 64, .35); color: var(--bahaya); }
+.info .ikon-kecil { margin-top: 1px; }
+.field { display: block; margin-bottom: 12px; }
+.field-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--teks-judul); }
+.input { width: 100%; height: 50px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--garis); background: var(--surface); color: var(--teks-judul); font-size: 16px; outline: none; transition: border-color .15s ease, box-shadow .15s ease; }
+.input:focus { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(232, 121, 185, .18); }
+.input.salah { border-color: #D63040; }
+.input-nomor { font-family: var(--font-judul); font-size: 22px; letter-spacing: 1.5px; }
+.dua { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.menu-pilih { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; border: 1.5px solid var(--garis); background: var(--surface); transition: border-color .15s ease, background-color .15s ease; }
+.item.aktif { border-color: var(--pink); background: rgba(232, 121, 185, .08); }
+.item-cek { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 4px 0; }
+.cek { position: relative; width: 24px; height: 24px; flex-shrink: 0; }
+.cek input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.cek span { position: absolute; inset: 0; border-radius: 8px; border: 2px solid var(--garis); background: var(--surface); }
+.cek input:checked + span { background: var(--grad); border-color: transparent; }
+.cek input:checked + span::after { content: ''; position: absolute; left: 8px; top: 3px; width: 5px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.cek input:focus-visible + span { box-shadow: 0 0 0 3px rgba(232, 121, 185, .4); }
+.no { width: 22px; height: 22px; border-radius: 50%; background: var(--ungu); color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.item-nama { min-width: 0; }
+.item-nama b { display: block; font-size: 13.5px; line-height: 1.3; color: var(--teks-judul); }
+.item-nama small { font-size: 12px; color: var(--redup); }
+.qty { display: inline-flex; align-items: center; flex-shrink: 0; border: 1px solid var(--garis); border-radius: 12px; overflow: hidden; }
+.qty button { width: 36px; height: 38px; border: 0; background: transparent; color: var(--pink-aktif); font-size: 20px; font-weight: 700; cursor: pointer; }
+.qty input { width: 38px; height: 38px; border: 0; border-left: 1px solid var(--garis); border-right: 1px solid var(--garis); background: transparent; text-align: center; font-weight: 700; color: var(--teks-judul); -moz-appearance: textfield; }
+.qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.item:not(.aktif) .qty { opacity: .45; }
+.total { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; margin-bottom: 14px; border-radius: 16px; background: var(--grad); color: #fff; }
+.total span { font-size: 13px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+.total b { font-family: var(--font-judul); font-size: 28px; letter-spacing: .5px; }
+
+/* Berhasil */
+.berhasil { text-align: center; padding: 12px 4px 4px; }
+.centang-besar { width: 92px; height: 92px; margin: 4px auto 14px; border-radius: 50%; background: linear-gradient(135deg, #3DBE73, #1E8A4C); display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 12px 28px rgba(30, 138, 76, .35); animation: muncul .4s cubic-bezier(.2, 1.4, .4, 1); }
+.centang-besar .ikon { width: 46px; height: 46px; }
+@keyframes muncul { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.berhasil h2 { margin: 0 0 4px; font-family: var(--font-judul); font-size: 24px; text-transform: uppercase; letter-spacing: .5px; color: var(--teks-judul); }
+.berhasil p { margin: 0 0 18px; color: var(--redup); }
+.berhasil p b { color: var(--teks-judul); }
+
+/* Rekap */
+.rekap-angka { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.angka { padding: 12px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--garis); min-width: 0; }
+.angka.utama { background: var(--grad); border: 0; color: #fff; }
+.angka span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; opacity: .8; }
+.angka b { display: block; font-family: var(--font-judul); font-size: 22px; line-height: 1.2; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: inherit; }
+.angka:not(.utama) b { color: var(--teks-judul); }
+.daftar-menu { display: flex; flex-direction: column; gap: 10px; }
+.bar-baris { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 13px; }
+.bar-baris b { color: var(--teks-judul); font-weight: 600; }
+.bar-baris em { font-style: normal; font-weight: 700; color: var(--pink-aktif); white-space: nowrap; }
+.bar { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--grad); transition: width .5s ease; }
+.sub-judul { margin: 18px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--redup); }
+.terakhir { list-style: none; margin: 0; padding: 0; }
+.terakhir li { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--garis); font-size: 13px; }
+.terakhir li:first-child { border-top: 0; }
+.terakhir .nomor { font-family: var(--font-judul); font-size: 14px; letter-spacing: .5px; color: var(--teks-judul); }
+.terakhir .item-teks { color: var(--redup); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.terakhir .rp { font-weight: 700; color: var(--teks-judul); white-space: nowrap; }
+.kosong { text-align: center; color: var(--redup); font-size: 13px; padding: 10px 0; }
+
+/* PIN / tutup */
+.pusat { text-align: center; padding: 10px 4px; }
+.pusat h2 { margin: 6px 0; font-family: var(--font-judul); font-size: 22px; text-transform: uppercase; color: var(--teks-judul); }
+.pusat p { margin: 0 0 14px; color: var(--redup); font-size: 14px; }
+.input-pin { text-align: center; font-family: var(--font-judul); font-size: 28px; letter-spacing: 10px; height: 60px; margin-bottom: 12px; }
+.kasir { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--garis); font-size: 13px; color: var(--redup); }
+.kasir input { flex: 1; height: 40px; font-size: 14px; border-radius: 12px; }
+.kaki { text-align: center; font-size: 12px; color: var(--redup); padding: 6px 0 0; }
+.kerangka { border-radius: 14px; background: linear-gradient(90deg, var(--surface-2), var(--garis), var(--surface-2)); background-size: 200% 100%; animation: kilau 1.2s linear infinite; }
+@keyframes kilau { to { background-position: -200% 0; } }
+
+/* Toast */
+.toast-wadah { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; display: flex; flex-direction: column; gap: 8px; width: min(92vw, 420px); }
+.toast { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #1F1B24; color: #fff; font-size: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); animation: naik .25s ease; }
+.toast.gagal { background: #B0242F; }
+.toast.sukses { background: #1E7A43; }
+@keyframes naik { from { transform: translateY(12px); opacity: 0; } }
+
+@media (min-width: 640px) {
+  .wadah { padding-top: 28px; }
+  .kartu { padding: 22px; }
+  .jendela { height: 520px; }
+}
+@media (max-width: 520px) {
+  .rekap-angka { grid-template-columns: 1fr 1fr; }
+  .angka.utama { grid-column: 1 / -1; }
+  .angka.utama b { font-size: 28px; }
+}
+@media (max-width: 520px) { .dua { grid-template-columns: 1fr; gap: 0; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-kamera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4A1.5 1.5 0 0 1 9.9 5h4.2a1.5 1.5 0 0 1 1.3.6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.6"/></g></symbol>
+  <symbol id="i-galeri" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5.5 4 4L16 14l4 4"/></g></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-cek" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.2"/></g></symbol>
+  <symbol id="i-segar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></g></symbol>
+  <symbol id="i-ulang" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></g></symbol>
+  <symbol id="i-gembok" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></g></symbol>
+  <symbol id="i-bulan" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-matahari" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+  <symbol id="i-kupon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5Z"/><path stroke-linecap="round" d="M14.5 5.5v2M14.5 11v2M14.5 16.5v2"/></g></symbol>
+</svg>
+
+<main class="wadah">
+  <header class="kepala">
+    <img src="../assets/logo-asti.png" alt="Logo ASTI-MALUT" width="52" height="52">
+    <div class="kepala-teks">
+      <small>ASTI-MALUT</small>
+      <h1>Kupon Bazar</h1>
+      <div class="chip-acara" id="chip-acara" hidden><svg class="ikon-kecil"><use href="#i-kupon"/></svg><span id="nama-acara"></span></div>
+    </div>
+    <button class="tombol-tema" type="button" id="btn-tema" aria-label="Ganti tema terang/gelap"><svg class="ikon"><use href="#i-bulan"/></svg></button>
+  </header>
+
+  <!-- Memuat -->
+  <section class="kartu" id="v-memuat" aria-busy="true">
+    <div class="kerangka" style="height:84px;width:84px;margin:6px auto 16px;border-radius:26px"></div>
+    <div class="kerangka" style="height:22px;width:55%;margin:0 auto 10px"></div>
+    <div class="kerangka" style="height:14px;width:80%;margin:0 auto 18px"></div>
+    <div class="kerangka" style="height:56px"></div>
+  </section>
+
+  <!-- Ditutup / gagal -->
+  <section class="kartu pusat" id="v-pesan" hidden>
+    <div class="kamera-ikon" style="background:linear-gradient(135deg,#9A92A3,#6F6779)"><svg class="ikon"><use href="#i-info"/></svg></div>
+    <h2 id="pesan-judul">Halaman Ditutup</h2>
+    <p id="pesan-isi"></p>
+    <button class="tombol tombol-penuh" type="button" id="btn-coba-lagi"><svg class="ikon-kecil"><use href="#i-segar"/></svg> Coba Lagi</button>
+  </section>
+
+  <!-- PIN kasir -->
+  <section class="kartu pusat" id="v-pin" hidden>
+    <div class="kamera-ikon"><svg class="ikon"><use href="#i-gembok"/></svg></div>
+    <h2>Masukkan PIN Kasir</h2>
+    <p>Halaman ini khusus kasir bazar. Minta PIN ke panitia/Admin ASTI.</p>
+    <form id="form-pin" novalidate>
+      <input class="input input-pin" id="input-pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" aria-label="PIN kasir" required>
+      <button class="tombol tombol-utama tombol-penuh" type="submit" id="btn-pin">Masuk</button>
+    </form>
+  </section>
+
+  <!-- Kartu kamera (semua tahap) -->
+  <section class="kartu" id="v-kamera" hidden>
+    <!-- 1. Awal -->
+    <div class="kamera-awal" id="t-awal">
+      <div class="kamera-ikon"><svg class="ikon"><use href="#i-kamera"/></svg></div>
+      <h2>Foto Kupon</h2>
+      <p>Foto kupon yang sudah diisi. <b>Nama</b>, <b>nomor kupon</b>, dan <b>menu yang diceklist</b> terbaca otomatis, lalu tersimpan ke rekap penjualan.</p>
+      <button class="tombol tombol-utama tombol-penuh" type="button" id="btn-buka-kamera"><svg class="ikon"><use href="#i-kamera"/></svg> Buka Kamera</button>
+      <label class="tombol tombol-penuh"><svg class="ikon-kecil"><use href="#i-galeri"/></svg> Pilih dari Galeri<input type="file" id="file-galeri" accept="image/*" hidden></label>
+      <input type="file" id="file-kamera" accept="image/*" capture="environment" hidden>
+      <div class="status-ai" id="status-ai"></div>
+      <label class="kasir">Nama kasir <input class="input" id="input-kasir" maxlength="40" placeholder="opsional" autocomplete="name"></label>
+    </div>
+
+    <!-- 2. Kamera langsung -->
+    <div id="t-live" hidden>
+      <div class="jendela" id="jendela">
+        <video id="video" playsinline muted autoplay></video>
+        <div class="bingkai" id="bingkai"><i></i><b id="tanda-sobekan">NOMOR KUPON</b></div>
+        <div class="petunjuk" id="petunjuk">Masukkan seluruh kupon ke dalam bingkai, lalu tekan tombol foto</div>
+        <div class="kilat" id="kilat"></div>
+        <div class="kontrol">
+          <button class="kontrol-kecil" type="button" id="btn-tutup-kamera" aria-label="Tutup kamera"><svg class="ikon"><use href="#i-x"/></svg></button>
+          <button class="shutter" type="button" id="btn-jepret" aria-label="Ambil foto kupon"></button>
+          <label class="kontrol-kecil" aria-label="Pilih dari galeri"><svg class="ikon"><use href="#i-galeri"/></svg><input type="file" id="file-galeri-2" accept="image/*" hidden></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Membaca -->
+    <div id="t-baca" hidden>
+      <div class="foto-wadah memindai"><img id="foto-baca" alt="Foto kupon"><span class="garis-pindai"></span></div>
+      <p class="teks-membaca"><span class="putar"></span> Membaca nama, nomor, dan menu...</p>
+    </div>
+
+    <!-- 4. Periksa -->
+    <form id="t-periksa" novalidate hidden>
+      <h3 class="kartu-judul">Periksa Kupon</h3>
+      <div class="foto-wadah"><img id="foto-periksa" alt="Foto kupon"></div>
+      <div class="info" id="info" role="status"></div>
+      <div class="dua">
+        <label class="field"><span class="field-label">Nomor Kupon *</span><input class="input input-nomor" name="NomorKupon" inputmode="numeric" maxlength="20" autocomplete="off" required></label>
+        <label class="field"><span class="field-label">Nama Pembeli</span><input class="input" name="NamaPembeli" maxlength="80" autocomplete="off"></label>
+      </div>
+      <div class="info bahaya" id="dobel" hidden></div>
+      <span class="field-label">Menu yang dibeli *</span>
+      <div class="menu-pilih" id="menu-pilih"></div>
+      <div class="total"><span>Total</span><b id="total">Rp 0</b></div>
+      <div class="baris-tombol">
+        <button class="tombol" type="button" id="btn-foto-ulang"><svg class="ikon-kecil"><use href="#i-ulang"/></svg> Foto Ulang</button>
+        <button class="tombol tombol-utama" type="submit" id="btn-simpan"><svg class="ikon-kecil"><use href="#i-cek"/></svg> Simpan</button>
+      </div>
+    </form>
+
+    <!-- 5. Berhasil -->
+    <div class="berhasil" id="t-berhasil" hidden>
+      <div class="centang-besar"><svg class="ikon"><use href="#i-cek"/></svg></div>
+      <h2>Tersimpan!</h2>
+      <p id="teks-berhasil"></p>
+      <button class="tombol tombol-utama tombol-penuh" type="button" id="btn-lanjut"><svg class="ikon"><use href="#i-kamera"/></svg> Foto Kupon Berikutnya</button>
+    </div>
+  </section>
+
+  <!-- Rekap -->
+  <section class="kartu" id="v-rekap" hidden>
+    <h3 class="kartu-judul">Rekap Penjualan <button class="tombol tombol-kecil" type="button" id="btn-muat"><svg class="ikon-kecil"><use href="#i-segar"/></svg> Muat ulang</button></h3>
+    <div class="rekap-angka">
+      <div class="angka utama"><span>Total Penjualan</span><b id="r-total">Rp 0</b></div>
+      <div class="angka"><span>Kupon</span><b id="r-kupon">0</b></div>
+      <div class="angka"><span>Porsi</span><b id="r-porsi">0</b></div>
+    </div>
+    <div class="daftar-menu" id="r-menu"></div>
+    <p class="sub-judul">Kupon terakhir</p>
+    <ul class="terakhir" id="r-terakhir"></ul>
+  </section>
+
+  <p class="kaki">Akademi Sarana Talenta Indonesia Maluku Utara (ASTI-MALUT)</p>
+</main>
+<div class="toast-wadah" id="toast" aria-live="polite"></div>
+
+<script src="../js/config.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = function (s, r) { return (r || document).querySelector(s); };
+  const $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  const S = { info: null, pin: '', foto: null, hasil: null, stream: null, memproses: false };
+  const MAKS_FOTO = 1800;
+
+  function esc(t) { return String(t === undefined || t === null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ikon(id, k) { return '<svg class="' + (k || 'ikon-kecil') + '"><use href="#' + id + '"/></svg>'; }
+  function rupiah(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
+  function huruf(t) { return String(t || '').toLowerCase().replace(/(^|[\s\/(+-])\S/g, function (m) { return m.toUpperCase(); }); }
+  function baca(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function tulis(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* abaikan */ } }
+  function toast(teks, jenis) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + (jenis || '');
+    el.innerHTML = ikon(jenis === 'sukses' ? 'i-cek' : 'i-info') + '<span>' + esc(teks) + '</span>';
+    $('#toast').appendChild(el);
+    setTimeout(function () { el.remove(); }, jenis === 'gagal' ? 5000 : 3000);
+  }
+
+  // ---------- API (Google Apps Script yang sama dengan website ASTI) ----------
+  async function api(aksi) {
+    const args = Array.prototype.slice.call(arguments, 1);
+    if (typeof GAS_URL === 'undefined' || !GAS_URL || GAS_URL.indexOf('XXXX') !== -1) throw new Error('Alamat server belum diatur. Isi GAS_URL di js/config.js.');
+    const kendali = new AbortController();
+    const batas = setTimeout(function () { kendali.abort(); }, 90000);
+    let res;
+    try {
+      res = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: aksi, args: args }), signal: kendali.signal });
+    } catch (e) {
+      throw new Error(e.name === 'AbortError' ? 'Server terlalu lama merespons. Coba lagi.' : 'Gagal terhubung ke server. Periksa koneksi internet.');
+    } finally { clearTimeout(batas); }
+    let j;
+    try { j = await res.json(); } catch (e) { throw new Error('Jawaban server tidak valid.'); }
+    if (j && j.ok) return j.data;
+    const err = new Error((j && j.pesan) || 'Terjadi kesalahan di server.');
+    if (/PIN kasir salah/.test(err.message)) err.pin = true;
+    throw err;
+  }
+
+  // ---------- Tampilan ----------
+  function tampil(id) {
+    ['#v-memuat', '#v-pesan', '#v-pin', '#v-kamera', '#v-rekap'].forEach(function (s) { $(s).hidden = true; });
+    id.forEach(function (s) { $(s).hidden = false; });
+  }
+  function tahap(nama) {
+    ['awal', 'live', 'baca', 'periksa', 'berhasil'].forEach(function (t) { $('#t-' + t).hidden = t !== nama; });
+    if (nama !== 'live') matikanKamera();
+    if (nama !== 'awal') $('#v-kamera').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function pesan(judul, isi) { $('#pesan-judul').textContent = judul; $('#pesan-isi').textContent = isi; tampil(['#v-pesan']); }
+
+  async function muat(pin) {
+    tampil(['#v-memuat']);
+    try {
+      const d = await api('bazarPublik', pin || '');
+      S.info = d;
+      $('#nama-acara').textContent = d.acara || '';
+      $('#chip-acara').hidden = !d.acara;
+      if (d.tutup) { pesan('Halaman Ditutup', 'Pencatatan kupon bazar sedang ditutup oleh panitia. Silakan hubungi Admin ASTI-MALUT.'); return; }
+      if (d.perluPin && !d.masuk) { tampil(['#v-pin']); setTimeout(function () { $('#input-pin').focus(); }, 50); return; }
+      S.pin = pin || '';
+      if (S.pin) tulis('astiBazarPin', S.pin);
+      $('#status-ai').innerHTML = d.aiAktif ? '<span class="titik ok"></span> Pembaca otomatis (AI) aktif' : '<span class="titik"></span> AI belum aktif, hanya nomor kupon yang terbaca otomatis';
+      tampil(['#v-kamera', '#v-rekap']);
+      tahap('awal');
+      tampilRekap(d.rekap);
+    } catch (e) {
+      if (e.pin) { tulis('astiBazarPin', ''); tampil(['#v-pin']); toast('PIN kasir salah.', 'gagal'); return; }
+      pesan('Tidak Dapat Dimuat', e.message);
+    }
+  }
+
+  function tampilRekap(r) {
+    if (!r) return;
+    $('#r-total').textContent = rupiah(r.total);
+    $('#r-kupon').textContent = r.kupon;
+    $('#r-porsi').textContent = r.porsi;
+    const maks = Math.max(1, Math.max.apply(null, r.perMenu.map(function (m) { return m.q; }).concat([0])));
+    $('#r-menu').innerHTML = r.perMenu.map(function (m) {
+      return '<div class="bar-baris"><b>' + esc(huruf(m.n)) + '</b><em>' + m.q + ' porsi · ' + rupiah(m.sub) + '</em><div class="bar"><i style="width:' + Math.round(m.q / maks * 100) + '%"></i></div></div>';
+    }).join('') || '<p class="kosong">Belum ada menu.</p>';
+    $('#r-terakhir').innerHTML = r.terakhir.length ? r.terakhir.map(function (k) {
+      return '<li><span class="nomor">' + esc(k.nomor) + '</span><span class="item-teks">' + esc(huruf(k.item)) + '</span><span class="rp">' + rupiah(k.total) + '</span></li>';
+    }).join('') : '<li class="kosong">Belum ada kupon tercatat.</li>';
+  }
+
+  // ---------- Kamera langsung ----------
+  function matikanKamera() {
+    if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
+    $('#video').srcObject = null;
+  }
+  // Bingkai mengikuti bentuk kupon (lebar 2,86 : 1). Saat HP tegak, bingkai dibuat tegak agar kupon tampak lebih besar.
+  function aturBingkai() {
+    const j = $('#jendela'), b = $('#bingkai'), t = $('#tanda-sobekan');
+    const W = j.clientWidth, H = j.clientHeight, R = 2.86;
+    const tegak = H > W * 1.05;
+    S.bingkaiTegak = tegak;
+    let w, h;
+    if (tegak) { h = Math.min(H * 0.74, W * 0.86 * R); w = h / R; } else { w = Math.min(W * 0.9, H * 0.7 * R); h = w / R; }
+    b.style.width = w + 'px'; b.style.height = h + 'px';
+    if (tegak) { t.style.cssText = 'left:6%;right:6%;top:3%;height:22%;'; t.textContent = 'NOMOR KUPON'; }
+    else { t.style.cssText = 'left:2%;top:6%;bottom:6%;width:15%;writing-mode:vertical-rl;transform:rotate(180deg);'; t.textContent = 'NOMOR KUPON'; }
+    $('#petunjuk').textContent = tegak ? 'Letakkan kupon tegak di dalam bingkai (bagian NOMOR KUPON di atas), lalu tekan tombol foto' : 'Masukkan seluruh kupon ke dalam bingkai, lalu tekan tombol foto';
+  }
+  async function bukaKamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.isSecureContext) { $('#file-kamera').click(); return; }
+    tahap('live');
+    aturBingkai();
+    try {
+      S.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      const v = $('#video');
+      v.srcObject = S.stream;
+      await v.play().catch(function () {});
+      aturBingkai();
+    } catch (e) {
+      tahap('awal');
+      toast(e && e.name === 'NotAllowedError' ? 'Izin kamera ditolak. Membuka kamera bawaan HP...' : 'Kamera tidak bisa dibuka di sini. Membuka kamera bawaan HP...', 'gagal');
+      setTimeout(function () { $('#file-kamera').click(); }, 400);
+    }
+  }
+  // Potong gambar sesuai bingkai (+ sedikit tepi), lalu putar menjadi mendatar bila bingkai tegak.
+  function jepret() {
+    const v = $('#video');
+    if (!v.videoWidth) { toast('Kamera belum siap.', 'gagal'); return; }
+    const k = $('#kilat'); k.classList.remove('aktif'); void k.offsetWidth; k.classList.add('aktif');
+    const j = $('#jendela').getBoundingClientRect(), b = $('#bingkai').getBoundingClientRect();
+    const vw = v.videoWidth, vh = v.videoHeight;
+    const s = Math.max(j.width / vw, j.height / vh);
+    const ox = (j.width - vw * s) / 2, oy = (j.height - vh * s) / 2;
+    const tepi = 0.12;
+    let sx = (b.left - j.left - ox) / s, sy = (b.top - j.top - oy) / s, sw = b.width / s, sh = b.height / s;
+    sx -= sw * tepi; sy -= sh * tepi; sw *= 1 + 2 * tepi; sh *= 1 + 2 * tepi;
+    sx = Math.max(0, sx); sy = Math.max(0, sy); sw = Math.min(vw - sx, sw); sh = Math.min(vh - sy, sh);
+    const sk = Math.min(1, MAKS_FOTO / Math.max(sw, sh));
+    const c = document.createElement('canvas');
+    const tegak = S.bingkaiTegak;
+    const dw = Math.round(sw * sk), dh = Math.round(sh * sk);
+    c.width = tegak ? dh : dw; c.height = tegak ? dw : dh;
+    const g = c.getContext('2d');
+    if (tegak) { g.translate(0, c.height); g.rotate(-Math.PI / 2); }
+    g.drawImage(v, sx, sy, sw, sh, 0, 0, dw, dh);
+    const url = c.toDataURL('image/jpeg', 0.88);
+    prosesFoto({ mime: 'image/jpeg', base64: url.split(',')[1], url: url });
+  }
+  function fotoDariFile(file) {
+    return new Promise(function (ok, tolak) {
+      const u = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function () {
+        const s = Math.min(1, MAKS_FOTO / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        const url = c.toDataURL('image/jpeg', 0.86);
+        ok({ mime: 'image/jpeg', base64: url.split(',')[1], url: url });
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); tolak(new Error('Foto tidak dapat dibuka. Gunakan foto JPG/PNG.')); };
+      img.src = u;
+    });
+  }
+  async function pilihFile(inp) {
+    const f = inp.files && inp.files[0];
+    inp.value = '';
+    if (!f) return;
+    try { prosesFoto(await fotoDariFile(f)); } catch (e) { toast(e.message, 'gagal'); }
+  }
+
+  // ---------- Baca & periksa ----------
+  async function prosesFoto(foto) {
+    S.foto = foto;
+    $('#foto-baca').src = foto.url;
+    tahap('baca');
+    let h;
+    try { h = await api('bacaKuponPublik', S.pin, { mime: foto.mime, base64: foto.base64 }); }
+    catch (e) {
+      if (e.pin) { muat(''); return; }
+      h = { nomor: '', nama: '', pesanan: [], sumber: 'manual', yakin: 'rendah', catatan: 'Gagal membaca otomatis: ' + e.message + ' Isi data secara manual.' };
+    }
+    if (S.foto !== foto) return;
+    S.hasil = h;
+    isiPeriksa(h);
+  }
+  function isiPeriksa(h) {
+    const f = $('#t-periksa');
+    f.reset();
+    $('#foto-periksa').src = S.foto ? S.foto.url : '';
+    f.NomorKupon.value = h.nomor || '';
+    f.NamaPembeli.value = h.nama || '';
+    const pilih = {};
+    (h.pesanan || []).forEach(function (p) { pilih[p.id] = p.q || 1; });
+    $('#menu-pilih').innerHTML = (S.info.menu || []).map(function (m, i) {
+      const q = pilih[m.ID] || 0;
+      return '<div class="item' + (q ? ' aktif' : '') + '" data-id="' + esc(m.ID) + '" data-harga="' + m.Harga + '">' +
+        '<label class="item-cek"><span class="cek"><input type="checkbox" data-cek' + (q ? ' checked' : '') + ' aria-label="Pilih ' + esc(m.NamaMenu) + '"><span></span></span>' +
+        '<span class="no">' + (i + 1) + '</span><span class="item-nama"><b>' + esc(m.NamaMenu) + '</b><small>' + rupiah(m.Harga) + '</small></span></label>' +
+        '<div class="qty"><button type="button" data-qty="-1" aria-label="Kurangi">−</button><input type="number" min="1" max="99" value="' + (q || 1) + '" data-jml' + (q ? '' : ' disabled') + ' aria-label="Jumlah"><button type="button" data-qty="1" aria-label="Tambah">+</button></div></div>';
+    }).join('');
+    const info = $('#info');
+    if (h.sumber === 'ai' && h.yakin === 'tinggi' && !h.catatan) { info.className = 'info ok'; info.innerHTML = ikon('i-cek') + '<span>Terbaca otomatis. Periksa sekali lagi, lalu Simpan.</span>'; }
+    else { info.className = 'info waspada'; info.innerHTML = ikon('i-info') + '<span>' + esc(h.catatan || 'Sebagian tulisan kurang jelas. Periksa nama, nomor, dan menu.') + '</span>'; }
+    const dobel = $('#dobel');
+    dobel.hidden = !h.duplikat;
+    if (h.duplikat) dobel.innerHTML = ikon('i-info') + '<span>Nomor kupon ini <b>sudah tercatat</b>' + (h.duplikat.Dibuat ? ' (pukul ' + esc(String(h.duplikat.Dibuat).slice(11, 16)) + ')' : '') + '. Satu kupon hanya bisa dipakai sekali.</span>';
+    hitung();
+    tahap('periksa');
+  }
+  function pesananForm() {
+    return $$('#menu-pilih .item').filter(function (el) { return $('[data-cek]', el).checked; }).map(function (el) {
+      return { id: el.dataset.id, q: Math.max(1, Math.min(99, parseInt($('[data-jml]', el).value, 10) || 1)), h: Number(el.dataset.harga) || 0 };
+    });
+  }
+  function hitung() {
+    $$('#menu-pilih .item').forEach(function (el) {
+      const on = $('[data-cek]', el).checked;
+      el.classList.toggle('aktif', on);
+      $('[data-jml]', el).disabled = !on;
+    });
+    $('#total').textContent = rupiah(pesananForm().reduce(function (s, p) { return s + p.h * p.q; }, 0));
+  }
+  async function simpan(e) {
+    e.preventDefault();
+    const f = $('#t-periksa');
+    const nomor = f.NomorKupon.value.replace(/\s+/g, '');
+    f.NomorKupon.classList.toggle('salah', !nomor);
+    if (!nomor) { toast('Nomor kupon wajib diisi.', 'gagal'); f.NomorKupon.focus(); return; }
+    const p = pesananForm();
+    if (!p.length) { toast('Pilih minimal satu menu.', 'gagal'); return; }
+    const btn = $('#btn-simpan');
+    btn.disabled = true;
+    try {
+      const r = await api('simpanKuponPublik', S.pin, {
+        NomorKupon: nomor, NamaPembeli: f.NamaPembeli.value.trim(), Sumber: (S.hasil && S.hasil.sumber) || 'manual', Kasir: $('#input-kasir').value.trim(),
+        Pesanan: JSON.stringify(p.map(function (x) { return { id: x.id, q: x.q }; }))
+      });
+      $('#teks-berhasil').innerHTML = 'Kupon <b>' + esc(r.NomorKupon) + '</b> · ' + esc(rupiah(r.Total));
+      tampilRekap(r.rekap);
+      S.foto = null; S.hasil = null;
+      tahap('berhasil');
+      if (navigator.vibrate) navigator.vibrate(60);
+    } catch (err) {
+      if (err.pin) { muat(''); return; }
+      toast(err.message, 'gagal');
+    } finally { btn.disabled = false; }
+  }
+
+  // ---------- Tema ----------
+  function aturTema(t) {
+    if (t) document.documentElement.dataset.tema = t; else delete document.documentElement.dataset.tema;
+    const gelap = t ? t === 'gelap' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    $('#btn-tema use').setAttribute('href', gelap ? '#i-matahari' : '#i-bulan');
+  }
+
+  // ---------- Pasang ----------
+  aturTema(baca('astiBazarTema'));
+  $('#btn-tema').addEventListener('click', function () {
+    const gelap = document.documentElement.dataset.tema ? document.documentElement.dataset.tema === 'gelap' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const baru = gelap ? 'terang' : 'gelap';
+    tulis('astiBazarTema', baru); aturTema(baru);
+  });
+  $('#input-kasir').value = baca('astiBazarKasir');
+  $('#input-kasir').addEventListener('change', function () { tulis('astiBazarKasir', this.value.trim()); });
+  $('#form-pin').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const pin = $('#input-pin').value.replace(/\D/g, '');
+    if (pin.length < 4) { toast('PIN minimal 4 angka.', 'gagal'); return; }
+    muat(pin);
+  });
+  $('#btn-coba-lagi').addEventListener('click', function () { muat(S.pin || baca('astiBazarPin')); });
+  $('#btn-buka-kamera').addEventListener('click', bukaKamera);
+  $('#btn-lanjut').addEventListener('click', bukaKamera);
+  $('#btn-foto-ulang').addEventListener('click', bukaKamera);
+  $('#btn-tutup-kamera').addEventListener('click', function () { tahap('awal'); });
+  $('#btn-jepret').addEventListener('click', jepret);
+  ['#file-galeri', '#file-galeri-2', '#file-kamera'].forEach(function (s) { $(s).addEventListener('change', function () { pilihFile(this); }); });
+  $('#btn-muat').addEventListener('click', function () { muat(S.pin); });
+  $('#t-periksa').addEventListener('submit', simpan);
+  $('#t-periksa').addEventListener('change', function (e) { if (e.target.matches('[data-cek], [data-jml]')) hitung(); });
+  $('#t-periksa').addEventListener('input', function (e) {
+    if (e.target.matches('[data-jml]')) hitung();
+    if (e.target.name === 'NomorKupon') $('#dobel').hidden = true;
+  });
+  $('#t-periksa').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-qty]');
+    if (!b) return;
+    const it = b.closest('.item'), cek = $('[data-cek]', it), inp = $('[data-jml]', it);
+    const n = (cek.checked ? parseInt(inp.value, 10) || 1 : 0) + Number(b.dataset.qty);
+    cek.checked = n >= 1;
+    inp.value = Math.max(1, Math.min(99, n));
+    hitung();
+  });
+  window.addEventListener('resize', function () { if (!$('#t-live').hidden) aturBingkai(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && !$('#t-live').hidden) tahap('awal'); });
+  muat(baca('astiBazarPin'));
+})();
+</script>
+</body>
+</html>

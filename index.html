@@ -61,6 +61,7 @@
   <symbol id="i-album" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/><circle cx="8.5" cy="12" r="1.5"/><path d="m3 19 5-5 4 4 2-2 3 3"/></g></symbol>
   <symbol id="i-kamera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></g></symbol>
   <symbol id="i-putar" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5Z"/></symbol>
+  <symbol id="i-kupon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5Z"/><path stroke-linecap="round" d="M14.5 5.5v2M14.5 11v2M14.5 16.5v2"/></g></symbol>
   <symbol id="i-surat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></g></symbol>
   <symbol id="i-telepon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol>
   <symbol id="i-lokasi" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></g></symbol>
@@ -438,6 +439,7 @@
       <a class="admin-link" href="#admin/m4" data-menu="m4" id="nav-m4"><svg class="ikon"><use href="#i-tim"/></svg><span>Pemain</span></a>
       <a class="admin-link" href="#admin/m5" data-menu="m5" id="nav-m5"><svg class="ikon"><use href="#i-dokumen"/></svg><span>Dokumen Pemain</span></a>
       <a class="admin-link" href="#admin/m13" data-menu="m13" id="nav-m13" data-role="Admin"><svg class="ikon"><use href="#i-surat"/></svg><span>Surat Izin</span></a>
+      <a class="admin-link" href="#admin/m14" data-menu="m14" id="nav-m14"><svg class="ikon"><use href="#i-kupon"/></svg><span>Kupon Bazar</span></a>
       <a class="admin-link" href="#admin/m6" data-menu="m6" id="nav-m6" data-role="Admin"><svg class="ikon"><use href="#i-bintang"/></svg><span>Sorotan</span></a>
       <a class="admin-link" href="#admin/m7" data-menu="m7" id="nav-m7" data-role="Admin"><svg class="ikon"><use href="#i-kamera"/></svg><span>Galeri</span></a>
       <a class="admin-link" href="#admin/m8" data-menu="m8" id="nav-m8" data-role="Admin"><svg class="ikon"><use href="#i-piala"/></svg><span>Prestasi</span></a>
@@ -733,6 +735,96 @@
       </section>
 <!-- ===== AKHIR BLOK: M13_SURAT_IZIN ===== -->
 
+<!-- ===== BLOK: M14_BAZAR ===== -->
+      <section class="menu" id="m14" data-judul="Kupon Bazar" hidden>
+        <div class="kepala-menu">
+          <div>
+            <h2 class="judul-section">Kupon Bazar</h2>
+            <p class="bz-acara-sub" id="bz-acara-sub"></p>
+          </div>
+          <div class="aksi-menu">
+            <select class="input bz-filter" id="bz-filter-acara" aria-label="Pilih acara"></select>
+            <button class="tombol-garis tombol-kecil" type="button" data-muat="m14"><svg class="ikon-kecil"><use href="#i-segar"/></svg> Muat ulang</button>
+            <button class="tombol-garis tombol-kecil" type="button" id="btn-bz-excel"><svg class="ikon-kecil"><use href="#i-unduh"/></svg> Unduh Excel</button>
+            <button class="tombol-utama tombol-kecil admin-saja" type="button" id="btn-bz-cetak"><svg class="ikon-kecil"><use href="#i-dokumen"/></svg> Cetak Kupon</button>
+            <button class="tombol-garis tombol-kecil admin-saja" type="button" id="btn-bz-atur"><svg class="ikon-kecil"><use href="#i-gerigi"/></svg> Pengaturan</button>
+          </div>
+        </div>
+
+        <div class="kartu-panel bz-scan">
+          <div class="bz-scan-ikon" aria-hidden="true"><svg class="ikon"><use href="#i-kamera"/></svg></div>
+          <div class="bz-scan-teks">
+            <h3>Foto Kupon</h3>
+            <p>Foto kupon yang sudah diisi. <b>Nama</b>, <b>nomor kupon</b>, dan <b>menu yang diceklist</b> terbaca otomatis, lalu tinggal diperiksa dan disimpan ke rekap.</p>
+            <p class="bz-status" id="bz-status-ai"></p>
+          </div>
+          <div class="bz-scan-aksi">
+            <label class="tombol-utama bz-tombol-kamera"><svg class="ikon-kecil"><use href="#i-kamera"/></svg> Foto Kupon<input type="file" id="bz-kamera" accept="image/*" capture="environment" hidden></label>
+            <label class="tombol-garis"><svg class="ikon-kecil"><use href="#i-gambar"/></svg> Pilih dari Galeri<input type="file" id="bz-galeri" accept="image/*" multiple hidden></label>
+            <button class="tombol-garis" type="button" id="btn-bz-manual"><svg class="ikon-kecil"><use href="#i-ubah"/></svg> Input Manual</button>
+          </div>
+        </div>
+
+        <div class="kartu-panel bz-link" id="bz-link" hidden>
+          <div class="bz-link-teks">
+            <h3 class="panel-judul">Link Halaman Kasir</h3>
+            <p class="teks-bantu">Halaman khusus kasir untuk memotret kupon tanpa login. Tidak tampil di menu website (link tersembunyi), bagikan hanya ke kasir/panitia.</p>
+            <code class="bz-url" id="bz-url"></code>
+          </div>
+          <div class="aksi-menu">
+            <button class="tombol-garis tombol-kecil" type="button" id="btn-bz-salin"><svg class="ikon-kecil"><use href="#i-tautan"/></svg> Salin Link</button>
+            <a class="tombol-utama tombol-kecil" id="btn-bz-buka" target="_blank" rel="noopener"><svg class="ikon-kecil"><use href="#i-panah-serong"/></svg> Buka Halaman</a>
+          </div>
+        </div>
+
+        <div class="grid-kartu-angka bz-angka">
+          <div class="kartu-angka"><span class="kartu-angka-ikon"><svg class="ikon"><use href="#i-kupon"/></svg></span><span class="kartu-angka-label">Kupon Tercatat</span><strong class="kartu-angka-nilai" id="bz-n-kupon">0</strong></div>
+          <div class="kartu-angka"><span class="kartu-angka-ikon"><svg class="ikon"><use href="#i-cek"/></svg></span><span class="kartu-angka-label">Porsi Terjual</span><strong class="kartu-angka-nilai" id="bz-n-porsi">0</strong></div>
+          <div class="kartu-angka"><span class="kartu-angka-ikon"><svg class="ikon"><use href="#i-grafik"/></svg></span><span class="kartu-angka-label">Total Penjualan</span><strong class="kartu-angka-nilai" id="bz-n-total">Rp 0</strong></div>
+          <div class="kartu-angka"><span class="kartu-angka-ikon"><svg class="ikon"><use href="#i-bintang"/></svg></span><span class="kartu-angka-label">Menu Terlaris</span><strong class="kartu-angka-nilai bz-terlaris" id="bz-n-laris">–</strong></div>
+        </div>
+
+        <div class="bz-grid">
+          <div class="kartu-panel">
+            <h3 class="panel-judul">Rekap per Menu</h3>
+            <div class="tabel-wadah">
+              <table class="tabel bz-tabel-rekap">
+                <thead><tr><th>Menu</th><th class="kolom-kanan">Harga</th><th class="kolom-tengah">Terjual</th><th class="kolom-kanan">Subtotal</th></tr></thead>
+                <tbody id="tabel-bz-rekap"></tbody>
+                <tfoot id="bz-rekap-total"></tfoot>
+              </table>
+            </div>
+          </div>
+          <div class="kartu-panel">
+            <div class="bz-panel-kepala">
+              <h3 class="panel-judul">Menu &amp; Harga</h3>
+              <button class="tombol-garis tombol-kecil admin-saja" type="button" data-form="menubazar"><svg class="ikon-kecil"><use href="#i-tambah"/></svg> Tambah Menu</button>
+            </div>
+            <p class="teks-bantu">Urutan menu sama dengan urutan di kupon (atas ke bawah) agar ceklist terbaca tepat.</p>
+            <div class="tabel-wadah">
+              <table class="tabel">
+                <thead><tr><th class="kolom-tengah">No</th><th>Menu</th><th class="kolom-kanan">Harga</th><th>Aktif</th><th class="kolom-aksi admin-saja">Aksi</th></tr></thead>
+                <tbody id="tabel-bz-menu"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="kartu-panel">
+          <div class="bz-panel-kepala">
+            <h3 class="panel-judul">Daftar Transaksi <span class="badge-jumlah" id="bz-n-transaksi">0</span></h3>
+            <label class="buku-cari bz-cari"><svg class="ikon-kecil"><use href="#i-cari"/></svg><input class="input" id="bz-cari" type="search" placeholder="Cari nama atau nomor kupon..." autocomplete="off"></label>
+          </div>
+          <div class="tabel-wadah">
+            <table class="tabel">
+              <thead><tr><th>No. Kupon</th><th>Nama Pembeli</th><th>Pesanan</th><th class="kolom-kanan">Total</th><th>Dicatat</th><th class="kolom-aksi">Aksi</th></tr></thead>
+              <tbody id="tabel-bz-kupon"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+<!-- ===== AKHIR BLOK: M14_BAZAR ===== -->
+
 
 <!-- ===== BLOK: M10_PESAN_KONTAK ===== -->
       <section class="menu" id="m10" data-judul="Pesan Kontak" hidden>
@@ -1013,6 +1105,17 @@
         <div class="form-aksi"><button class="tombol-garis" type="button" data-tutup>Batal</button><button class="tombol-utama" type="submit">Simpan</button></div>
       </form>
 
+      <form class="form-admin" id="form-menubazar" data-tabel="BazarMenu" data-fungsi="simpanMenuBazar" data-menu="m14" novalidate hidden>
+        <input type="hidden" name="ID">
+        <label class="field"><span class="field-label">Nama Menu *</span><input class="input" name="NamaMenu" maxlength="60" required placeholder="Contoh: DINSUM ISI"></label>
+        <div class="form-2">
+          <label class="field"><span class="field-label">Harga (Rp) *</span><input class="input" name="Harga" type="number" min="0" step="500" required placeholder="55000"></label>
+          <label class="field"><span class="field-label">Urutan di Kupon</span><input class="input" name="Urutan" type="number" min="0"></label>
+        </div>
+        <label class="field"><span class="field-label">Aktif *</span><select class="input" name="Aktif" data-pilihan="YaTidak" required></select></label>
+        <div class="form-aksi"><button class="tombol-garis" type="button" data-tutup>Batal</button><button class="tombol-utama" type="submit">Simpan</button></div>
+      </form>
+
       <form class="form-admin" id="form-sponsor" data-tabel="Sponsor" data-fungsi="simpanSponsor" data-menu="m9" novalidate hidden>
         <input type="hidden" name="ID">
         <label class="field"><span class="field-label">Nama Sponsor *</span><input class="input" name="NamaSponsor" maxlength="100" required></label>
@@ -1104,6 +1207,175 @@
   </div>
 </div>
 <!-- ===== AKHIR BLOK: MODAL_DOKUMEN ===== -->
+
+<!-- ===== BLOK: BAZAR_MODAL ===== -->
+<div class="modal" id="modal-kupon" hidden>
+  <div class="modal-kotak modal-lebar modal-kupon" role="dialog" aria-modal="true" aria-labelledby="kupon-judul">
+    <div class="modal-kepala">
+      <h3 class="modal-judul" id="kupon-judul">Periksa Kupon</h3>
+      <span class="bz-antre" id="kupon-antre"></span>
+      <button class="tombol-ikon" type="button" data-tutup aria-label="Tutup"><svg class="ikon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-badan">
+      <form class="bz-konfirmasi" id="form-kupon" novalidate>
+        <div class="bz-foto" id="kupon-foto"></div>
+        <div class="bz-isian">
+          <div class="bz-info" id="kupon-info" role="status"></div>
+          <input type="hidden" name="ID"><input type="hidden" name="Sumber">
+          <div class="form-2">
+            <label class="field"><span class="field-label">Nomor Kupon *</span><input class="input bz-nomor" name="NomorKupon" inputmode="numeric" maxlength="20" autocomplete="off" required></label>
+            <label class="field"><span class="field-label">Nama Pembeli</span><input class="input" name="NamaPembeli" maxlength="80" autocomplete="off"></label>
+          </div>
+          <div class="bz-dobel" id="kupon-dobel" hidden></div>
+          <div class="field"><span class="field-label">Menu yang dibeli *</span><div class="bz-menu-pilih" id="kupon-menu"></div></div>
+          <div class="bz-total"><span>Total</span><b id="kupon-total">Rp 0</b></div>
+          <div class="form-aksi">
+            <button class="tombol-garis" type="button" data-tutup>Batal</button>
+            <button class="tombol-garis" type="button" id="btn-kupon-lewati" hidden>Lewati</button>
+            <button class="tombol-utama" type="submit" id="btn-kupon-simpan">Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-bazar" hidden>
+  <div class="modal-kotak" role="dialog" aria-modal="true" aria-labelledby="bazar-judul">
+    <div class="modal-kepala">
+      <h3 class="modal-judul" id="bazar-judul">Pengaturan Bazar</h3>
+      <button class="tombol-ikon" type="button" data-tutup aria-label="Tutup"><svg class="ikon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-badan">
+      <form class="form-admin" id="form-bazar" novalidate>
+        <label class="field"><span class="field-label">Nama Acara *</span><input class="input" name="acara" maxlength="80" required placeholder="Contoh: Bazar ASTI 14 Des 2026"></label>
+        <p class="teks-bantu">Kupon baru dicatat ke acara ini. Ganti nama acara untuk bazar berikutnya agar rekapnya terpisah.</p>
+        <div class="bz-kunci-kotak">
+          <label class="field"><span class="field-label">Kunci API Gemini (AI pembaca kupon)</span><input class="input" name="kunci" type="password" autocomplete="off" maxlength="120" placeholder="Tempel kunci API di sini"></label>
+          <p class="bz-kunci-status" id="bz-kunci-status"></p>
+          <label class="bz-cek-baris"><span class="buku-cek"><input type="checkbox" name="hapusKunci"><span></span></span> Hapus kunci yang tersimpan</label>
+          <ol class="bz-langkah">
+            <li>Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> dan login dengan akun Google.</li>
+            <li>Klik <b>Create API key</b>, lalu salin kuncinya (gratis).</li>
+            <li>Tempel di kolom di atas, lalu Simpan. Kunci disimpan aman di server, tidak tampil di browser.</li>
+          </ol>
+        </div>
+        <div class="form-2">
+          <label class="field"><span class="field-label">Halaman Publik Kupon</span><select class="input" name="publik"><option value="Ya">Aktif (bisa dibuka tanpa login)</option><option value="Tidak">Ditutup</option></select></label>
+          <label class="field"><span class="field-label">PIN Kasir (opsional)</span><input class="input" name="pin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Kosongkan = tanpa PIN"></label>
+        </div>
+        <p class="teks-bantu">Halaman publik dipakai kasir untuk memotret kupon tanpa login. Isi PIN 4-8 angka agar hanya kasir yang tahu PIN yang bisa mencatat. Nama pembeli tidak ditampilkan di halaman publik.</p>
+        <label class="field"><span class="field-label">Model AI (opsional)</span><input class="input" name="model" maxlength="60" placeholder="gemini-flash-latest"></label>
+        <div class="form-aksi"><button class="tombol-garis" type="button" data-tutup>Batal</button><button class="tombol-utama" type="submit">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- ===== AKHIR BLOK: BAZAR_MODAL ===== -->
+
+<!-- ===== BLOK: CETAK_KUPON_MODAL ===== -->
+<div class="modal" id="modal-cetak" hidden>
+  <div class="modal-kotak modal-cetak" role="dialog" aria-modal="true" aria-labelledby="cetak-judul">
+    <div class="modal-kepala">
+      <h3 class="modal-judul" id="cetak-judul">Cetak Kupon</h3>
+      <button class="tombol-ikon" type="button" data-tutup aria-label="Tutup"><svg class="ikon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-badan">
+      <form class="kp-form" id="form-cetak" novalidate>
+        <div class="kp-kiri">
+          <fieldset class="kp-bagian">
+            <legend>1. Desain Kupon</legend>
+            <div class="kp-opsi" id="kp-opsi-upload">
+              <p class="teks-bantu" id="kp-upload-kosong">Upload gambar desain kupon <b>tanpa nomor</b> (PNG/JPG, satu kupon). Ukuran cetak mengikuti perbandingan gambar. Bila desain berubah, cukup upload ulang.</p>
+              <div class="aksi-menu">
+                <label class="tombol-garis tombol-kecil" id="kp-btn-upload"><svg class="ikon-kecil"><use href="#i-unggah"/></svg> <span id="kp-label-upload">Upload Desain</span><input type="file" id="kp-file-desain" accept="image/png,image/jpeg" hidden></label>
+                <button class="tombol-garis tombol-kecil bahaya" type="button" id="kp-btn-hapus-desain"><svg class="ikon-kecil"><use href="#i-hapus"/></svg> Hapus Desain</button>
+              </div>
+              <div id="kp-upload-ada">
+                <p class="teks-bantu"><b>Geser angka nomor</b> pada pratinjau kupon ke posisi yang tepat.</p>
+                <div class="kp-pos-grid">
+                  <div class="kp-pos">
+                    <label class="bz-cek-baris"><span class="buku-cek"><input type="checkbox" name="stubAktif"><span></span></span> <b>Nomor di sobekan</b></label>
+                    <div class="kp-pos-isi">
+                      <label>Ukuran<input class="input" name="stubUk" type="number" min="2" max="40" step="0.5"></label>
+                      <label>Arah<select class="input" name="stubRot"><option value="0">Mendatar</option><option value="270">Tegak (bawah→atas)</option><option value="90">Tegak (atas→bawah)</option></select></label>
+                      <label>Warna<input class="input kp-warna" name="stubWarna" type="color"></label>
+                    </div>
+                  </div>
+                  <div class="kp-pos">
+                    <label class="bz-cek-baris"><span class="buku-cek"><input type="checkbox" name="kolomAktif"><span></span></span> <b>Nomor di kolom</b></label>
+                    <div class="kp-pos-isi">
+                      <label>Ukuran<input class="input" name="kolomUk" type="number" min="2" max="40" step="0.5"></label>
+                      <label>Arah<select class="input" name="kolomRot"><option value="0">Mendatar</option><option value="270">Tegak (bawah→atas)</option><option value="90">Tegak (atas→bawah)</option></select></label>
+                      <label>Warna<input class="input kp-warna" name="kolomWarna" type="color"></label>
+                    </div>
+                  </div>
+                </div>
+                <button class="tombol-garis tombol-kecil" type="button" id="kp-btn-posisi-awal"><svg class="ikon-kecil"><use href="#i-segar"/></svg> Posisi seperti kupon referensi</button>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="kp-bagian">
+            <legend>2. Nomor Kupon Otomatis</legend>
+            <div class="form-2">
+              <label class="field"><span class="field-label">Awalan</span><input class="input" name="awalan" maxlength="14" placeholder="122026"></label>
+              <label class="field"><span class="field-label">Digit Urut</span><select class="input" name="digit"><option value="3">3 (001)</option><option value="4">4 (0001)</option><option value="5">5 (00001)</option><option value="6">6 (000001)</option></select></label>
+              <label class="field"><span class="field-label">Mulai dari</span><input class="input" name="mulai" type="number" min="0"></label>
+              <label class="field"><span class="field-label">Jumlah Kupon</span><input class="input" name="jumlah" type="number" min="1" max="1000"></label>
+            </div>
+            <p class="kp-info" id="kp-info-nomor"></p>
+          </fieldset>
+
+          <fieldset class="kp-bagian">
+            <legend>3. Kertas &amp; Ukuran</legend>
+            <div class="form-2">
+              <label class="field"><span class="field-label">Ukuran Kertas</span><select class="input" name="kertas"><option value="A4">A4 (210 × 297 mm)</option><option value="F4">F4 / Folio (215 × 330 mm)</option><option value="Letter">Letter (216 × 279 mm)</option><option value="Legal">Legal (216 × 356 mm)</option><option value="A3">A3 (297 × 420 mm)</option><option value="A5">A5 (148 × 210 mm)</option><option value="Kustom">Ukuran sendiri...</option></select></label>
+              <label class="field"><span class="field-label">Orientasi</span><select class="input" name="orientasi"><option value="potret">Potret (tegak)</option><option value="lanskap">Lanskap (mendatar)</option></select></label>
+            </div>
+            <div class="form-2" id="kp-kustom" hidden>
+              <label class="field"><span class="field-label">Lebar Kertas (mm)</span><input class="input" name="kw" type="number" min="50" max="1000"></label>
+              <label class="field"><span class="field-label">Tinggi Kertas (mm)</span><input class="input" name="kh" type="number" min="50" max="1000"></label>
+            </div>
+            <div class="form-2">
+              <label class="field"><span class="field-label">Lebar Kupon (mm)</span><input class="input" name="lebar" type="number" min="30" max="1000" step="1"><small class="kp-sub">Tinggi otomatis: <b id="kp-tinggi"></b></small></label>
+              <label class="field"><span class="field-label">Garis Potong</span><select class="input" name="potong"><option value="Ya">Tampilkan</option><option value="Tidak">Tidak</option></select></label>
+              <label class="field"><span class="field-label">Margin Kertas (mm)</span><input class="input" name="margin" type="number" min="0" max="40" step="0.5"></label>
+              <label class="field"><span class="field-label">Jarak Antar Kupon (mm)</span><input class="input" name="jarak" type="number" min="0" max="30" step="0.5"></label>
+            </div>
+            <p class="kp-info" id="kp-info-kertas"></p>
+          </fieldset>
+        </div>
+
+        <div class="kp-kanan">
+          <p class="kp-label">Pratinjau Kupon</p>
+          <div class="kp-pv" id="kp-pv-kupon"></div>
+          <p class="kp-label">Lembar 1</p>
+          <div class="kp-pv kp-pv-lembar" id="kp-pv-lembar"></div>
+        </div>
+
+        <div class="form-aksi kp-aksi">
+          <button class="tombol-garis" type="button" data-tutup>Batal</button>
+          <button class="tombol-garis" type="button" id="kp-btn-simpan">Simpan Pengaturan</button>
+          <button class="tombol-utama" type="submit" id="kp-btn-pratinjau"><svg class="ikon-kecil"><use href="#i-mata"/></svg> Pratinjau &amp; Cetak</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="pratinjau-buku" id="pratinjau-kupon" hidden role="dialog" aria-modal="true" aria-label="Pratinjau cetak kupon">
+  <div class="pv-bar">
+    <button class="tombol-garis tombol-kecil" type="button" data-kp="kembali"><svg class="ikon-kecil"><use href="#i-kiri"/></svg> Kembali</button>
+    <div class="pv-judul"><b>Cetak Kupon</b><span id="kp-pv-info"></span></div>
+    <div class="pv-aksi">
+      <button class="tombol-garis tombol-kecil" type="button" data-kp="tandai"><svg class="ikon-kecil"><use href="#i-cek"/></svg> Tandai Sudah Dicetak</button>
+      <button class="tombol-utama tombol-kecil" type="button" data-kp="cetak"><svg class="ikon-kecil"><use href="#i-dokumen"/></svg> Cetak / Simpan PDF</button>
+    </div>
+  </div>
+  <div class="pv-area" id="kp-area"><div class="pv-halaman" id="kp-halaman"></div></div>
+</div>
+<!-- ===== AKHIR BLOK: CETAK_KUPON_MODAL ===== -->
 
 <!-- ===== BLOK: BUKU_PEMAIN_MODAL ===== -->
 <div class="modal" id="modal-biodata" hidden>

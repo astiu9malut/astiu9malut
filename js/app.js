@@ -146,6 +146,7 @@ function tutupModal(id) {
   if (id === 'modal-dokumen') { $('#dok-file').value = ''; $('#dok-catatan').value = ''; }
   if (id === 'video-modal') $('#video-isi').innerHTML = '';
   if (id === 'lightbox') $('#lb-img').removeAttribute('src');
+  if (id === 'modal-kupon') { S.bzAntre = null; $('#kupon-foto').innerHTML = ''; }
   if (id === 'modal-viewer') {
     if (S.urlViewer) URL.revokeObjectURL(S.urlViewer);
     S.urlViewer = '';
@@ -2073,6 +2074,762 @@ function pasangSurat() {
 }
 // ===== AKHIR BLOK: M13_SURAT_IZIN =====
 
+// ===== BLOK: M14_BAZAR =====
+// Kupon Bazar: foto kupon (kamera HP / galeri) -> dibaca AI di server -> diperiksa -> disimpan -> rekap otomatis.
+const SKRIP_XLSX = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const MAKS_FOTO_KUPON = 1800;
+
+function rupiah(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
+function pesananKupon(k) { try { const d = JSON.parse(k.Pesanan || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
+function menuBazar() { return (S.data.BazarMenu || []).slice().sort(function (a, b) { return nilaiUrutan(a) - nilaiUrutan(b); }); }
+function menuBazarAktif() { return menuBazar().filter(function (m) { return m.Aktif === 'Ya'; }); }
+function acaraBazar() { return S.bzAcara || (S.bzStatus && S.bzStatus.acara) || ''; }
+function kuponAcara() {
+  const a = acaraBazar();
+  return (S.data.BazarKupon || []).filter(function (k) { return !a || k.Acara === a; })
+    .sort(function (x, y) { return String(y.Dibuat).localeCompare(String(x.Dibuat)); });
+}
+function teksPesanan(k) {
+  return pesananKupon(k).map(function (p) { return (p.q > 1 ? p.q + '× ' : '') + hurufAwal(p.n); }).join(', ');
+}
+
+// Rekap per menu: semua menu (aktif atau pernah terjual) + total.
+function hitungRekapBazar(daftar) {
+  const peta = {}, urut = [];
+  menuBazar().forEach(function (m) {
+    if (m.Aktif !== 'Ya') return;
+    peta[m.ID] = { id: m.ID, n: m.NamaMenu, h: Number(m.Harga) || 0, q: 0, sub: 0 };
+    urut.push(m.ID);
+  });
+  let porsi = 0, total = 0;
+  daftar.forEach(function (k) {
+    pesananKupon(k).forEach(function (p) {
+      if (!peta[p.id]) { peta[p.id] = { id: p.id, n: p.n, h: p.h, q: 0, sub: 0 }; urut.push(p.id); }
+      peta[p.id].q += Number(p.q) || 0;
+      peta[p.id].sub += (Number(p.h) || 0) * (Number(p.q) || 0);
+    });
+    porsi += pesananKupon(k).reduce(function (s, p) { return s + (Number(p.q) || 0); }, 0);
+    total += Number(k.Total) || 0;
+  });
+  const baris = urut.map(function (id) { return peta[id]; });
+  return { baris: baris, porsi: porsi, total: total };
+}
+
+function renderM14() {
+  const st = S.bzStatus || {};
+  if (!S.bzAcara) S.bzAcara = st.acara || '';
+  // Pilihan acara: acara aktif + acara lama yang punya transaksi.
+  const acara = [st.acara].concat((S.data.BazarKupon || []).map(function (k) { return k.Acara; }))
+    .filter(function (a, i, arr) { return a && arr.indexOf(a) === i; });
+  $('#bz-filter-acara').innerHTML = acara.map(function (a) {
+    return '<option value="' + esc(a) + '"' + (a === S.bzAcara ? ' selected' : '') + '>' + esc(a) + (a === st.acara ? ' (aktif)' : '') + '</option>';
+  }).join('');
+  $('#bz-filter-acara').hidden = acara.length < 2;
+  $('#bz-acara-sub').innerHTML = 'Acara aktif: <b>' + esc(st.acara || '-') + '</b>';
+  $('#bz-status-ai').innerHTML = st.aiAktif
+    ? '<span class="bz-titik ok"></span> AI aktif: nama, nomor, dan menu terbaca otomatis.'
+    : '<span class="bz-titik"></span> AI belum aktif: hanya nomor kupon yang dibaca otomatis. ' + (S.pengguna && S.pengguna.Role === 'Admin' ? 'Pasang kunci API Gemini (gratis) di <b>Pengaturan</b>.' : 'Hubungi Admin untuk mengaktifkan.');
+  $('#bz-status-ai').innerHTML += '<br><span class="bz-titik' + (st.publik === false ? '' : ' ok') + '"></span> Halaman publik kupon: ' + (st.publik === false ? 'ditutup' : 'aktif' + (st.pin ? ' (PIN kasir: <b>' + esc(st.pin) + '</b>)' : (S.pengguna && S.pengguna.Role === 'Admin' ? ' tanpa PIN' : '')));
+
+  // Link halaman kasir (folder /bazar/ di website yang sama, tidak ditautkan di menu publik).
+  const url = urlHalamanKasir();
+  $('#bz-link').hidden = !url;
+  if (url) { $('#bz-url').textContent = url; $('#btn-bz-buka').href = url; }
+
+  const daftar = kuponAcara();
+  const r = hitungRekapBazar(daftar);
+  $('#bz-n-kupon').textContent = daftar.length;
+  $('#bz-n-porsi').textContent = r.porsi;
+  $('#bz-n-total').textContent = rupiah(r.total);
+  const laris = r.baris.slice().sort(function (a, b) { return b.q - a.q; })[0];
+  $('#bz-n-laris').textContent = laris && laris.q ? hurufAwal(laris.n) : '–';
+
+  $('#tabel-bz-rekap').innerHTML = r.baris.length ? r.baris.map(function (b) {
+    return '<tr>' + sel('Menu', '<strong>' + esc(b.n) + '</strong>') + sel('Harga', rupiah(b.h), 'kolom-kanan') +
+      sel('Terjual', '<span class="bz-jumlah' + (b.q ? ' ada' : '') + '">' + b.q + '</span>', 'kolom-tengah') + sel('Subtotal', '<strong>' + rupiah(b.sub) + '</strong>', 'kolom-kanan') + '</tr>';
+  }).join('') : tdKosong(4, 'Belum ada menu');
+  $('#bz-rekap-total').innerHTML = '<tr class="bz-baris-total"><td>TOTAL</td><td></td><td class="kolom-tengah">' + r.porsi + '</td><td class="kolom-kanan">' + rupiah(r.total) + '</td></tr>';
+
+  const admin = S.pengguna && S.pengguna.Role === 'Admin';
+  const menu = menuBazar();
+  $('#tabel-bz-menu').innerHTML = menu.length ? menu.map(function (m, i) {
+    return '<tr>' + sel('No', String(m.Urutan || i + 1), 'kolom-tengah') + sel('Menu', '<strong>' + esc(m.NamaMenu) + '</strong>') +
+      sel('Harga', rupiah(m.Harga), 'kolom-kanan') + sel('Aktif', badgeYa(m.Aktif)) +
+      sel('', tombolAksi('BazarMenu', m.ID), 'kolom-aksi admin-saja') + '</tr>';
+  }).join('') : tdKosong(5, 'Belum ada menu');
+
+  const q = String(S.bzCari || '').toLowerCase();
+  const tampil = daftar.filter(function (k) { return !q || (k.NamaPembeli + ' ' + k.NomorKupon).toLowerCase().indexOf(q) !== -1; });
+  $('#bz-n-transaksi').textContent = daftar.length;
+  $('#tabel-bz-kupon').innerHTML = tampil.length ? tampil.map(function (k) {
+    return '<tr>' + sel('No. Kupon', '<strong class="bz-no">' + esc(k.NomorKupon) + '</strong>') +
+      sel('Nama Pembeli', k.NamaPembeli ? esc(k.NamaPembeli) : '<span class="teks-redup">Tanpa nama</span>') +
+      sel('Pesanan', esc(teksPesanan(k))) + sel('Total', '<strong>' + rupiah(k.Total) + '</strong>', 'kolom-kanan') +
+      sel('Dicatat', '<span class="bz-dicatat">' + esc(String(k.Dibuat || '').slice(11, 16)) + ' · ' + esc(k.DicatatOleh || '-') +
+        (k.Sumber === 'ai' ? ' <span class="badge-status badge-info">AI</span>' : '') + '</span>') +
+      sel('', tombolAksi('BazarKupon', k.ID, { tanpaUbah: true, tanpaHapus: !admin, ekstra: [{ aksi: 'ubahkupon', ikon: 'i-ubah', judul: 'Ubah' }] }), 'kolom-aksi') + '</tr>';
+  }).join('') : tdKosong(6, daftar.length ? 'Tidak ada transaksi yang cocok' : 'Belum ada kupon. Klik "Foto Kupon" untuk mulai mencatat.');
+}
+
+// ---------- Foto kupon ----------
+// Perkecil foto (maks. 1800 px, JPEG) agar cepat dikirim; orientasi kamera ikut diterapkan browser.
+function siapkanFotoKupon(file) {
+  return new Promise(function (ok, tolak) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function () {
+      const s = Math.min(1, MAKS_FOTO_KUPON / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      const data = c.toDataURL('image/jpeg', 0.86);
+      ok({ mime: 'image/jpeg', base64: data.split(',')[1], url: data });
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); tolak(new Error('Foto tidak dapat dibuka. Gunakan foto JPG/PNG.')); };
+    img.src = url;
+  });
+}
+
+function bacaItemKupon(item) {
+  if (!item.janji) {
+    item.janji = siapkanFotoKupon(item.file).then(function (foto) {
+      item.foto = foto;
+      return panggil('bacaKupon', { mime: foto.mime, base64: foto.base64 });
+    });
+    item.janji.catch(function () { /* ditangani saat ditampilkan */ });
+  }
+  return item.janji;
+}
+
+function mulaiAntreKupon(files) {
+  const list = Array.from(files || []).filter(function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name); }).slice(0, 40);
+  if (!list.length) return;
+  if (!menuBazarAktif().length) { toast('Belum ada menu bazar yang aktif.', 'gagal'); return; }
+  S.bzAntre = { daftar: list.map(function (f) { return { file: f }; }), i: 0, tersimpan: 0 };
+  tampilAntreKupon();
+}
+
+async function tampilAntreKupon() {
+  const a = S.bzAntre;
+  if (!a) return;
+  const item = a.daftar[a.i];
+  if (!item) {
+    const n = a.tersimpan;
+    S.bzAntre = null;
+    tutupModal('modal-kupon');
+    if (n) toast(n + ' kupon tersimpan ke rekap.', 'sukses');
+    return;
+  }
+  const total = a.daftar.length;
+  siapkanModalKupon(null, total > 1 ? 'Kupon ' + (a.i + 1) + ' dari ' + total : '');
+  $('#btn-kupon-lewati').hidden = total < 2;
+  $('#kupon-foto').innerHTML = '<div class="bz-memindai"><span class="bz-garis-pindai"></span><p>Menyiapkan foto...</p></div>';
+  $('#kupon-info').className = 'bz-info memuat';
+  $('#kupon-info').innerHTML = '<span class="bz-putar"></span> Membaca nama, nomor, dan menu...';
+  aturKunciFormKupon(true);
+  bukaModal('modal-kupon');
+  let hasil;
+  try {
+    const janji = bacaItemKupon(item);
+    siapkanFotoKupon(item.file).then(function (f) { if (S.bzAntre === a && a.daftar[a.i] === item && !item.selesai) tampilFotoKupon(f.url, true); }).catch(function () {});
+    hasil = await janji;
+  } catch (e) {
+    hasil = { nomor: '', nama: '', pesanan: [], sumber: 'manual', yakin: 'rendah', catatan: 'Gagal membaca kupon: ' + e.message };
+  }
+  if (S.bzAntre !== a || a.daftar[a.i] !== item) return;
+  item.selesai = true;
+  // Siapkan kupon berikutnya di belakang layar agar antrean terasa cepat.
+  if (a.daftar[a.i + 1]) bacaItemKupon(a.daftar[a.i + 1]);
+  if (item.foto) tampilFotoKupon(item.foto.url, false);
+  isiFormKupon({ NomorKupon: hasil.nomor, NamaPembeli: hasil.nama, Sumber: hasil.sumber, pesanan: hasil.pesanan }, hasil);
+}
+
+function tampilFotoKupon(url, memindai) {
+  $('#kupon-foto').classList.remove('zoom');
+  $('#kupon-foto').innerHTML = url
+    ? '<div class="bz-foto-wadah' + (memindai ? ' memindai' : '') + '"><img src="' + url + '" alt="Foto kupon"><span class="bz-garis-pindai"></span></div>' +
+      (memindai ? '' : '<button class="bz-foto-zoom" type="button" data-bz-zoom>' + ikon('i-cari') + ' Perbesar</button>')
+    : '<div class="bz-foto-kosong">' + ikon('i-kupon', 'ikon') + '<span>Tanpa foto</span></div>';
+}
+
+function aturKunciFormKupon(kunci) {
+  $$('#form-kupon input, #form-kupon button[type="submit"]').forEach(function (el) { el.disabled = kunci; });
+  $('#form-kupon').classList.toggle('terkunci', kunci);
+}
+
+function siapkanModalKupon(baris, antre) {
+  const f = $('#form-kupon');
+  f.reset();
+  $('#kupon-judul').textContent = baris ? 'Ubah Kupon' : 'Periksa Kupon';
+  $('#kupon-antre').textContent = antre || '';
+  $('#kupon-antre').hidden = !antre;
+  $('#kupon-dobel').hidden = true;
+  $('#btn-kupon-lewati').hidden = true;
+}
+
+// Isi form konfirmasi dari hasil baca (atau data lama saat diubah).
+function isiFormKupon(d, hasil) {
+  const f = $('#form-kupon');
+  f.ID.value = d.ID || '';
+  f.Sumber.value = d.Sumber || 'manual';
+  f.NomorKupon.value = d.NomorKupon || '';
+  f.NamaPembeli.value = d.NamaPembeli || '';
+  const dipilih = {};
+  (d.pesanan || []).forEach(function (p) { dipilih[p.id] = p.q || 1; });
+  const menu = menuBazarAktif().slice();
+  Object.keys(dipilih).forEach(function (id) {
+    if (!menu.some(function (m) { return m.ID === id; })) {
+      const lama = menuBazar().find(function (m) { return m.ID === id; }) || (d.lama || []).find(function (p) { return p.id === id; });
+      if (lama) menu.push({ ID: id, NamaMenu: lama.NamaMenu || lama.n, Harga: lama.Harga !== undefined ? lama.Harga : lama.h });
+    }
+  });
+  $('#kupon-menu').innerHTML = menu.map(function (m, i) {
+    const q = dipilih[m.ID] || 0;
+    return '<div class="bz-item' + (q ? ' aktif' : '') + '" data-bz-item="' + esc(m.ID) + '" data-harga="' + (Number(m.Harga) || 0) + '">' +
+      '<label class="bz-item-cek"><span class="buku-cek"><input type="checkbox" data-bz-cek' + (q ? ' checked' : '') + '><span></span></span>' +
+      '<span class="bz-item-no">' + (i + 1) + '</span><span class="bz-item-nama"><b>' + esc(m.NamaMenu) + '</b><small>' + rupiah(m.Harga) + '</small></span></label>' +
+      '<div class="bz-qty"><button type="button" data-qty="-1" aria-label="Kurangi">−</button><input type="number" min="1" max="99" value="' + (q || 1) + '" data-bz-qty aria-label="Jumlah ' + esc(m.NamaMenu) + '"' + (q ? '' : ' disabled') + '><button type="button" data-qty="1" aria-label="Tambah">+</button></div></div>';
+  }).join('');
+  const info = $('#kupon-info');
+  if (!hasil) { info.className = 'bz-info'; info.innerHTML = ikon('i-info') + ' Ubah data bila ada yang salah, lalu Simpan.'; }
+  else if (hasil.sumber === 'ai' && hasil.yakin === 'tinggi' && !hasil.catatan) {
+    info.className = 'bz-info ok'; info.innerHTML = ikon('i-cek') + ' Terbaca otomatis oleh AI. Periksa sekali lagi, lalu Simpan.';
+  } else {
+    info.className = 'bz-info waspada';
+    info.innerHTML = ikon('i-info') + ' ' + esc(hasil.catatan || (hasil.sumber === 'ai' ? 'Sebagian tulisan kurang jelas. Periksa nama, nomor, dan menu.' : 'Lengkapi data kupon secara manual.'));
+  }
+  aturKunciFormKupon(false);
+  hitungTotalKupon();
+  cekDobelKupon(hasil && hasil.duplikat);
+  const kosong = !f.NomorKupon.value ? f.NomorKupon : (!f.NamaPembeli.value ? f.NamaPembeli : null);
+  if (kosong && window.matchMedia('(min-width: 700px)').matches) kosong.focus();
+}
+
+function pesananForm() {
+  return $$('#kupon-menu .bz-item').filter(function (el) { return $('[data-bz-cek]', el).checked; }).map(function (el) {
+    return { id: el.dataset.bzItem, q: Math.max(1, Math.min(99, parseInt($('[data-bz-qty]', el).value, 10) || 1)), h: Number(el.dataset.harga) || 0 };
+  });
+}
+function hitungTotalKupon() {
+  const p = pesananForm();
+  $('#kupon-total').textContent = rupiah(p.reduce(function (s, x) { return s + x.h * x.q; }, 0));
+  $$('#kupon-menu .bz-item').forEach(function (el) {
+    const on = $('[data-bz-cek]', el).checked;
+    el.classList.toggle('aktif', on);
+    $('[data-bz-qty]', el).disabled = !on;
+  });
+}
+function cekDobelKupon(dariServer) {
+  const f = $('#form-kupon');
+  const nomor = f.NomorKupon.value.replace(/\s+/g, '');
+  const acara = f.ID.value ? ((S.data.BazarKupon || []).find(function (k) { return k.ID === f.ID.value; }) || {}).Acara : (S.bzStatus && S.bzStatus.acara);
+  let dobel = nomor ? (S.data.BazarKupon || []).find(function (k) { return k.NomorKupon === nomor && k.Acara === acara && k.ID !== f.ID.value; }) : null;
+  if (!dobel && dariServer && dariServer.ID !== f.ID.value && !f.ID.value) dobel = dariServer;
+  const el = $('#kupon-dobel');
+  el.hidden = !dobel;
+  if (dobel) {
+    el.innerHTML = ikon('i-info') + ' <span>Nomor <b>' + esc(nomor) + '</b> sudah tercatat atas nama <b>' + esc(dobel.NamaPembeli || 'tanpa nama') + '</b>. Kupon yang sama tidak bisa dicatat dua kali.</span>' +
+      '<button class="tombol-garis tombol-kecil" type="button" data-bz-lama="' + esc(dobel.ID) + '">Buka data lama</button>';
+  }
+  return !!dobel;
+}
+
+function bukaKuponManual() {
+  if (!menuBazarAktif().length) { toast('Belum ada menu bazar yang aktif.', 'gagal'); return; }
+  S.bzAntre = null;
+  siapkanModalKupon(null, '');
+  tampilFotoKupon('', false);
+  isiFormKupon({ Sumber: 'manual', pesanan: [] }, null);
+  bukaModal('modal-kupon');
+  $('#form-kupon').NomorKupon.focus();
+}
+function bukaKuponUbah(id) {
+  const k = (S.data.BazarKupon || []).find(function (x) { return x.ID === id; });
+  if (!k) return;
+  S.bzAntre = null;
+  siapkanModalKupon(k, '');
+  tampilFotoKupon('', false);
+  const lama = pesananKupon(k);
+  isiFormKupon({ ID: k.ID, Sumber: k.Sumber, NomorKupon: k.NomorKupon, NamaPembeli: k.NamaPembeli, pesanan: lama, lama: lama }, null);
+  bukaModal('modal-kupon');
+}
+
+async function simpanKuponForm(e) {
+  e.preventDefault();
+  const f = $('#form-kupon');
+  const nomor = f.NomorKupon.value.replace(/\s+/g, '');
+  f.NomorKupon.classList.toggle('salah', !nomor);
+  if (!nomor) { toast('Nomor kupon wajib diisi.', 'gagal'); f.NomorKupon.focus(); return; }
+  const pesanan = pesananForm();
+  if (!pesanan.length) { toast('Pilih minimal satu menu.', 'gagal'); return; }
+  if (cekDobelKupon(null)) { toast('Nomor kupon sudah tercatat.', 'gagal'); return; }
+  const btn = $('#btn-kupon-simpan');
+  tombolMemuat(btn, true);
+  try {
+    const hasil = await panggil('simpanKupon', {
+      ID: f.ID.value, NomorKupon: nomor, NamaPembeli: f.NamaPembeli.value.trim(), Sumber: f.Sumber.value,
+      Pesanan: JSON.stringify(pesanan.map(function (p) { return { id: p.id, q: p.q }; }))
+    });
+    upsert('BazarKupon', hasil);
+    if (hasil.Acara) S.bzAcara = hasil.Acara;
+    renderM14();
+    toast('Kupon ' + hasil.NomorKupon + ' tersimpan · ' + rupiah(hasil.Total), 'sukses');
+    const a = S.bzAntre;
+    if (a) { a.tersimpan++; a.i++; tombolMemuat(btn, false); tampilAntreKupon(); return; }
+    tutupModal('modal-kupon');
+  } catch (err) { gagal(err); }
+  tombolMemuat(btn, false);
+}
+
+// ---------- Pengaturan & Excel ----------
+function bukaPengaturanBazar() {
+  const st = S.bzStatus || {};
+  const f = $('#form-bazar');
+  f.reset();
+  f.acara.value = st.acara || '';
+  f.model.value = st.model && st.model !== 'gemini-flash-latest' ? st.model : '';
+  f.publik.value = st.publik === false ? 'Tidak' : 'Ya';
+  f.pin.value = st.pin || '';
+  $('#bz-kunci-status').innerHTML = st.aiAktif ? '<span class="bz-titik ok"></span> Kunci API sudah terpasang. Kosongkan kolom bila tidak ingin mengganti.' : '<span class="bz-titik"></span> Kunci API belum terpasang.';
+  f.kunci.placeholder = st.aiAktif ? '•••••••• (sudah terpasang)' : 'Tempel kunci API di sini';
+  bukaModal('modal-bazar');
+}
+async function simpanPengaturanBazar(e) {
+  e.preventDefault();
+  const f = $('#form-bazar');
+  if (!f.acara.value.trim()) { f.acara.classList.add('salah'); toast('Nama acara wajib diisi.', 'gagal'); return; }
+  const btn = $('button[type="submit"]', f);
+  tombolMemuat(btn, true);
+  try {
+    S.bzStatus = await panggil('aturBazar', { acara: f.acara.value.trim(), kunci: f.kunci.value.trim(), model: f.model.value.trim(), hapusKunci: f.hapusKunci.checked, publik: f.publik.value, pin: f.pin.value.trim() });
+    S.bzAcara = S.bzStatus.acara;
+    tutupModal('modal-bazar');
+    renderM14();
+    toast('Pengaturan bazar tersimpan.', 'sukses');
+  } catch (err) { gagal(err); }
+  finally { tombolMemuat(btn, false); }
+}
+
+async function unduhExcelBazar(btn) {
+  tombolMemuat(btn, true);
+  try {
+    await muatSkrip(SKRIP_XLSX);
+    const X = window.XLSX;
+    const acara = acaraBazar();
+    const daftar = kuponAcara().slice().reverse();
+    const r = hitungRekapBazar(daftar);
+    const waktu = waktuCetakBuku();
+    const rekap = [['REKAP PENJUALAN KUPON BAZAR'], [NAMA_TIM_BUKU], ['Acara: ' + acara], ['Dicetak: ' + waktu], [],
+      ['No', 'Menu', 'Harga', 'Terjual (porsi)', 'Subtotal']];
+    r.baris.forEach(function (b, i) { rekap.push([i + 1, b.n, b.h, b.q, b.sub]); });
+    rekap.push([], ['', 'TOTAL', '', r.porsi, r.total], ['', 'Jumlah kupon', '', daftar.length, '']);
+    const trx = [['No', 'Nomor Kupon', 'Nama Pembeli', 'Pesanan', 'Total', 'Dicatat Oleh', 'Waktu', 'Dibaca']];
+    daftar.forEach(function (k, i) {
+      trx.push([i + 1, k.NomorKupon, k.NamaPembeli || '', teksPesanan(k), Number(k.Total) || 0, k.DicatatOleh || '', k.Dibuat || '', k.Sumber === 'ai' ? 'AI' : (k.Sumber === 'ocr' ? 'OCR' : 'Manual')]);
+    });
+    // Detail per item (mudah dibuat pivot di Excel).
+    const det = [['Nomor Kupon', 'Nama Pembeli', 'Menu', 'Harga', 'Jumlah', 'Subtotal']];
+    daftar.forEach(function (k) { pesananKupon(k).forEach(function (p) { det.push([k.NomorKupon, k.NamaPembeli || '', p.n, p.h, p.q, p.h * p.q]); }); });
+    const wb = X.utils.book_new();
+    const s1 = X.utils.aoa_to_sheet(rekap); s1['!cols'] = [{ wch: 5 }, { wch: 32 }, { wch: 12 }, { wch: 15 }, { wch: 15 }];
+    s1['!merges'] = [0, 1, 2, 3].map(function (r0) { return { s: { r: r0, c: 0 }, e: { r: r0, c: 4 } }; });
+    const s2 = X.utils.aoa_to_sheet(trx); s2['!cols'] = [{ wch: 5 }, { wch: 14 }, { wch: 24 }, { wch: 48 }, { wch: 12 }, { wch: 18 }, { wch: 19 }, { wch: 8 }];
+    const s3 = X.utils.aoa_to_sheet(det); s3['!cols'] = [{ wch: 14 }, { wch: 24 }, { wch: 30 }, { wch: 10 }, { wch: 8 }, { wch: 12 }];
+    [[s1, 6, [2, 4]], [s2, 1, [4]], [s3, 1, [3, 5]]].forEach(function (x) {
+      const rng = X.utils.decode_range(x[0]['!ref']);
+      for (let R = x[1]; R <= rng.e.r; R++) x[2].forEach(function (C) { const c = x[0][X.utils.encode_cell({ r: R, c: C })]; if (c && c.t === 'n') c.z = '#,##0'; });
+    });
+    X.utils.book_append_sheet(wb, s1, 'Rekap Menu');
+    X.utils.book_append_sheet(wb, s2, 'Transaksi');
+    X.utils.book_append_sheet(wb, s3, 'Detail Item');
+    const buf = X.write(wb, { bookType: 'xlsx', type: 'array' });
+    const nama = 'Rekap-' + String(acara || 'Bazar').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '') + '.xlsx';
+    simpanBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nama);
+    toast('Rekap Excel diunduh.', 'sukses');
+  } catch (err) { gagal(err); }
+  finally { tombolMemuat(btn, false); }
+}
+
+function urlHalamanKasir() {
+  const h = String(location.hostname || '');
+  if (!h || /google|googleusercontent/.test(h)) return '';
+  return location.origin + location.pathname.replace(/[^\/]*$/, '') + 'bazar/';
+}
+function salinTeks(t) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  return new Promise(function (ok, tolak) {
+    const a = document.createElement('textarea');
+    a.value = t; a.style.position = 'fixed'; a.style.opacity = '0';
+    document.body.appendChild(a); a.select();
+    try { document.execCommand('copy') ? ok() : tolak(); } catch (e) { tolak(e); } finally { a.remove(); }
+  });
+}
+
+function pasangBazar() {
+  $('#btn-bz-salin').addEventListener('click', function () {
+    salinTeks(urlHalamanKasir()).then(function () { toast('Link halaman kasir disalin.', 'sukses'); }, function () { toast('Gagal menyalin. Salin link secara manual.', 'gagal'); });
+  });
+  $('#bz-kamera').addEventListener('change', function () { const f = this.files; mulaiAntreKupon(f); this.value = ''; });
+  $('#bz-galeri').addEventListener('change', function () { const f = this.files; mulaiAntreKupon(f); this.value = ''; });
+  $('#btn-bz-manual').addEventListener('click', bukaKuponManual);
+  $('#btn-bz-atur').addEventListener('click', bukaPengaturanBazar);
+  $('#btn-bz-excel').addEventListener('click', function () { unduhExcelBazar(this); });
+  $('#bz-filter-acara').addEventListener('change', function () { S.bzAcara = this.value; renderM14(); });
+  $('#bz-cari').addEventListener('input', jeda(function () { S.bzCari = $('#bz-cari').value.trim(); renderM14(); }, 200));
+  $('#form-kupon').addEventListener('submit', simpanKuponForm);
+  $('#form-bazar').addEventListener('submit', simpanPengaturanBazar);
+  $('#form-kupon').addEventListener('input', function (e) {
+    if (e.target.name === 'NomorKupon') cekDobelKupon(null);
+    if (e.target.matches('[data-bz-qty]')) hitungTotalKupon();
+  });
+  $('#form-kupon').addEventListener('change', function (e) { if (e.target.matches('[data-bz-cek], [data-bz-qty]')) hitungTotalKupon(); });
+  $('#form-kupon').addEventListener('click', function (e) {
+    const q = e.target.closest('[data-qty]');
+    if (q) {
+      const item = q.closest('.bz-item');
+      const cek = $('[data-bz-cek]', item), inp = $('[data-bz-qty]', item);
+      const n = (cek.checked ? parseInt(inp.value, 10) || 1 : 0) + Number(q.dataset.qty);
+      cek.checked = n >= 1;
+      inp.value = Math.max(1, Math.min(99, n));
+      hitungTotalKupon();
+      return;
+    }
+    const lama = e.target.closest('[data-bz-lama]');
+    if (lama) { bukaKuponUbah(lama.dataset.bzLama); return; }
+    const z = e.target.closest('[data-bz-zoom]');
+    if (z) {
+      const besar = $('#kupon-foto').classList.toggle('zoom');
+      z.innerHTML = ikon(besar ? 'i-x' : 'i-cari') + (besar ? ' Perkecil' : ' Perbesar');
+    }
+  });
+  $('#btn-kupon-lewati').addEventListener('click', function () {
+    const a = S.bzAntre;
+    if (!a) return;
+    a.i++;
+    tampilAntreKupon();
+  });
+}
+// ===== AKHIR BLOK: M14_BAZAR =====
+
+// ===== BLOK: M14_CETAK_KUPON =====
+// Cetak kupon (Admin): desain upload (gambar PNG/JPG tanpa nomor), nomor urut otomatis yang posisinya
+// bisa digeser, dan ukuran kertas bebas.
+const KERTAS_KUPON = { A4: [210, 297], F4: [215, 330], Letter: [216, 279], Legal: [216, 356], A3: [297, 420], A5: [148, 210] };
+const RASIO_KUPON = 1600 / 559;
+const CETAK_BAWAAN = {
+  awalan: '122026', digit: 4, kertas: 'A4', orientasi: 'potret', kw: 210, kh: 297, margin: 8, jarak: 4, lebar: 190, potong: 'Ya',
+  pos: {
+    stub: { aktif: true, x: 11.6, y: 50, uk: 13, rot: 270, warna: '#2A2430' },
+    kolom: { aktif: true, x: 47.2, y: 63.2, uk: 8, rot: 0, warna: '#2A2430' }
+  }
+};
+
+function cfgCetak() {
+  const c = Object.assign({}, CETAK_BAWAAN, (S.kp && S.kp.cfg) || {});
+  c.pos = { stub: Object.assign({}, CETAK_BAWAAN.pos.stub, ((S.kp && S.kp.cfg && S.kp.cfg.pos) || {}).stub || {}),
+    kolom: Object.assign({}, CETAK_BAWAAN.pos.kolom, ((S.kp && S.kp.cfg && S.kp.cfg.pos) || {}).kolom || {}) };
+  return c;
+}
+function angkaKp(v, min, maks, bawaan) { const n = Number(v); return isFinite(n) && v !== '' ? Math.min(maks, Math.max(min, n)) : bawaan; }
+function nomorKupon(cfg, n) { return String(cfg.awalan || '') + String(n).padStart(Number(cfg.digit) || 4, '0'); }
+function rasioDesain(cfg) {
+  if (S.kp.desainUkuran) return S.kp.desainUkuran.w / S.kp.desainUkuran.h;
+  return RASIO_KUPON;
+}
+function tataLetakKupon(cfg) {
+  let wh = cfg.kertas === 'Kustom' ? [angkaKp(cfg.kw, 50, 1000, 210), angkaKp(cfg.kh, 50, 1000, 297)] : (KERTAS_KUPON[cfg.kertas] || KERTAS_KUPON.A4).slice();
+  if ((cfg.orientasi === 'lanskap') !== (wh[0] > wh[1])) wh = [wh[1], wh[0]];
+  const W = wh[0], H = wh[1], m = angkaKp(cfg.margin, 0, 40, 8), g = angkaKp(cfg.jarak, 0, 30, 4);
+  const cw = angkaKp(cfg.lebar, 30, 1000, 190), ch = cw / rasioDesain(cfg);
+  const kol = Math.max(0, Math.floor((W - 2 * m + g) / (cw + g) + 1e-6)), bar = Math.max(0, Math.floor((H - 2 * m + g) / (ch + g) + 1e-6));
+  const gw = kol * cw + Math.max(0, kol - 1) * g, gh = bar * ch + Math.max(0, bar - 1) * g;
+  return { W: W, H: H, cw: cw, ch: ch, g: g, kol: kol, bar: bar, per: kol * bar, ox: (W - gw) / 2, oy: (H - gh) / 2 };
+}
+
+function kuponUploadHtml(no, cfg, tinggiMm, edit) {
+  let h = '<img class="kp-desain" src="' + S.kp.desain + '" alt="">';
+  ['stub', 'kolom'].forEach(function (k) {
+    const p = cfg.pos[k];
+    if (!p.aktif && !edit) return;
+    const rot = Number(p.rot) || 0;
+    h += '<span class="kp-no' + (edit ? ' kp-geser' : '') + (p.aktif ? '' : ' mati') + '" data-pos="' + k + '" style="left:' + p.x + '%;top:' + p.y + '%;font-size:' + (p.uk / 100 * tinggiMm).toFixed(2) + 'mm;color:' + esc(p.warna) +
+      ';transform:translate(-50%,-50%) rotate(' + (rot === 270 ? -90 : rot) + 'deg)">' + esc(no) + '</span>';
+  });
+  return h;
+}
+function kuponHtml(no, cfg, L, edit) {
+  return '<div class="kp-kupon kp-up" style="width:' + L.cw + 'mm;height:' + L.ch.toFixed(2) + 'mm">' +
+    (S.kp.desain ? kuponUploadHtml(no, cfg, L.ch, edit) : '') + '</div>';
+}
+function halamanKupon(cfg, nomor) {
+  const L = tataLetakKupon(cfg);
+  if (!L.per) return { L: L, html: [] };
+  const hal = [];
+  for (let i = 0; i < nomor.length; i += L.per) {
+    let isi = '';
+    nomor.slice(i, i + L.per).forEach(function (no, k) {
+      const c = k % L.kol, r = Math.floor(k / L.kol);
+      isi += '<div class="kp-slot" style="left:' + (L.ox + c * (L.cw + L.g)).toFixed(2) + 'mm;top:' + (L.oy + r * (L.ch + L.g)).toFixed(2) + 'mm">' + kuponHtml(no, cfg, L, false) + '</div>';
+    });
+    hal.push('<section class="kp-hal' + (cfg.potong === 'Ya' ? ' kp-potong' : '') + '" style="width:' + L.W + 'mm;height:' + L.H + 'mm">' + isi + '</section>');
+  }
+  return { L: L, html: hal };
+}
+
+// ---------- Modal pengaturan cetak ----------
+async function bukaCetakKupon(btn) {
+  tombolMemuat(btn, true);
+  try {
+    const d = await panggil('infoCetakKupon', !S.kp || S.kp.desain === undefined);
+    S.kp = Object.assign(S.kp || {}, { cfg: d.cfg || {}, terakhir: d.terakhir || {}, menu: d.menu || [] });
+    if (d.desain) await aturDesainKupon(d.desain);
+    try { await document.fonts.load('700 40px Oswald'); } catch (e) { /* abaikan */ }
+    isiFormCetak();
+    bukaModal('modal-cetak');
+    pratinjauCetak();
+  } catch (err) { gagal(err); }
+  finally { tombolMemuat(btn, false); }
+}
+function aturDesainKupon(d) {
+  S.kp.desain = d && d.ada ? 'data:' + d.mime + ';base64,' + d.base64 : '';
+  S.kp.desainUkuran = null;
+  if (!S.kp.desain) return Promise.resolve();
+  return new Promise(function (ok) {
+    const img = new Image();
+    img.onload = function () { S.kp.desainUkuran = { w: img.naturalWidth, h: img.naturalHeight }; ok(); };
+    img.onerror = function () { ok(); };
+    img.src = S.kp.desain;
+  });
+}
+function isiFormCetak() {
+  const f = $('#form-cetak'), c = cfgCetak();
+  ['awalan', 'digit', 'kertas', 'orientasi', 'kw', 'kh', 'margin', 'jarak', 'lebar', 'potong'].forEach(function (k) { if (f[k]) f[k].value = c[k]; });
+  ['stub', 'kolom'].forEach(function (k) {
+    const p = c.pos[k];
+    f[k + 'Aktif'].checked = !!p.aktif; f[k + 'Uk'].value = p.uk; f[k + 'Rot'].value = String(p.rot); f[k + 'Warna'].value = p.warna;
+  });
+  f.mulai.value = (Number((S.kp.terakhir || {})[c.awalan]) || 0) + 1;
+  f.jumlah.value = f.jumlah.value || 100;
+  S.kp.cfgForm = c;
+  aturDesainForm();
+}
+function aturDesainForm() {
+  $('#kp-btn-hapus-desain').hidden = !S.kp.desain;
+  $('#kp-upload-ada').hidden = !S.kp.desain;
+  $('#kp-upload-kosong').hidden = !!S.kp.desain;
+  $('#kp-label-upload').textContent = S.kp.desain ? 'Ganti Desain' : 'Upload Desain';
+}
+function bacaFormCetak() {
+  const f = $('#form-cetak'), c = cfgCetak();
+  const o = {
+    desain: 'upload',
+    awalan: f.awalan.value.replace(/[^\w\-]/g, '').slice(0, 14), digit: angkaKp(f.digit.value, 2, 8, 4),
+    kertas: f.kertas.value, orientasi: f.orientasi.value, kw: angkaKp(f.kw.value, 50, 1000, 210), kh: angkaKp(f.kh.value, 50, 1000, 297),
+    margin: angkaKp(f.margin.value, 0, 40, 8), jarak: angkaKp(f.jarak.value, 0, 30, 4), lebar: angkaKp(f.lebar.value, 30, 1000, 190), potong: f.potong.value,
+    pos: {}
+  };
+  ['stub', 'kolom'].forEach(function (k) {
+    o.pos[k] = { aktif: f[k + 'Aktif'].checked, x: c.pos[k].x, y: c.pos[k].y, uk: angkaKp(f[k + 'Uk'].value, 2, 40, c.pos[k].uk), rot: Number(f[k + 'Rot'].value) || 0, warna: /^#[0-9a-f]{6}$/i.test(f[k + 'Warna'].value) ? f[k + 'Warna'].value : '#2A2430' };
+    if (S.kp.posGeser && S.kp.posGeser[k]) { o.pos[k].x = S.kp.posGeser[k].x; o.pos[k].y = S.kp.posGeser[k].y; }
+  });
+  return o;
+}
+function daftarNomorForm(cfg) {
+  const f = $('#form-cetak');
+  const mulai = Math.max(0, Math.floor(Number(f.mulai.value) || 1)), jumlah = Math.max(1, Math.min(1000, Math.floor(Number(f.jumlah.value) || 1)));
+  const out = [];
+  for (let i = 0; i < jumlah; i++) out.push(nomorKupon(cfg, mulai + i));
+  return { mulai: mulai, jumlah: jumlah, nomor: out };
+}
+function skalaKe(el, wadah, maksTinggi) {
+  el.style.transform = '';
+  let s = Math.min(1, (wadah.clientWidth - 2) / el.offsetWidth);
+  if (maksTinggi) s = Math.min(s, maksTinggi / el.offsetHeight);
+  el.style.transform = 'scale(' + s + ')';
+  el.style.transformOrigin = 'top left';
+  el.style.marginLeft = Math.max(0, (wadah.clientWidth - el.offsetWidth * s) / 2) + 'px';
+  wadah.style.height = (el.offsetHeight * s + 2) + 'px';
+}
+function pratinjauCetak() {
+  if (!S.kp) return;
+  const cfg = bacaFormCetak();
+  S.kp.cfgForm = cfg;
+  $('#kp-kustom').hidden = cfg.kertas !== 'Kustom';
+  const L = tataLetakKupon(cfg);
+  const n = daftarNomorForm(cfg);
+  const lembar = L.per ? Math.ceil(n.jumlah / L.per) : 0;
+  $('#kp-tinggi').textContent = L.ch.toFixed(1).replace('.', ',') + ' mm';
+  $('#kp-info-nomor').innerHTML = 'Nomor <b>' + esc(n.nomor[0]) + '</b> s/d <b>' + esc(n.nomor[n.nomor.length - 1]) + '</b>' +
+    ((S.kp.terakhir || {})[cfg.awalan] ? ' · terakhir dicetak: <b>' + esc(nomorKupon(cfg, S.kp.terakhir[cfg.awalan])) + '</b>' : '');
+  const info = $('#kp-info-kertas');
+  if (!L.per) { info.className = 'kp-info bahaya'; info.innerHTML = ikon('i-info') + ' Kupon terlalu besar untuk kertas ini. Perkecil lebar kupon, margin, atau pilih kertas lebih besar.'; }
+  else { info.className = 'kp-info'; info.innerHTML = ikon('i-dokumen') + ' <span><b>' + L.per + ' kupon</b> per lembar (' + L.kol + ' × ' + L.bar + ') · <b>' + lembar + ' lembar</b> untuk ' + n.jumlah + ' kupon · kertas ' + L.W + ' × ' + L.H + ' mm</span>'; }
+  // pratinjau satu kupon (bisa geser nomor untuk desain upload)
+  const sat = $('#kp-pv-kupon');
+  sat.innerHTML = !S.kp.desain ? '<div class="kp-kosong">' + ikon('i-unggah', 'ikon') + '<br>Upload desain kupon terlebih dahulu</div>' : kuponHtml(n.nomor[0], cfg, L, true);
+  const elK = $('.kp-kupon', sat);
+  if (elK) skalaKe(elK, sat); else sat.style.height = '';
+  // pratinjau lembar pertama
+  const lem = $('#kp-pv-lembar');
+  const h = L.per && S.kp.desain ? halamanKupon(cfg, n.nomor.slice(0, L.per)).html[0] : '';
+  lem.innerHTML = h || '';
+  const elH = $('.kp-hal', lem);
+  if (elH) skalaKe(elH, lem, Math.max(260, Math.min(460, window.innerHeight * 0.45))); else lem.style.height = '';
+}
+
+// Geser posisi nomor pada desain upload.
+function pasangGeserNomor() {
+  $('#kp-pv-kupon').addEventListener('pointerdown', function (e) {
+    const t = e.target.closest('.kp-geser');
+    if (!t) return;
+    e.preventDefault();
+    const kupon = t.closest('.kp-kupon');
+    const k = t.dataset.pos;
+    t.setPointerCapture(e.pointerId);
+    t.classList.add('digeser');
+    const gerak = function (ev) {
+      const r = kupon.getBoundingClientRect();
+      const x = Math.max(0, Math.min(100, (ev.clientX - r.left) / r.width * 100));
+      const y = Math.max(0, Math.min(100, (ev.clientY - r.top) / r.height * 100));
+      S.kp.posGeser = S.kp.posGeser || {};
+      S.kp.posGeser[k] = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+      t.style.left = S.kp.posGeser[k].x + '%'; t.style.top = S.kp.posGeser[k].y + '%';
+    };
+    const lepas = function () {
+      t.removeEventListener('pointermove', gerak); t.removeEventListener('pointerup', lepas); t.removeEventListener('pointercancel', lepas);
+      t.classList.remove('digeser');
+      pratinjauCetak();
+    };
+    t.addEventListener('pointermove', gerak); t.addEventListener('pointerup', lepas); t.addEventListener('pointercancel', lepas);
+  });
+}
+
+async function simpanCetakForm(diam) {
+  const cfg = bacaFormCetak();
+  await panggil('simpanCetakKupon', cfg);
+  S.kp.cfg = cfg; S.kp.posGeser = null;
+  if (!diam) toast('Pengaturan cetak tersimpan.', 'sukses');
+  return cfg;
+}
+async function unggahDesainKuponForm(inp) {
+  let file = inp.files && inp.files[0];
+  inp.value = '';
+  if (!file) return;
+  if (!/^image\/(png|jpeg)$/.test(file.type)) { toast('Desain harus berupa gambar PNG atau JPG.', 'gagal'); return; }
+  const lbl = $('#kp-btn-upload');
+  tombolMemuat(lbl, true);
+  try {
+    file = await kompresBilaPerlu(file);
+    await aturDesainKupon(await panggil('unggahDesainKupon', await bacaFile(file)));
+    S.kp.posGeser = null;
+    aturDesainForm();
+    pratinjauCetak();
+    toast('Desain kupon tersimpan. Geser nomor ke posisi yang tepat.', 'sukses');
+  } catch (err) { gagal(err); }
+  finally { tombolMemuat(lbl, false); }
+}
+async function hapusDesainKuponForm() {
+  if (!await konfirmasi('Hapus desain kupon? Anda perlu mengunggah desain lagi sebelum mencetak.')) return;
+  try {
+    await aturDesainKupon(await panggil('hapusDesainKupon'));
+    aturDesainForm();
+    pratinjauCetak();
+  } catch (err) { gagal(err); }
+}
+
+// ---------- Pratinjau cetak (semua lembar) ----------
+async function bukaPratinjauKupon(btn) {
+  tombolMemuat(btn, true);
+  try {
+    const cfg = await simpanCetakForm(true);
+    const L = tataLetakKupon(cfg);
+    if (!L.per) throw new Error('Kupon terlalu besar untuk kertas ini.');
+    if (!S.kp.desain) throw new Error('Upload desain kupon terlebih dahulu.');
+    const n = daftarNomorForm(cfg);
+    S.kp.cetak = { cfg: cfg, awal: n.mulai, akhir: n.mulai + n.jumlah - 1 };
+    const hasil = halamanKupon(cfg, n.nomor);
+    let gaya = $('#kp-gaya-halaman');
+    if (!gaya) { gaya = document.createElement('style'); gaya.id = 'kp-gaya-halaman'; document.head.appendChild(gaya); }
+    gaya.textContent = '@page kupon { size: ' + L.W + 'mm ' + L.H + 'mm; margin: 0; } @media print { html.kp-buka .kp-hal { page: kupon; } }';
+    tutupModal('modal-cetak');
+    $('#kp-halaman').innerHTML = hasil.html.join('');
+    $('#kp-pv-info').textContent = n.jumlah + ' kupon (' + n.nomor[0] + ' – ' + n.nomor[n.nomor.length - 1] + ') · ' + hasil.html.length + ' lembar ' + (cfg.kertas === 'Kustom' ? L.W + '×' + L.H + ' mm' : cfg.kertas);
+    $('#pratinjau-kupon').hidden = false;
+    document.documentElement.classList.add('kp-buka');
+    document.body.classList.add('modal-terbuka');
+    skalaKupon();
+  } catch (err) { gagal(err); }
+  finally { tombolMemuat(btn, false); }
+}
+function skalaKupon() {
+  const w = $('#kp-area');
+  const lebar = w.clientWidth - 24;
+  $$('.kp-hal', w).forEach(function (h) {
+    h.style.zoom = '';
+    const a = h.offsetWidth;
+    h.style.zoom = a > lebar ? String(Math.max(0.15, lebar / a)) : '';
+  });
+}
+function tutupPratinjauKupon() {
+  $('#pratinjau-kupon').hidden = true;
+  $('#kp-halaman').innerHTML = '';
+  document.documentElement.classList.remove('kp-buka');
+  if (!S.modalTerbuka.length) document.body.classList.remove('modal-terbuka');
+}
+function cetakKupon() {
+  $$('#kp-halaman .kp-hal').forEach(function (h) { h.dataset.zoom = h.style.zoom; h.style.zoom = ''; });
+  const kembali = function () {
+    $$('#kp-halaman .kp-hal').forEach(function (h) { h.style.zoom = h.dataset.zoom || ''; });
+    window.removeEventListener('afterprint', kembali);
+  };
+  window.addEventListener('afterprint', kembali);
+  setTimeout(function () { window.print(); setTimeout(kembali, 800); }, 80);
+}
+async function tandaiKuponTercetak(btn) {
+  const c = S.kp && S.kp.cetak;
+  if (!c) return;
+  tombolMemuat(btn, true);
+  try {
+    S.kp.terakhir = await panggil('tandaiNomorKupon', c.cfg.awalan, c.akhir);
+    toast('Tercatat: nomor sampai ' + nomorKupon(c.cfg, c.akhir) + ' sudah dicetak. Cetakan berikutnya mulai ' + nomorKupon(c.cfg, c.akhir + 1) + '.', 'sukses');
+  } catch (err) { gagal(err); }
+  finally { tombolMemuat(btn, false); }
+}
+
+function pasangCetakKupon() {
+  $('#btn-bz-cetak').addEventListener('click', function () { bukaCetakKupon(this); });
+  const f = $('#form-cetak');
+  f.addEventListener('input', jeda(pratinjauCetak, 150));
+  f.addEventListener('change', function (e) {
+    if (e.target.name === 'awalan') f.mulai.value = (Number((S.kp.terakhir || {})[f.awalan.value]) || 0) + 1;
+    pratinjauCetak();
+  });
+  f.addEventListener('submit', function (e) { e.preventDefault(); bukaPratinjauKupon($('#kp-btn-pratinjau')); });
+  $('#kp-file-desain').addEventListener('change', function () { unggahDesainKuponForm(this); });
+  $('#kp-btn-hapus-desain').addEventListener('click', hapusDesainKuponForm);
+  $('#kp-btn-simpan').addEventListener('click', function () { const b = this; tombolMemuat(b, true); simpanCetakForm(false).catch(gagal).finally(function () { tombolMemuat(b, false); }); });
+  $('#kp-btn-posisi-awal').addEventListener('click', function () {
+    S.kp.posGeser = { stub: { x: CETAK_BAWAAN.pos.stub.x, y: CETAK_BAWAAN.pos.stub.y }, kolom: { x: CETAK_BAWAAN.pos.kolom.x, y: CETAK_BAWAAN.pos.kolom.y } };
+    pratinjauCetak();
+  });
+  pasangGeserNomor();
+  $('#pratinjau-kupon').addEventListener('click', function (e) {
+    const a = e.target.closest('[data-kp]');
+    if (!a) return;
+    if (a.dataset.kp === 'kembali') tutupPratinjauKupon();
+    else if (a.dataset.kp === 'cetak') cetakKupon();
+    else if (a.dataset.kp === 'tandai') tandaiKuponTercetak(a);
+  });
+  window.addEventListener('resize', jeda(function () {
+    if (!$('#pratinjau-kupon').hidden) skalaKupon();
+    if (!$('#modal-cetak').hidden) pratinjauCetak();
+  }, 150));
+}
+// ===== AKHIR BLOK: M14_CETAK_KUPON =====
+
 function pasangBuku() {
   $$('.tab-tim-btn').forEach(function (b) {
     b.addEventListener('click', function () { pergi(b.dataset.timTab === 'buku' ? 'tim/buku' : 'tim'); });
@@ -2373,18 +3130,20 @@ const INFO_TABEL = {
   Sponsor: { form: 'sponsor', hapus: 'hapusSponsor', menu: 'm9', label: 'sponsor' },
   PesanKontak: { hapus: 'hapusPesan', menu: 'm10', label: 'pesan' },
   Pengguna: { form: 'pengguna', hapus: 'hapusPengguna', menu: 'm12', label: 'akun', ekstra: ' Pengguna ini tidak akan bisa login lagi.' },
-  SuratIzin: { form: 'surat', hapus: 'hapusSurat', menu: 'm13', label: 'surat' }
+  SuratIzin: { form: 'surat', hapus: 'hapusSurat', menu: 'm13', label: 'surat' },
+  BazarMenu: { form: 'menubazar', hapus: 'hapusMenuBazar', menu: 'm14', label: 'menu', ekstra: ' Transaksi lama tetap tersimpan.' },
+  BazarKupon: { form: 'menubazar', hapus: 'hapusKupon', menu: 'm14', label: 'transaksi kupon', ekstra: ' Penjualan kupon ini akan dikeluarkan dari rekap.' }
 };
 
 const JUDUL_FORM = {
   slider: 'Slide', jadwal: 'Jadwal', pemain: 'Pemain', jenis: 'Jenis Dokumen', sorotan: 'Sorotan',
-  penghargaan: 'Penghargaan', galeri: 'Item Galeri', prestasi: 'Prestasi', sponsor: 'Sponsor', pengguna: 'Akun', surat: 'Surat Izin'
+  penghargaan: 'Penghargaan', galeri: 'Item Galeri', prestasi: 'Prestasi', sponsor: 'Sponsor', pengguna: 'Akun', surat: 'Surat Izin', menubazar: 'Menu Bazar'
 };
 
 const BAWAAN_FORM = {
   slider: { Aktif: 'Ya' }, jadwal: { Status: 'Akan Datang' },
   pemain: { LabelAkademi: 'ASTI AKADEMI MALUT', TimUtama: 'Tidak', Status: 'Aktif', Posisi: 'Goalkeepers' },
-  jenis: { Aktif: 'Ya' }, sorotan: { Aktif: 'Ya' }, galeri: { Aktif: 'Ya', Tipe: 'Photo' },
+  jenis: { Aktif: 'Ya' }, sorotan: { Aktif: 'Ya' }, menubazar: { Aktif: 'Ya' }, galeri: { Aktif: 'Ya', Tipe: 'Photo' },
   sponsor: { Aktif: 'Ya' }, prestasi: { Peringkat: 'Juara 1' }, pengguna: { Role: 'Pengurus', Status: 'Aktif' }
 };
 
@@ -2481,6 +3240,11 @@ function muatMenu(menu, paksa) {
   else if (menu === 'm13') {
     if (paksa || !S.data.SuratIzin) barisMemuat('tabel-m13', 6);
     janji = Promise.all([muatTabel('SuratIzin', paksa), muatTabel('Pemain', false), muatTandaTangan(paksa)]);
+  }
+  else if (menu === 'm14') {
+    if (paksa || !S.data.BazarKupon) { barisMemuat('tabel-bz-kupon', 6); barisMemuat('tabel-bz-rekap', 4); }
+    const status = (S.bzStatus && !paksa) ? Promise.resolve() : panggil('statusBazar').then(function (d) { S.bzStatus = d; });
+    janji = status.then(function () { return Promise.all([muatTabel('BazarMenu', paksa), muatTabel('BazarKupon', paksa)]); });
   }
   else if (menu === 'm12') {
     if (paksa || !S.data.Pengguna) barisMemuat('tabel-m12', 5);
@@ -2752,6 +3516,7 @@ function klikAksi(e) {
   else if (aksi === 'baca') bacaPesan(id);
   else if (aksi === 'tandai') tandaiPesan(id, b.dataset.status);
   else if (aksi === 'reset') bukaReset(id);
+  else if (aksi === 'ubahkupon') bukaKuponUbah(id);
   else if (aksi === 'dok') bukaModalDokumen(b.dataset.pemain, b.dataset.jenis);
 }
 // ===== AKHIR BLOK: FORM_ADMIN =====
@@ -3256,12 +4021,14 @@ function keluar() {
 // ===== BLOK: INIT =====
 const RENDER_MENU = {
   m1: renderM1, m2: renderM2, m3: renderM3, m4: renderM4, m5: renderM5, m6: renderM6,
-  m7: renderM7, m8: renderM8, m9: renderM9, m10: renderM10, m11: renderM11, m12: renderM12, m13: renderM13
+  m7: renderM7, m8: renderM8, m9: renderM9, m10: renderM10, m11: renderM11, m12: renderM12, m13: renderM13, m14: renderM14
 };
 
 function pasangEvent() {
   pasangBuku();
   pasangSurat();
+  pasangBazar();
+  pasangCetakKupon();
 
   $('#btn-burger').addEventListener('click', function () {
     const h = $('#situs-header');
