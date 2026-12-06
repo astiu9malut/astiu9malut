@@ -2076,7 +2076,6 @@ function pasangSurat() {
 
 // ===== BLOK: M14_BAZAR =====
 // Kupon Bazar: foto kupon (kamera HP / galeri) -> dibaca AI di server -> diperiksa -> disimpan -> rekap otomatis.
-const SKRIP_XLSX = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const MAKS_FOTO_KUPON = 1800;
 
 function rupiah(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
@@ -2413,42 +2412,170 @@ async function simpanPengaturanBazar(e) {
   finally { tombolMemuat(btn, false); }
 }
 
-async function unduhExcelBazar(btn) {
+// Laporan PDF penjualan kupon (vektor jsPDF, A4 tegak): ringkasan, rekap per menu, daftar transaksi, tanda tangan.
+async function unduhPdfBazar(btn) {
   tombolMemuat(btn, true);
   try {
-    await muatSkrip(SKRIP_XLSX);
-    const X = window.XLSX;
-    const acara = acaraBazar();
+    await muatSkrip(SKRIP_JSPDF);
+    const logo = await gambarLogoSurat();
+    const acara = acaraBazar() || 'Bazar ASTI-MALUT';
     const daftar = kuponAcara().slice().reverse();
     const r = hitungRekapBazar(daftar);
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    pdf.setProperties({ title: 'Laporan Penjualan Kupon - ' + acara, creator: 'ASTI-MALUT' });
+    const X = 16, L = 178, BAWAH = 272;
+    const PINK = [219, 90, 162], PINK_TUA = [176, 60, 128], PINK_MUDA = [252, 231, 243], UNGU = [168, 95, 166];
+    const TEKS = [31, 27, 36], ABU = [122, 112, 131], GARIS = [232, 224, 236], ZEBRA = [251, 248, 252];
     const waktu = waktuCetakBuku();
-    const rekap = [['REKAP PENJUALAN KUPON BAZAR'], [NAMA_TIM_BUKU], ['Acara: ' + acara], ['Dicetak: ' + waktu], [],
-      ['No', 'Menu', 'Harga', 'Terjual (porsi)', 'Subtotal']];
-    r.baris.forEach(function (b, i) { rekap.push([i + 1, b.n, b.h, b.q, b.sub]); });
-    rekap.push([], ['', 'TOTAL', '', r.porsi, r.total], ['', 'Jumlah kupon', '', daftar.length, '']);
-    const trx = [['No', 'Nomor Kupon', 'Nama Pembeli', 'Pesanan', 'Total', 'Dicatat Oleh', 'Waktu', 'Dibaca']];
+
+    const pitaAtas = function () {
+      isiPdf(pdf, [240, 140, 198]); pdf.rect(0, 0, 105, 2.4, 'F');
+      isiPdf(pdf, PINK); pdf.rect(105, 0, 105, 2.4, 'F');
+    };
+    const judulBagian = function (teks, y) {
+      isiPdf(pdf, PINK); pdf.roundedRect(X, y + 1, 1.6, 6, 0.8, 0.8, 'F');
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11.5); pdf.setTextColor.apply(pdf, TEKS);
+      pdf.text(teks, X + 4.5, y + 4, { baseline: 'middle' });
+      return y + 11;
+    };
+
+    // ---------- Kop ----------
+    pitaAtas();
+    if (logo) pdf.addImage(logo, 'JPEG', X, 10, 24, 24);
+    const kx = logo ? X + 29 : X;
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8); pdf.setTextColor.apply(pdf, PINK);
+    pdf.text('LAPORAN PENJUALAN', kx, 15.5);
+    pdf.setFontSize(20); pdf.setTextColor.apply(pdf, TEKS);
+    pdf.text('KUPON BAZAR', kx, 23.5);
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.2); pdf.setTextColor.apply(pdf, ABU);
+    pdf.text('Akademi Sarana Talenta Indonesia Maluku Utara (ASTI-MALUT)', kx, 29.5);
+    // Kotak acara (kanan)
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9);
+    const teksAcara = pdf.splitTextToSize(acara, 58)[0];
+    const lwA = Math.max(40, pdf.getTextWidth(teksAcara) + 10);
+    isiPdf(pdf, PINK_MUDA); pdf.roundedRect(X + L - lwA, 11, lwA, 15, 3, 3, 'F');
+    teksSel(pdf, 'ACARA', X + L - lwA, 11.6, lwA, 6, { tebal: true, ukuran: 6.5, tengah: true, warna: PINK_TUA, pad: 0 });
+    teksSel(pdf, teksAcara, X + L - lwA, 17.4, lwA, 7, { tebal: true, ukuran: 9, tengah: true, warna: TEKS, pad: 2, maks: 1 });
+    teksSel(pdf, 'Dicetak ' + waktu, X + L - 70, 27, 70, 5, { ukuran: 7, kanan: true, warna: ABU, pad: 0 });
+    garisPdf(pdf, PINK, 0.7); pdf.line(X, 38, X + L, 38);
+    garisPdf(pdf, GARIS, 0.25); pdf.line(X, 39.3, X + L, 39.3);
+
+    // ---------- Kartu ringkasan ----------
+    const laris = r.baris.slice().sort(function (a, b) { return b.q - a.q; })[0];
+    const kartu = [
+      { w: 60, label: 'TOTAL PENJUALAN', nilai: rupiah(r.total), utama: true },
+      { w: 34, label: 'KUPON TERCATAT', nilai: String(daftar.length) },
+      { w: 34, label: 'PORSI TERJUAL', nilai: String(r.porsi) },
+      { w: 44, label: 'MENU TERLARIS', nilai: laris && laris.q ? hurufAwal(laris.n) : '-', kecil: true }
+    ];
+    let cx = X;
+    const ky = 45, kh = 22;
+    kartu.forEach(function (k) {
+      if (k.utama) { isiPdf(pdf, PINK); pdf.roundedRect(cx, ky, k.w, kh, 3, 3, 'F'); }
+      else { isiPdf(pdf, ZEBRA); pdf.roundedRect(cx, ky, k.w, kh, 3, 3, 'F'); garisPdf(pdf, GARIS, 0.3); pdf.roundedRect(cx, ky, k.w, kh, 3, 3, 'S'); }
+      teksSel(pdf, k.label, cx + 4, ky + 2.5, k.w - 6, 6, { tebal: true, ukuran: 6.6, warna: k.utama ? [255, 255, 255] : ABU, pad: 0 });
+      teksSel(pdf, k.nilai, cx + 4, ky + 9, k.w - 6, 10, { tebal: true, ukuran: k.kecil ? 9.5 : (k.utama ? 15 : 16), warna: k.utama ? [255, 255, 255] : TEKS, pad: 0, maks: 2 });
+      cx += k.w + 2;
+    });
+
+    // ---------- Rekap per menu ----------
+    let y = judulBagian('REKAP PER MENU', 74);
+    const kolM = [10, 62, 26, 20, 34, 26], tx = [X];
+    kolM.forEach(function (w, i) { if (i) tx.push(tx[i - 1] + kolM[i - 1]); });
+    const HK = 8.5, HB = 8;
+    const kepalaTabel = function (judul, kol, xs, yy, rata) {
+      isiPdf(pdf, PINK_MUDA); pdf.roundedRect(X, yy, L, HK, 2.5, 2.5, 'F');
+      judul.forEach(function (j, i) { teksSel(pdf, j, xs[i], yy, kol[i], HK, { tebal: true, ukuran: 7.2, warna: PINK_TUA, tengah: rata[i] === 't', kanan: rata[i] === 'k', pad: 2.5 }); });
+      return yy + HK;
+    };
+    y = kepalaTabel(['NO', 'MENU', 'HARGA', 'TERJUAL', 'PROPORSI', 'SUBTOTAL'], kolM, tx, y, ['t', 'l', 'k', 't', 'l', 'k']);
+    const maksQ = Math.max(1, Math.max.apply(null, r.baris.map(function (b) { return b.q; }).concat([0])));
+    r.baris.forEach(function (b, i) {
+      if (i % 2) { isiPdf(pdf, ZEBRA); pdf.rect(X, y, L, HB, 'F'); }
+      teksSel(pdf, String(i + 1), tx[0], y, kolM[0], HB, { tengah: true, ukuran: 8.6 });
+      teksSel(pdf, String(b.n || '').toUpperCase(), tx[1], y, kolM[1], HB, { tebal: true, ukuran: 8.4, pad: 2.5, maks: 1 });
+      teksSel(pdf, rupiah(b.h), tx[2], y, kolM[2], HB, { ukuran: 8.4, kanan: true, pad: 2.5 });
+      teksSel(pdf, String(b.q), tx[3], y, kolM[3], HB, { tebal: true, ukuran: 9, tengah: true, warna: b.q ? PINK_TUA : ABU });
+      isiPdf(pdf, [240, 234, 243]); pdf.roundedRect(tx[4] + 2.5, y + 3, kolM[4] - 5, 2.2, 1.1, 1.1, 'F');
+      if (b.q) { isiPdf(pdf, PINK); pdf.roundedRect(tx[4] + 2.5, y + 3, Math.max(2.2, (kolM[4] - 5) * b.q / maksQ), 2.2, 1.1, 1.1, 'F'); }
+      teksSel(pdf, rupiah(b.sub), tx[5], y, kolM[5], HB, { tebal: true, ukuran: 8.4, kanan: true, pad: 2.5 });
+      garisPdf(pdf, GARIS, 0.2); pdf.line(X, y + HB, X + L, y + HB);
+      y += HB;
+    });
+    garisPdf(pdf, PINK, 0.6); pdf.line(X, y, X + L, y);
+    teksSel(pdf, 'TOTAL', tx[1], y, kolM[1], 9, { tebal: true, ukuran: 9.4 });
+    teksSel(pdf, String(r.porsi), tx[3], y, kolM[3], 9, { tebal: true, ukuran: 9.4, tengah: true, warna: PINK_TUA });
+    teksSel(pdf, rupiah(r.total), tx[4], y, kolM[4] + kolM[5], 9, { tebal: true, ukuran: 10, kanan: true, warna: PINK_TUA, pad: 2.5 });
+    y += 15;
+
+    // ---------- Daftar transaksi ----------
+    const kolT = [9, 26, 38, 61, 25, 19], tt = [X];
+    kolT.forEach(function (w, i) { if (i) tt.push(tt[i - 1] + kolT[i - 1]); });
+    const judulT = ['NO', 'NO. KUPON', 'NAMA PEMBELI', 'PESANAN', 'TOTAL', 'WAKTU'], rataT = ['t', 'l', 'l', 'l', 'k', 't'];
+    const halamanBaru = function () {
+      pdf.addPage('a4', 'portrait');
+      pitaAtas();
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9); pdf.setTextColor.apply(pdf, TEKS);
+      pdf.text('LAPORAN KUPON BAZAR', X, 12);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor.apply(pdf, ABU);
+      pdf.text(acara, X + L, 12, { align: 'right' });
+      garisPdf(pdf, GARIS, 0.3); pdf.line(X, 15, X + L, 15);
+      return 21;
+    };
+    if (y + 30 > BAWAH) y = halamanBaru();
+    y = judulBagian('DAFTAR TRANSAKSI (' + daftar.length + ' KUPON)', y);
+    y = kepalaTabel(judulT, kolT, tt, y, rataT);
+    if (!daftar.length) {
+      teksSel(pdf, 'Belum ada transaksi tercatat.', X, y, L, 12, { ukuran: 9, tengah: true, warna: ABU });
+      y += 12;
+    }
     daftar.forEach(function (k, i) {
-      trx.push([i + 1, k.NomorKupon, k.NamaPembeli || '', teksPesanan(k), Number(k.Total) || 0, k.DicatatOleh || '', k.Dibuat || '', k.Sumber === 'ai' ? 'AI' : (k.Sumber === 'ocr' ? 'OCR' : 'Manual')]);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8);
+      const baris = pdf.splitTextToSize(teksPesanan(k), kolT[3] - 5).slice(0, 4);
+      const h = Math.max(8, baris.length * 3.6 + 4.2);
+      if (y + h > BAWAH) { y = halamanBaru(); y = kepalaTabel(judulT, kolT, tt, y, rataT); }
+      if (i % 2) { isiPdf(pdf, ZEBRA); pdf.rect(X, y, L, h, 'F'); }
+      teksSel(pdf, String(i + 1), tt[0], y, kolT[0], h, { tengah: true, ukuran: 8 });
+      teksSel(pdf, k.NomorKupon, tt[1], y, kolT[1], h, { tebal: true, ukuran: 8.4, pad: 2.5, maks: 1 });
+      teksSel(pdf, k.NamaPembeli || '-', tt[2], y, kolT[2], h, { ukuran: 8.4, pad: 2.5, maks: 2, warna: k.NamaPembeli ? TEKS : ABU });
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor.apply(pdf, TEKS);
+      const awal = y + h / 2 - (baris.length - 1) * 3.6 / 2;
+      baris.forEach(function (b, j) { pdf.text(b, tt[3] + 2.5, awal + j * 3.6, { baseline: 'middle' }); });
+      teksSel(pdf, rupiah(k.Total), tt[4], y, kolT[4], h, { tebal: true, ukuran: 8.4, kanan: true, pad: 2.5 });
+      teksSel(pdf, String(k.Dibuat || '').slice(11, 16) || '-', tt[5], y, kolT[5], h, { ukuran: 8, tengah: true, warna: ABU });
+      garisPdf(pdf, GARIS, 0.2); pdf.line(X, y + h, X + L, y + h);
+      y += h;
     });
-    // Detail per item (mudah dibuat pivot di Excel).
-    const det = [['Nomor Kupon', 'Nama Pembeli', 'Menu', 'Harga', 'Jumlah', 'Subtotal']];
-    daftar.forEach(function (k) { pesananKupon(k).forEach(function (p) { det.push([k.NomorKupon, k.NamaPembeli || '', p.n, p.h, p.q, p.h * p.q]); }); });
-    const wb = X.utils.book_new();
-    const s1 = X.utils.aoa_to_sheet(rekap); s1['!cols'] = [{ wch: 5 }, { wch: 32 }, { wch: 12 }, { wch: 15 }, { wch: 15 }];
-    s1['!merges'] = [0, 1, 2, 3].map(function (r0) { return { s: { r: r0, c: 0 }, e: { r: r0, c: 4 } }; });
-    const s2 = X.utils.aoa_to_sheet(trx); s2['!cols'] = [{ wch: 5 }, { wch: 14 }, { wch: 24 }, { wch: 48 }, { wch: 12 }, { wch: 18 }, { wch: 19 }, { wch: 8 }];
-    const s3 = X.utils.aoa_to_sheet(det); s3['!cols'] = [{ wch: 14 }, { wch: 24 }, { wch: 30 }, { wch: 10 }, { wch: 8 }, { wch: 12 }];
-    [[s1, 6, [2, 4]], [s2, 1, [4]], [s3, 1, [3, 5]]].forEach(function (x) {
-      const rng = X.utils.decode_range(x[0]['!ref']);
-      for (let R = x[1]; R <= rng.e.r; R++) x[2].forEach(function (C) { const c = x[0][X.utils.encode_cell({ r: R, c: C })]; if (c && c.t === 'n') c.z = '#,##0'; });
+
+    // ---------- Penutup & tanda tangan ----------
+    if (y + 52 > BAWAH) y = halamanBaru();
+    y += 8;
+    isiPdf(pdf, ZEBRA); pdf.roundedRect(X, y, L, 11, 3, 3, 'F');
+    teksSel(pdf, 'Total penjualan ' + daftar.length + ' kupon (' + r.porsi + ' porsi)', X + 4, y, 110, 11, { ukuran: 8.8, pad: 0, warna: TEKS });
+    teksSel(pdf, rupiah(r.total), X + L - 70, y, 66, 11, { tebal: true, ukuran: 11, kanan: true, pad: 0, warna: PINK_TUA });
+    y += 19;
+    const d = new Date();
+    teksSel(pdf, 'Ternate, ' + d.getDate() + ' ' + BULAN_SURAT[d.getMonth()] + ' ' + d.getFullYear(), X + L - 70, y, 70, 5, { ukuran: 8.8, kanan: true, pad: 0 });
+    y += 7;
+    [['Dibuat oleh,', 'Panitia / Kasir'], ['Mengetahui,', 'Bendahara']].forEach(function (t, i) {
+      const bx = i ? X + L - 62 : X + 4, bw = 58;
+      teksSel(pdf, t[0], bx, y, bw, 5, { ukuran: 8.8, tengah: true, pad: 0 });
+      garisPdf(pdf, [150, 140, 160], 0.3); pdf.line(bx + 6, y + 26, bx + bw - 6, y + 26);
+      teksSel(pdf, t[1], bx, y + 27.5, bw, 5, { tebal: true, ukuran: 8.4, tengah: true, pad: 0, warna: ABU });
     });
-    X.utils.book_append_sheet(wb, s1, 'Rekap Menu');
-    X.utils.book_append_sheet(wb, s2, 'Transaksi');
-    X.utils.book_append_sheet(wb, s3, 'Detail Item');
-    const buf = X.write(wb, { bookType: 'xlsx', type: 'array' });
-    const nama = 'Rekap-' + String(acara || 'Bazar').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '') + '.xlsx';
-    simpanBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nama);
-    toast('Rekap Excel diunduh.', 'sukses');
+
+    // ---------- Catatan kaki ----------
+    const n = pdf.getNumberOfPages();
+    for (let i = 1; i <= n; i++) {
+      pdf.setPage(i);
+      garisPdf(pdf, GARIS, 0.25); pdf.line(X, 285, X + L, 285);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(138, 128, 148);
+      pdf.text(teksSumberBuku().replace('·', '-'), X, 289, { baseline: 'middle' });
+      pdf.text('Dicetak ' + waktu + ' - Halaman ' + i + ' dari ' + n, X + L, 289, { baseline: 'middle', align: 'right' });
+    }
+    const nama = 'Laporan-' + String(acara).replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '') + '.pdf';
+    simpanBlob(pdf.output('blob'), nama);
+    toast('Laporan PDF diunduh.', 'sukses');
   } catch (err) { gagal(err); }
   finally { tombolMemuat(btn, false); }
 }
@@ -2477,7 +2604,7 @@ function pasangBazar() {
   $('#btn-bz-manual').addEventListener('click', bukaKuponManual);
   $('#btn-bz-atur').addEventListener('click', bukaPengaturanBazar);
   $('#bz-status-ai').addEventListener('click', function (e) { if (e.target.closest('[data-bz-atur]')) bukaPengaturanBazar(); });
-  $('#btn-bz-excel').addEventListener('click', function () { unduhExcelBazar(this); });
+  $('#btn-bz-pdf').addEventListener('click', function () { unduhPdfBazar(this); });
   $('#bz-filter-acara').addEventListener('change', function () { S.bzAcara = this.value; renderM14(); });
   $('#bz-cari').addEventListener('input', jeda(function () { S.bzCari = $('#bz-cari').value.trim(); renderM14(); }, 200));
   $('#form-kupon').addEventListener('submit', simpanKuponForm);
