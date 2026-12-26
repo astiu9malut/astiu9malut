@@ -3122,6 +3122,30 @@ html[data-tema="gelap"] .pk:hover .pk-tombol { background: var(--hb-grad); color
   .hb-tim .pk-nomor { font-size: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .pk, .pk-foto img { transition: none; } }
+/* Proporsi kartu pemain: nama maks. 2 baris dengan tinggi tetap agar semua kartu sejajar */
+.pk-info { padding: 16px 18px 18px; }
+.pk-baris { align-items: flex-end; gap: 12px; }
+.pk-nomor { font-size: 52px; line-height: .8; width: 1.15em; text-align: left; }
+.pk-panggil { font-size: 11px; letter-spacing: 1.4px; margin-bottom: 2px; }
+.pk-nama-wadah { justify-content: flex-end; min-height: 62px; }
+.pk-nama { font-size: 22px; line-height: 1.05; letter-spacing: .4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pk-meta { margin-top: 12px; font-size: 12px; }
+.pk-tombol { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 14px; letter-spacing: .5px; }
+.pk-info .pk-meta + .pk-tombol { margin-top: 16px; }
+@media (max-width: 600px) {
+  .pk-info { padding: 12px; }
+  .pk-baris { gap: 8px; }
+  .pk-nomor { font-size: 36px; }
+  .pk-panggil { font-size: 9.5px; letter-spacing: .8px; }
+  .pk-nama-wadah { min-height: 45px; }
+  .pk-nama { font-size: 15.5px; }
+  .pk-meta { margin-top: 8px; font-size: 10px; }
+  .pk-tombol { min-height: 38px; padding: 0 10px; font-size: 11.5px; border-radius: 10px; }
+  .pk-info .pk-meta + .pk-tombol { margin-top: 10px; }
+  .hb-tim .pk-nomor { font-size: 40px; }
+  .hb-tim .pk-nama { font-size: 18px; }
+  .hb-tim .pk-nama-wadah { min-height: 52px; }
+}
 /* ===== AKHIR BLOK: REDESAIN_TIM_2026 ===== */
 
 /* ===== BLOK: REDESAIN_DOKUMEN_PROFIL_2026 ===== */

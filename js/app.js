@@ -928,7 +928,7 @@ function kartuPemainTim(p) {
     '<div class="pk-info">' +
       '<div class="pk-baris">' + (p.NomorPunggung ? '<span class="pk-nomor">' + esc(p.NomorPunggung) + '</span>' : '') +
         '<div class="pk-nama-wadah">' + (p.NamaPanggilan ? '<span class="pk-panggil">' + esc(p.NamaPanggilan) + '</span>' : '') +
-        '<h3 class="pk-nama">' + esc(p.NamaLengkap) + '</h3></div></div>' +
+        '<h3 class="pk-nama" title="' + esc(p.NamaLengkap) + '">' + esc(p.NamaLengkap) + '</h3></div></div>' +
       '<p class="pk-meta">' + meta + '</p>' +
       '<span class="pk-tombol">Player Profile ' + ikon('i-kanan') + '</span>' +
     '</div></a>';
