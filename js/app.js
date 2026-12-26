@@ -3229,11 +3229,11 @@ function gambarGrafik(kunci, jenis, data, warna) {
   const warnaPermukaan = cs.getPropertyValue('--surface').trim() || '#FFFFFF';
   S.grafik[kunci] = new Chart(document.getElementById('grafik-' + kunci), {
     type: jenis,
-    data: { labels: data.label, datasets: [{ data: data.nilai, backgroundColor: warna, borderRadius: jenis === 'bar' ? 6 : 0, borderWidth: jenis === 'bar' ? 0 : 3, borderColor: warnaPermukaan }] },
+    data: { labels: data.label, datasets: [{ data: data.nilai, backgroundColor: warna, borderRadius: jenis === 'bar' ? 10 : 0, maxBarThickness: 64, cutout: jenis === 'doughnut' ? '68%' : undefined, borderWidth: jenis === 'bar' ? 0 : 3, borderColor: warnaPermukaan }] },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: jenis !== 'bar', position: 'bottom', labels: { color: warnaTeks, usePointStyle: true, padding: 16, font: { family: 'Montserrat' } } } },
-      scales: jenis === 'bar' ? { y: { beginAtZero: true, ticks: { precision: 0, color: warnaTeks }, grid: { color: warnaGaris }, border: { display: false } }, x: { ticks: { color: warnaTeks }, grid: { display: false } } } : {}
+      plugins: { legend: { display: jenis !== 'bar', position: 'bottom', labels: { color: warnaTeks, usePointStyle: true, padding: 16, font: { family: 'Oswald', size: 13 } } } },
+      scales: jenis === 'bar' ? { y: { beginAtZero: true, ticks: { precision: 0, color: warnaTeks, font: { family: 'Oswald' } }, grid: { color: warnaGaris }, border: { display: false } }, x: { ticks: { color: warnaTeks, font: { family: 'Oswald', size: 13 } }, grid: { display: false } } } : {}
     }
   });
 }
@@ -3792,42 +3792,39 @@ function pasangEvent() {
 }
 
 // ===== BLOK: TEMA =====
-// Light / Dark / Sistem. Preferensi disimpan di localStorage (per perangkat).
-const URUTAN_TEMA = ['sistem', 'terang', 'gelap'];
-const LABEL_TEMA = { sistem: 'Sistem (ikuti perangkat)', terang: 'Terang', gelap: 'Gelap' };
-const mediaGelap = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+// Hanya dua mode: Terang dan Gelap. Pilihan disimpan di localStorage (per perangkat).
+// Kunjungan pertama (belum pernah memilih) mengikuti mode perangkat saat itu, lalu tetap sampai diganti.
+const LABEL_TEMA = { terang: 'Mode terang', gelap: 'Mode gelap' };
 
 function prefTema() {
-  let p = 'sistem';
-  try { p = localStorage.getItem('astiTema') || 'sistem'; } catch (e) { p = 'sistem'; }
-  return URUTAN_TEMA.indexOf(p) === -1 ? 'sistem' : p;
+  let p = '';
+  try { p = localStorage.getItem('astiTema') || ''; } catch (e) { p = ''; }
+  if (p === 'gelap' || p === 'terang') return p;
+  return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'gelap' : 'terang';
 }
 
 function terapkanTema(pref) {
-  const gelap = pref === 'gelap' || (pref === 'sistem' && !!mediaGelap && mediaGelap.matches);
   const root = document.documentElement;
-  root.setAttribute('data-tema', gelap ? 'gelap' : 'terang');
+  root.setAttribute('data-tema', pref);
   root.setAttribute('data-pref-tema', pref);
+  const lawan = pref === 'gelap' ? 'terang' : 'gelap';
   $$('[data-tema-toggle]').forEach(function (b) {
-    b.title = 'Tema: ' + LABEL_TEMA[pref];
-    b.setAttribute('aria-label', 'Ganti tema (sekarang: ' + LABEL_TEMA[pref] + ')');
+    b.title = 'Ganti ke ' + LABEL_TEMA[lawan].toLowerCase();
+    b.setAttribute('aria-label', 'Ganti ke ' + LABEL_TEMA[lawan].toLowerCase() + ' (sekarang: ' + LABEL_TEMA[pref].toLowerCase() + ')');
+    b.setAttribute('aria-pressed', pref === 'gelap' ? 'true' : 'false');
   });
   if (S.dashboard && window.Chart && !$('#area-admin').hidden && !$('#m1').hidden) renderM1();
 }
 
 function gantiTema() {
-  const baru = URUTAN_TEMA[(URUTAN_TEMA.indexOf(prefTema()) + 1) % URUTAN_TEMA.length];
+  const baru = prefTema() === 'gelap' ? 'terang' : 'gelap';
   try { localStorage.setItem('astiTema', baru); } catch (e) { /* penyimpanan tidak tersedia: tema berlaku sesi ini */ }
   terapkanTema(baru);
-  toast('Tema: ' + LABEL_TEMA[baru], 'info');
+  toast(LABEL_TEMA[baru], 'info');
 }
 
 function pasangTema() {
   terapkanTema(prefTema());
-  if (!mediaGelap) return;
-  const ikuti = function () { if (prefTema() === 'sistem') terapkanTema('sistem'); };
-  if (mediaGelap.addEventListener) mediaGelap.addEventListener('change', ikuti);
-  else if (mediaGelap.addListener) mediaGelap.addListener(ikuti);
 }
 // ===== AKHIR BLOK: TEMA =====
 

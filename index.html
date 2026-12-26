@@ -25,10 +25,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var pref = 'sistem';
-      try { pref = localStorage.getItem('astiTema') || 'sistem'; } catch (e) { pref = 'sistem'; }
-      var gelap = pref === 'gelap' || (pref === 'sistem' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.setAttribute('data-tema', gelap ? 'gelap' : 'terang');
+      var pref = '';
+      try { pref = localStorage.getItem('astiTema') || ''; } catch (e) { pref = ''; }
+      if (pref !== 'gelap' && pref !== 'terang') pref = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'gelap' : 'terang';
+      document.documentElement.setAttribute('data-tema', pref);
       document.documentElement.setAttribute('data-pref-tema', pref);
     })();
   </script>
@@ -121,7 +121,6 @@
         <button class="tombol-tema" type="button" data-tema-toggle aria-label="Ganti tema" title="Tema">
           <svg class="ikon ikon-tema ikon-terang"><use href="#i-matahari"/></svg>
           <svg class="ikon ikon-tema ikon-gelap"><use href="#i-bulan"/></svg>
-          <svg class="ikon ikon-tema ikon-sistem"><use href="#i-monitor"/></svg>
         </button>
         <a class="nav-link nav-login" href="#login" id="nav-login">
           <span id="nav-login-teks">Login</span>
@@ -599,7 +598,6 @@
         <button class="tombol-tema" type="button" data-tema-toggle aria-label="Ganti tema" title="Tema">
           <svg class="ikon ikon-tema ikon-terang"><use href="#i-matahari"/></svg>
           <svg class="ikon ikon-tema ikon-gelap"><use href="#i-bulan"/></svg>
-          <svg class="ikon ikon-tema ikon-sistem"><use href="#i-monitor"/></svg>
         </button>
         <a class="tombol-garis tombol-kecil" href="#beranda"><svg class="ikon-kecil"><use href="#i-beranda"/></svg> Lihat Website</a>
         <button class="tombol-ikon admin-keluar-hp" id="btn-logout-hp" type="button" aria-label="Keluar"><svg class="ikon"><use href="#i-keluar"/></svg></button>
