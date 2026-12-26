@@ -308,7 +308,29 @@
           <button class="tab-tim-btn" type="button" role="tab" data-tim-tab="buku" aria-selected="false"><svg class="ikon-kecil"><use href="#i-dokumen"/></svg> Buku Pemain</button>
         </div>
       </div>
-      <div class="wadah halaman-isi" id="daftar-tim"><div class="teks-memuat kerangka kerangka-tim" role="status" aria-label="Memuat"><span class="k k-judul-sec"></span><div class="kerangka-pemain"><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div></div></div></div>
+      <div class="wadah halaman-isi ht" id="daftar-tim">
+        <header class="hj-kepala ht-kepala">
+          <div class="hj-kepala-teks">
+            <p class="hb-sub">Skuad ASTI U9</p>
+            <h1 class="hb-judul">Tim Kami</h1>
+            <p class="hj-deskripsi">Kenali para pemain muda dan tim pelatih Akademi ASTI U9 Maluku Utara. Klik kartu pemain untuk melihat profil lengkapnya.</p>
+          </div>
+          <div class="hj-ringkas" aria-label="Ringkasan tim">
+            <div class="hj-angka hj-angka-utama"><b id="ht-n-pemain">–</b><span>Pemain</span></div>
+            <div class="hj-angka"><b id="ht-n-official">–</b><span>Official</span></div>
+            <div class="hj-angka"><b id="ht-n-umur">–</b><span>Rata-rata umur</span></div>
+          </div>
+        </header>
+        <div class="ht-alat">
+          <label class="ht-cari" for="ht-cari">
+            <svg class="ikon-kecil" aria-hidden="true"><use href="#i-cari"/></svg>
+            <span class="sr-only">Cari pemain</span>
+            <input id="ht-cari" type="search" placeholder="Cari nama atau nomor" autocomplete="off" enterkeyhint="search">
+          </label>
+          <div class="ht-chip-wadah" id="ht-posisi" role="tablist" aria-label="Saring posisi"></div>
+        </div>
+        <div class="ht-hasil" id="ht-hasil"><div class="teks-memuat kerangka kerangka-tim" role="status" aria-label="Memuat"><span class="k k-judul-sec"></span><div class="kerangka-pemain"><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div></div></div></div>
+      </div>
       <div class="wadah halaman-isi buku-pemain" id="buku-pemain" hidden></div>
     </section>
 <!-- ===== AKHIR BLOK: H3_TIM ===== -->
