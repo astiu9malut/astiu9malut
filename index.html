@@ -385,16 +385,26 @@
 
 
 <!-- ===== BLOK: H4_GALERI ===== -->
-    <section class="hal" id="hal-galeri" data-hal-id="galeri" hidden>
+    <section class="hal hg" id="hal-galeri" data-hal-id="galeri" hidden>
       <div class="wadah halaman-isi">
-        <div class="tab-galeri" role="tablist">
-          <button class="tab-link aktif" type="button" role="tab" data-tipe="Photo">Photo</button>
-          <button class="tab-link" type="button" role="tab" data-tipe="Video">Video</button>
-          <button class="tab-link" type="button" role="tab" data-tipe="Wallpaper">Wallpaper</button>
+        <header class="hj-kepala">
+          <div class="hj-kepala-teks">
+            <p class="hb-sub">Dokumentasi</p>
+            <h1 class="hb-judul">Galeri ASTI U9</h1>
+            <p class="hj-deskripsi">Momen latihan, turnamen, dan kebersamaan Akademi ASTI U9 Maluku Utara. Klik foto untuk memperbesar.</p>
+          </div>
+        </header>
+        <div class="hg-alat">
+          <div class="tab-galeri hg-tab" role="tablist" aria-label="Jenis galeri">
+            <button class="tab-link aktif" type="button" role="tab" data-tipe="Photo"><svg class="ikon-kecil" aria-hidden="true"><use href="#i-kamera"/></svg><span>Foto</span><i id="hg-n-Photo">0</i></button>
+            <button class="tab-link" type="button" role="tab" data-tipe="Video"><svg class="ikon-kecil" aria-hidden="true"><use href="#i-putar"/></svg><span>Video</span><i id="hg-n-Video">0</i></button>
+            <button class="tab-link" type="button" role="tab" data-tipe="Wallpaper"><svg class="ikon-kecil" aria-hidden="true"><use href="#i-gambar"/></svg><span>Wallpaper</span><i id="hg-n-Wallpaper">0</i></button>
+          </div>
+          <div class="ht-chip-wadah hg-kategori" id="hg-kategori" aria-label="Saring kategori"></div>
         </div>
-        <div class="grid-3" id="galeri-grid"><div class="teks-memuat kerangka kerangka-kartu" role="status" aria-label="Memuat"><div class="k-kartu"><span class="k k-gambar"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div><div class="k-kartu"><span class="k k-gambar"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div><div class="k-kartu"><span class="k k-gambar"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div></div></div>
-        <div class="tengah">
-          <button class="tombol-merah tombol-muat" id="btn-muat-galeri" type="button" hidden>Muat Lebih Banyak</button>
+        <div class="hg-grid" id="galeri-grid" data-tipe="Photo"><div class="teks-memuat kerangka kerangka-kartu" role="status" aria-label="Memuat"><div class="k-kartu"><span class="k k-gambar"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div><div class="k-kartu"><span class="k k-gambar"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div><div class="k-kartu"><span class="k k-gambar"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div></div></div>
+        <div class="tengah hg-muat">
+          <button class="tombol-merah tombol-muat hg-tombol-muat" id="btn-muat-galeri" type="button" hidden>Muat lebih banyak</button>
         </div>
       </div>
     </section>

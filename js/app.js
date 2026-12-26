@@ -518,18 +518,19 @@ function geserCarousel(id, arah) {
 function kartuGaleri(g) {
   const video = g.Tipe === 'Video';
   const wallpaper = g.Tipe === 'Wallpaper';
-  const label = g.LabelKategori || (video ? 'Video Gallery' : wallpaper ? 'Wallpaper' : 'Academy Gallery');
+  const label = g.LabelKategori || (video ? 'Video' : wallpaper ? 'Wallpaper' : 'Foto');
   const thumb = urlAman(g.Thumbnail) || (video ? thumbYoutube(g.LinkURL) : '');
-  return '<article class="kartu-galeri animasi-muncul' + (video ? ' kg-video' : '') + '">' +
-    '<div class="kg-media">' + gambar(thumb, g.Judul, '', video ? '' : 'galeri-' + g.Tipe) +
-    '<span class="kg-badge-kiri">' + esc(label) + '</span>' +
-    (video ? '<button class="kg-putar" type="button" data-video="' + esc(g.ID) + '" aria-label="Putar video ' + esc(g.Judul) + '">' + ikon('i-putar', 'ikon') + '</button>' : '') +
-    '<span class="kg-bawah-kiri">' + ikon(video ? 'i-putar' : 'i-kamera') + (video ? 'Official Video' : wallpaper ? 'Wallpaper' : 'Official Photo Set') + '</span>' +
-    (video ? '' : '<span class="kg-bawah-kanan">Collection</span>') + '</div>' +
-    '<div class="kg-badan"><p class="kg-kategori">' + esc(label) + '</p><h3 class="kg-judul">' + esc(g.Judul) + '</h3></div>' +
-    '<div class="kg-kaki"><span class="kg-tanggal">' + ikon('i-kalender') + (g.TanggalKegiatan ? esc(tglSingkat(g.TanggalKegiatan)) : 'Recent') + '</span>' +
-    (wallpaper ? '<button class="kg-unduh' + (g.BisaUnduh ? '' : ' tidak-tersedia') + '" type="button" data-unduh="' + esc(g.ID) + '" aria-label="Download ' + esc(g.Judul) + '">' + ikon('i-unduh') + 'Download</button>' : '') +
-    '</div></article>';
+  const tgl = g.TanggalKegiatan ? '<span class="hg-tgl">' + ikon('i-kalender') + esc(tglSingkat(g.TanggalKegiatan)) + '</span>' : '';
+  return '<article class="hg-kartu animasi-muncul hg-' + (video ? 'video' : wallpaper ? 'wallpaper' : 'foto') + '">' +
+    '<div class="hg-media">' + gambar(thumb, g.Judul, '', video ? '' : 'galeri-' + g.Tipe) +
+      '<span class="hg-label">' + esc(label) + '</span>' +
+      (video ? '<button class="hg-putar" type="button" data-video="' + esc(g.ID) + '" aria-label="Putar video ' + esc(g.Judul) + '">' + ikon('i-putar', 'ikon') + '</button>' : '') +
+      (!video && thumb ? '<span class="hg-zoom" aria-hidden="true">' + ikon('i-cari') + '</span>' : '') +
+      '<div class="hg-teks"><h3 class="hg-judul">' + esc(g.Judul) + '</h3>' + tgl + '</div>' +
+    '</div>' +
+    (wallpaper ? '<div class="hg-kaki"><span class="hg-kaki-info">' + ikon('i-gambar') + 'JPG · Wallpaper HP</span>' +
+      '<button class="kg-unduh hg-unduh' + (g.BisaUnduh ? '' : ' tidak-tersedia') + '" type="button" data-unduh="' + esc(g.ID) + '" aria-label="Unduh ' + esc(g.Judul) + '">' + ikon('i-unduh') + 'Unduh</button></div>' : '') +
+    '</article>';
 }
 // ===== AKHIR BLOK: H1_BERANDA =====
 
@@ -2533,15 +2534,47 @@ function klikKartuDokumen(jenisId) {
 
 // ===== BLOK: H4_GALERI =====
 function renderGaleri() {
+  const semua = S.publik.galeri;
+  ['Photo', 'Video', 'Wallpaper'].forEach(function (t) {
+    const el = document.getElementById('hg-n-' + t);
+    if (el) el.textContent = semua.filter(function (g) { return g.Tipe === t; }).length;
+  });
   $$('.tab-link').forEach(function (b) {
     const aktif = b.dataset.tipe === S.galeriTipe;
     b.classList.toggle('aktif', aktif);
     b.setAttribute('aria-selected', aktif ? 'true' : 'false');
   });
-  const isi = S.publik.galeri.filter(function (g) { return g.Tipe === S.galeriTipe; });
-  $('#galeri-grid').innerHTML = isi.length ? isi.slice(0, S.galeriBatas).map(kartuGaleri).join('') : '<p class="teks-kosong">Belum ada data</p>';
-  $('#btn-muat-galeri').hidden = isi.length <= S.galeriBatas;
-  amati($('#galeri-grid'));
+  // Kategori (LabelKategori) direset saat jenis galeri berganti
+  if (S.galeriKatTipe !== S.galeriTipe) { S.galeriKat = ''; S.galeriKatTipe = S.galeriTipe; }
+  const isiTipe = semua.filter(function (g) { return g.Tipe === S.galeriTipe; });
+  const kat = [];
+  isiTipe.forEach(function (g) { if (g.LabelKategori && kat.indexOf(g.LabelKategori) === -1) kat.push(g.LabelKategori); });
+  if (kat.indexOf(S.galeriKat) === -1) S.galeriKat = '';
+  const wadahKat = $('#hg-kategori');
+  wadahKat.hidden = kat.length < 2;
+  wadahKat.innerHTML = kat.length < 2 ? '' : [{ k: '', l: 'Semua', n: isiTipe.length }].concat(kat.map(function (k) {
+    return { k: k, l: k, n: isiTipe.filter(function (g) { return g.LabelKategori === k; }).length };
+  })).map(function (o) {
+    const aktif = S.galeriKat === o.k;
+    return '<button type="button" class="ht-chip' + (aktif ? ' aktif' : '') + '" aria-pressed="' + aktif + '" data-hg-kat="' + esc(o.k) + '">' + esc(o.l) + '<i>' + o.n + '</i></button>';
+  }).join('');
+  wadahKat.onclick = function (e) {
+    const b = e.target.closest('[data-hg-kat]');
+    if (!b) return;
+    S.galeriKat = b.dataset.hgKat; S.galeriBatas = 6; renderGaleri();
+  };
+
+  const isi = isiTipe.filter(function (g) { return !S.galeriKat || g.LabelKategori === S.galeriKat; });
+  const grid = $('#galeri-grid');
+  grid.dataset.tipe = S.galeriTipe;
+  const namaTipe = { Photo: 'foto', Video: 'video', Wallpaper: 'wallpaper' }[S.galeriTipe] || 'data';
+  grid.innerHTML = isi.length ? isi.slice(0, S.galeriBatas).map(kartuGaleri).join('')
+    : '<div class="hb-kosong hj-kosong">' + ikon(S.galeriTipe === 'Video' ? 'i-putar' : 'i-gambar', 'ikon') + '<p><b>Belum ada ' + namaTipe + '</b><br>Dokumentasi akan tampil di sini setelah diunggah.</p></div>';
+  const sisa = isi.length - S.galeriBatas;
+  const muat = $('#btn-muat-galeri');
+  muat.hidden = sisa <= 0;
+  muat.textContent = 'Muat lebih banyak (' + Math.max(0, sisa) + ' lagi)';
+  amati(grid);
 }
 // ===== AKHIR BLOK: H4_GALERI =====
 
