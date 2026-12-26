@@ -2580,13 +2580,59 @@ function renderGaleri() {
 
 
 // ===== BLOK: H5_PRESTASI =====
+// Tingkat medali dari teks Peringkat: emas (juara 1), perak (juara 2), perunggu (juara 3), lainnya pink.
+function tingkatPrestasi(peringkat) {
+  const t = String(peringkat || '').toLowerCase();
+  if (/(^|\D)1(\D|$)|emas|gold|pertama|juara umum|champion/.test(t)) return 'emas';
+  if (/(^|\D)2(\D|$)|perak|silver|kedua|runner/.test(t)) return 'perak';
+  if (/(^|\D)3(\D|$)|perunggu|bronze|ketiga/.test(t)) return 'perunggu';
+  return 'lain';
+}
+
+function kartuPrestasi(p) {
+  const tk = tingkatPrestasi(p.Peringkat);
+  const foto = urlAman(p.GambarTrofi);
+  return '<article class="hp-kartu animasi-muncul hp-' + tk + '">' +
+    '<div class="hp-media">' +
+      (foto ? gambar(foto, p.Peringkat + ' - ' + p.NamaKejuaraan, '', 'prestasi') : '<span class="hp-ikon-besar">' + ikon('i-piala', 'ikon') + '</span>') +
+      '<span class="hp-medali">' + ikon(tk === 'lain' ? 'i-bintang' : 'i-piala') + esc(p.Peringkat || 'Prestasi') + '</span>' +
+    '</div>' +
+    '<div class="hp-isi"><h3 class="hp-peringkat">' + esc(p.Peringkat || 'Prestasi') + '</h3>' +
+      '<p class="hp-nama" title="' + esc(p.NamaKejuaraan) + '">' + esc(p.NamaKejuaraan) + '</p></div>' +
+    '</article>';
+}
+
 function renderPrestasi() {
   const d = S.publik.prestasi;
-  $('#prestasi-grid').innerHTML = d.length ? d.map(function (p) {
-    return '<article class="kartu-prestasi animasi-muncul"><h3 class="kpr-peringkat">' + esc(p.Peringkat) + '</h3>' +
-      '<div class="kpr-gambar">' + gambar(p.GambarTrofi, p.Peringkat + ' - ' + p.NamaKejuaraan, '', 'prestasi') + '</div>' +
-      '<p class="kpr-nama">' + esc(p.NamaKejuaraan) + '</p>' + (p.Tahun ? '<p class="kpr-tahun">' + esc(p.Tahun) + '</p>' : '') + '</article>';
-  }).join('') : '<p class="teks-kosong">Belum ada data prestasi</p>';
+  const tahun = [];
+  d.forEach(function (p) { const t = String(p.Tahun || ''); if (t && tahun.indexOf(t) === -1) tahun.push(t); });
+  tahun.sort(function (a, b) { return b.localeCompare(a); });
+  $('#hp-n-total').textContent = d.length;
+  $('#hp-n-juara').textContent = d.filter(function (p) { return tingkatPrestasi(p.Peringkat) === 'emas'; }).length;
+  $('#hp-n-tahun').textContent = tahun.length;
+
+  if (tahun.indexOf(S.prestasiTahun) === -1) S.prestasiTahun = '';
+  const chip = $('#hp-tahun-chip');
+  chip.hidden = tahun.length < 2;
+  chip.innerHTML = tahun.length < 2 ? '' : [{ k: '', l: 'Semua tahun', n: d.length }].concat(tahun.map(function (t) {
+    return { k: t, l: t, n: d.filter(function (p) { return String(p.Tahun) === t; }).length };
+  })).map(function (o) {
+    const aktif = (S.prestasiTahun || '') === o.k;
+    return '<button type="button" class="ht-chip' + (aktif ? ' aktif' : '') + '" aria-pressed="' + aktif + '" data-hp-tahun="' + esc(o.k) + '">' + esc(o.l) + '<i>' + o.n + '</i></button>';
+  }).join('');
+  chip.onclick = function (e) {
+    const b = e.target.closest('[data-hp-tahun]');
+    if (b) { S.prestasiTahun = b.dataset.hpTahun; renderPrestasi(); }
+  };
+
+  const grup = (S.prestasiTahun ? [S.prestasiTahun] : tahun.concat(d.some(function (p) { return !p.Tahun; }) ? [''] : []));
+  const html = grup.map(function (t) {
+    const isi = d.filter(function (p) { return String(p.Tahun || '') === t; });
+    if (!isi.length) return '';
+    return '<section class="hp-grup"><div class="hp-grup-kepala"><h2>' + esc(t || 'Lainnya') + '</h2><span>' + isi.length + ' prestasi</span></div>' +
+      '<div class="hp-grid">' + isi.map(kartuPrestasi).join('') + '</div></section>';
+  }).join('');
+  $('#prestasi-grid').innerHTML = html || '<div class="hb-kosong hj-kosong">' + ikon('i-piala', 'ikon') + '<p><b>Belum ada data prestasi</b><br>Trofi dan penghargaan tim akan tampil di sini.</p></div>';
   amati($('#prestasi-grid'));
 }
 // ===== AKHIR BLOK: H5_PRESTASI =====
