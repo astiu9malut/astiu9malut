@@ -2627,7 +2627,7 @@ html[data-tema="gelap"] .buku-off-teks em { color: #F6B4D9; }
 
 /* ===== BLOK: REDESAIN_BERANDA_2026 ===== */
 /* Beranda modern: hero kartu besar, ringkasan angka, jadwal + hitung mundur, sorotan bento, kartu pemain, galeri bento, CTA. */
-.hb, .hj, .ht, .pd, .hg, .hpr {
+.hb, .hj, .ht, .pd, .hg, .hpr, .hk {
   --hb-kartu: var(--surface); --hb-kartu2: var(--surface-2); --hb-garis: var(--garis);
   --hb-teks: var(--text); --hb-judul: var(--text-judul); --hb-redup: var(--text-redup);
   --hb-pink: #D94F9C; --hb-pink-lembut: #FCE7F3; --hb-grad: linear-gradient(135deg, #F08CC6 0%, #E879B9 48%, #C9488E 100%);
@@ -2635,7 +2635,7 @@ html[data-tema="gelap"] .buku-off-teks em { color: #F6B4D9; }
   --hb-bayang-hover: 0 2px 6px rgba(70, 30, 70, .08), 0 22px 46px rgba(140, 70, 130, .18);
   background: var(--bg); color: var(--hb-teks);
 }
-html[data-tema="gelap"] .hb, html[data-tema="gelap"] .hj, html[data-tema="gelap"] .ht, html[data-tema="gelap"] .pd, html[data-tema="gelap"] .hg, html[data-tema="gelap"] .hpr {
+html[data-tema="gelap"] .hb, html[data-tema="gelap"] .hj, html[data-tema="gelap"] .ht, html[data-tema="gelap"] .pd, html[data-tema="gelap"] .hg, html[data-tema="gelap"] .hpr, html[data-tema="gelap"] .hk {
   --hb-pink: #F4A1D0; --hb-pink-lembut: rgba(240, 140, 198, .14); --hb-tint: #1B1620;
   --hb-bayang: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 34px rgba(0, 0, 0, .35);
   --hb-bayang-hover: 0 2px 6px rgba(0, 0, 0, .35), 0 22px 46px rgba(0, 0, 0, .5), 0 0 0 1px rgba(240, 140, 198, .25);
@@ -3403,6 +3403,76 @@ html[data-tema="gelap"] .hp-lain { --hp-warna: #F4A1D0; }
 }
 @media (prefers-reduced-motion: reduce) { .hp-kartu, .hp-media img { transition: none; } }
 /* ===== AKHIR BLOK: REDESAIN_PRESTASI_2026 ===== */
+
+/* ===== BLOK: REDESAIN_KONTAK_2026 ===== */
+/* Kontak modern: kartu kontak yang bisa diklik (email, telepon/WA, peta), media sosial, formulir dalam kartu. */
+.hk .halaman-isi { padding-top: 48px; max-width: 1200px; }
+.hk .kontak-grid.hk-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 22px; align-items: start; margin-top: 0; }
+.hk .kontak-kiri.hk-kiri { display: flex; flex-direction: column; gap: 12px; }
+.hk-kartu { display: flex; align-items: center; gap: 16px; min-height: 84px; padding: 16px 18px 16px 16px; border-radius: 22px; background: var(--hb-kartu); border: 1px solid var(--hb-garis); box-shadow: var(--hb-bayang); color: var(--hb-teks); text-decoration: none; text-shadow: none; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+a.hk-kartu[href]:hover { transform: translateY(-3px); box-shadow: var(--hb-bayang-hover); border-color: rgba(232, 121, 185, .45); }
+a.hk-kartu:focus-visible, .hk-mini:focus-visible, .hk-sos:focus-visible { outline: 3px solid rgba(232, 121, 185, .55); outline-offset: 3px; }
+.hk-ikon { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: var(--hb-grad); color: #fff; box-shadow: 0 8px 18px rgba(219, 90, 162, .3); }
+.hk-ikon .ikon { width: 24px; height: 24px; }
+.hk-teks { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hk-teks small { font-size: 12px; font-weight: 700; color: var(--hb-pink); }
+.hk-teks b { font-size: 15.5px; font-weight: 700; color: var(--hb-judul); overflow-wrap: anywhere; }
+.hk-alamat { white-space: pre-line; line-height: 1.45; }
+.hk-teks em { font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--hb-redup); margin-top: 2px; }
+.hk-panah { flex-shrink: 0; color: var(--hb-redup); transition: transform .2s ease, color .2s ease; }
+a.hk-kartu[href]:hover .hk-panah { color: var(--hb-pink); transform: translate(2px, -2px); }
+.hk-kartu-telepon { flex-wrap: wrap; }
+.hk-aksi { display: flex; gap: 8px; width: 100%; padding-left: 68px; }
+.hk-aksi .hk-mini { flex: 1; justify-content: center; }
+.hk-mini { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--hb-garis); background: var(--hb-kartu2); color: var(--hb-judul); font-size: 13px; font-weight: 700; text-decoration: none; text-shadow: none; transition: background-color .2s, color .2s, border-color .2s; }
+.hk-mini[href]:hover { background: var(--hb-grad); color: #fff; border-color: transparent; }
+.hk-mini-wa[href] { background: #22C55E; border-color: transparent; color: #fff; }
+.hk-mini-wa[href]:hover { background: #16A34A; }
+.hk-nonaktif { pointer-events: none; opacity: .5; }
+.hk-kartu.hk-nonaktif { opacity: .7; }
+.hk-kartu.hk-nonaktif .hk-panah, .hk-kartu.hk-nonaktif em { display: none; }
+.hk-sosial-wadah { margin-top: 6px; padding: 16px 18px; border-radius: 22px; background: var(--hb-kartu); border: 1px solid var(--hb-garis); box-shadow: var(--hb-bayang); }
+.hk-sosial-wadah[hidden] { display: none; }
+.hk-sosial-judul { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--hb-redup); }
+.hk-sosial { display: flex; flex-wrap: wrap; gap: 8px; }
+.hk-sos { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 6px; border-radius: 999px; background: var(--hb-grad); color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; text-shadow: none; transition: transform .2s ease, box-shadow .2s ease; }
+.hk-sos img { width: 32px; height: 32px; padding: 6px; border-radius: 50%; background: rgba(255, 255, 255, .2); object-fit: contain; }
+.hk-sos:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(219, 90, 162, .35); }
+
+/* Formulir */
+.hk .kontak-form.hk-form { gap: 16px; padding: 26px; border-radius: 26px; background: var(--hb-kartu); border: 1px solid var(--hb-garis); box-shadow: var(--hb-bayang); }
+.hk-form-kepala h2 { margin: 0; font-family: var(--font-judul); font-weight: 700; font-size: 28px; line-height: 1.05; text-transform: uppercase; color: var(--hb-judul); }
+.hk-form-kepala p { margin: 6px 0 0; font-size: 13px; color: var(--hb-redup); }
+.hk-wajib { color: #E11D74; }
+html[data-tema="gelap"] .hk-wajib { color: #F9A8D4; }
+.hk .kontak-form .field-label { font-family: var(--font-isi); font-weight: 700; font-size: 13.5px; letter-spacing: 0; color: var(--hb-judul); }
+.hk-label-baris { display: flex; align-items: baseline; gap: 4px; }
+.hk-hitung { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--hb-redup); }
+.hk .kontak-form .input { min-height: 48px; border-radius: 14px; background: var(--hb-kartu2); border: 1px solid var(--hb-garis); color: var(--hb-judul); box-shadow: none; font-size: 15px; }
+.hk .kontak-form textarea.input { min-height: 140px; padding-top: 12px; resize: vertical; }
+.hk .kontak-form .input::placeholder { color: var(--hb-redup); opacity: .85; }
+.hk .kontak-form .input:focus { border-color: var(--hb-pink); box-shadow: 0 0 0 4px rgba(232, 121, 185, .18); background: var(--hb-kartu); outline: 0; }
+.hk .kontak-form .input.salah { border-color: #EF4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, .14); }
+.hk .kontak-form .tombol-captcha { width: 44px; height: 44px; border-radius: 12px; border-color: var(--hb-garis); color: var(--hb-pink); background: var(--hb-kartu2); }
+.hk .kontak-form .captcha-gambar { border-radius: 12px; overflow: hidden; }
+.hk .kontak-form .tombol-merah { min-height: 52px; margin-top: 4px; border-radius: 14px; background: var(--hb-grad); color: #fff; font-family: var(--font-isi); font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; box-shadow: 0 12px 26px rgba(219, 90, 162, .35); }
+.hk .kontak-form .tombol-merah:hover { background: var(--hb-grad); filter: brightness(1.05); transform: translateY(-2px); box-shadow: 0 16px 30px rgba(219, 90, 162, .42); }
+.hk .kontak-form .tombol-merah:focus-visible { box-shadow: 0 0 0 4px rgba(232, 121, 185, .35); }
+
+@media (max-width: 900px) {
+  .hk .kontak-grid.hk-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .hk .halaman-isi { padding-top: 28px; }
+  .hk-kartu { gap: 12px; padding: 14px; border-radius: 18px; }
+  .hk-ikon { flex-basis: 46px; width: 46px; height: 46px; border-radius: 14px; }
+  .hk-aksi { width: 100%; padding-left: 0; }
+  .hk-mini { flex: 1; justify-content: center; }
+  .hk .kontak-form.hk-form { padding: 18px; border-radius: 20px; }
+  .hk-form-kepala h2 { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .hk-kartu, .hk-sos, .hk-panah { transition: none; } }
+/* ===== AKHIR BLOK: REDESAIN_KONTAK_2026 ===== */
 
 /* ===== BLOK: PENYESUAIAN_HEADER_SPONSOR_GARIS ===== */
 /* 1) Deskripsi header halaman cukup 1 baris di layar lebar */

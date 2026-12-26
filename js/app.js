@@ -336,6 +336,7 @@ function pasangPengaturan(p) {
   $('#kontak-email').textContent = p.Email || '-';
   $('#kontak-telepon').textContent = p.Telepon || '-';
   $('#kontak-alamat').textContent = p.AlamatMarkas || '-';
+  pasangKontakAksi(p);
 }
 // ===== AKHIR BLOK: PUBLIK_DATA =====
 
@@ -2710,6 +2711,38 @@ function kirimKontak(e) {
     form.reset();
     toast('Pesan terkirim. Terima kasih!', 'sukses');
   }).catch(gagal).finally(function () { tombolMemuat(btn, false); resetCaptchaKontak(); });
+}
+// Tautan aksi kartu kontak (email, telepon, WhatsApp, peta, media sosial) dari Pengaturan.
+function pasangKontakAksi(p) {
+  const setLink = function (id, url) {
+    const a = document.getElementById(id);
+    if (!a) return;
+    if (url) { a.href = url; a.classList.remove('hk-nonaktif'); a.removeAttribute('aria-disabled'); }
+    else { a.removeAttribute('href'); a.classList.add('hk-nonaktif'); a.setAttribute('aria-disabled', 'true'); }
+  };
+  setLink('kontak-email-link', p.Email ? 'mailto:' + p.Email : '');
+  let hp = String(p.Telepon || '').replace(/[^\d+]/g, '');
+  setLink('kontak-telepon-link', hp ? 'tel:' + hp : '');
+  hp = hp.replace(/^\+/, '').replace(/^0/, '62');
+  setLink('kontak-wa-link', hp.length >= 9 ? 'https://wa.me/' + hp : '');
+  const alamat = String(p.AlamatMarkas || '').replace(/\s+/g, ' ').trim();
+  setLink('kontak-peta-link', alamat ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(alamat + ', Maluku Utara') : '');
+  const sos = [['FacebookURL', 'ikonFb', 'Facebook'], ['InstagramURL', 'ikonIg', 'Instagram'], ['TiktokURL', 'ikonTiktok', 'TikTok'], ['YoutubeURL', 'ikonYt', 'YouTube']]
+    .filter(function (x) { return urlAman(p[x[0]]); });
+  const aset = (typeof ASET !== 'undefined' ? ASET : (S.publik && S.publik.aset) || {});
+  $('#kontak-sosial-wadah').hidden = !sos.length;
+  $('#kontak-sosial').innerHTML = sos.map(function (x) {
+    const ik = urlAman(aset[x[1]]) || aset[x[1]] || '';
+    return '<a class="hk-sos" href="' + esc(urlAman(p[x[0]])) + '" target="_blank" rel="noopener noreferrer" aria-label="' + x[2] + '">' +
+      (ik ? '<img src="' + esc(ik) + '" alt="">' : '') + '<span>' + x[2] + '</span></a>';
+  }).join('');
+  const ta = $('#form-kontak textarea[name="Pesan"]');
+  if (ta && !ta.dataset.hitung) {
+    ta.dataset.hitung = '1';
+    const tulis = function () { $('#kontak-hitung').textContent = ta.value.length + '/2000'; };
+    ta.addEventListener('input', tulis);
+    $('#form-kontak').addEventListener('reset', function () { setTimeout(tulis, 0); });
+  }
 }
 // ===== AKHIR BLOK: H6_KONTAK =====
 

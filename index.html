@@ -94,6 +94,7 @@
   <symbol id="i-gerigi" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></g></symbol>
   <symbol id="i-kunci-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-6.5 7-6.5 1.3 0 2.5.3 3.5.8"/><circle cx="18" cy="17" r="2.5"/><path d="M18 12v2.5m0 5V22m4.3-7.5-2.1 1.2m-4.4 2.6-2.1 1.2m8.6 0-2.1-1.2m-4.4-2.6-2.1-1.2"/></g></symbol>
   <symbol id="i-tautan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4 10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></g></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.6c0 3.3 3 6.4 6.4 6.4l1.1-1.4-2-1-1 .8a4.6 4.6 0 0 1-2.9-2.9l.8-1-1-2z"/></g></symbol>
   <symbol id="i-jam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9.5v.5"/></g></symbol>
   <symbol id="i-penanda" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 3h12v18l-6-4-6 4z"/></symbol>
@@ -434,35 +435,52 @@
 
 
 <!-- ===== BLOK: H6_KONTAK ===== -->
-    <section class="hal" id="hal-kontak" data-hal-id="kontak" hidden>
+    <section class="hal hk" id="hal-kontak" data-hal-id="kontak" hidden>
       <div class="wadah halaman-isi">
-        <h2 class="judul-section judul-halaman">Kontak Kami</h2>
-        <div class="kontak-grid">
-          <div class="kontak-kiri">
-            <div class="kontak-mini">
-              <span class="kontak-ikon"><svg class="ikon"><use href="#i-surat"/></svg></span>
-              <h4 class="kontak-label">Email</h4>
-              <p class="kontak-nilai" id="kontak-email">-</p>
+        <header class="hj-kepala">
+          <div class="hj-kepala-teks">
+            <p class="hb-sub">Hubungi kami</p>
+            <h1 class="hb-judul">Kontak Kami</h1>
+            <p class="hj-deskripsi">Ada pertanyaan soal pendaftaran, jadwal latihan, atau kerja sama sponsor? Hubungi kami langsung atau kirim pesan lewat formulir.</p>
+          </div>
+        </header>
+        <div class="kontak-grid hk-grid">
+          <div class="kontak-kiri hk-kiri">
+            <a class="hk-kartu" id="kontak-email-link" target="_blank" rel="noopener">
+              <span class="hk-ikon"><svg class="ikon" aria-hidden="true"><use href="#i-surat"/></svg></span>
+              <span class="hk-teks"><small>Email</small><b id="kontak-email">-</b></span>
+              <svg class="ikon-kecil hk-panah" aria-hidden="true"><use href="#i-panah-serong"/></svg>
+            </a>
+            <div class="hk-kartu hk-kartu-telepon">
+              <span class="hk-ikon"><svg class="ikon" aria-hidden="true"><use href="#i-telepon"/></svg></span>
+              <span class="hk-teks"><small>Telepon / WhatsApp</small><b id="kontak-telepon">-</b></span>
+              <span class="hk-aksi">
+                <a class="hk-mini" id="kontak-telepon-link" aria-label="Telepon"><svg class="ikon-kecil" aria-hidden="true"><use href="#i-telepon"/></svg><span>Telepon</span></a>
+                <a class="hk-mini hk-mini-wa" id="kontak-wa-link" target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp"><svg class="ikon-kecil" aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp</span></a>
+              </span>
             </div>
-            <div class="kontak-mini">
-              <span class="kontak-ikon"><svg class="ikon"><use href="#i-telepon"/></svg></span>
-              <h4 class="kontak-label">Telepon</h4>
-              <p class="kontak-nilai" id="kontak-telepon">-</p>
-            </div>
-            <div class="kontak-markas">
-              <svg class="markas-ikon"><use href="#i-lokasi"/></svg>
-              <h3 class="markas-judul">Lokasi ASTI U9</h3>
-              <p class="markas-alamat" id="kontak-alamat">-</p>
+            <a class="hk-kartu hk-kartu-lokasi" id="kontak-peta-link" target="_blank" rel="noopener noreferrer">
+              <span class="hk-ikon"><svg class="ikon" aria-hidden="true"><use href="#i-lokasi"/></svg></span>
+              <span class="hk-teks"><small>Lokasi ASTI U9</small><b class="hk-alamat" id="kontak-alamat">-</b><em>Buka di Google Maps</em></span>
+              <svg class="ikon-kecil hk-panah" aria-hidden="true"><use href="#i-panah-serong"/></svg>
+            </a>
+            <div class="hk-sosial-wadah" id="kontak-sosial-wadah" hidden>
+              <p class="hk-sosial-judul">Ikuti kami</p>
+              <div class="hk-sosial" id="kontak-sosial"></div>
             </div>
           </div>
 
-          <form class="kontak-form" id="form-kontak" novalidate>
-            <div class="form-2">
-              <label class="field"><span class="field-label">Nama Lengkap</span><input class="input" name="NamaLengkap" maxlength="100" placeholder="Masukkan nama lengkap Anda" required></label>
-              <label class="field"><span class="field-label">Alamat Email</span><input class="input" name="Email" type="email" maxlength="120" placeholder="Masukkan alamat email Anda" required></label>
+          <form class="kontak-form hk-form" id="form-kontak" novalidate>
+            <div class="hk-form-kepala">
+              <h2>Kirim pesan</h2>
+              <p>Kolom bertanda <span class="hk-wajib">*</span> wajib diisi.</p>
             </div>
-            <label class="field"><span class="field-label">Subjek</span><input class="input" name="Subjek" maxlength="150" placeholder="Apa perihal pesan Anda?" required></label>
-            <label class="field"><span class="field-label">Pesan</span><textarea class="input" name="Pesan" rows="5" maxlength="2000" placeholder="Tulis pesan Anda di sini..." required></textarea></label>
+            <div class="form-2">
+              <label class="field"><span class="field-label">Nama Lengkap <span class="hk-wajib">*</span></span><input class="input" name="NamaLengkap" maxlength="100" placeholder="Nama lengkap Anda" autocomplete="name" required></label>
+              <label class="field"><span class="field-label">Alamat Email <span class="hk-wajib">*</span></span><input class="input" name="Email" type="email" maxlength="120" placeholder="nama@email.com" autocomplete="email" inputmode="email" required></label>
+            </div>
+            <label class="field"><span class="field-label">Subjek <span class="hk-wajib">*</span></span><input class="input" name="Subjek" maxlength="150" placeholder="Misal: Pendaftaran pemain baru" required></label>
+            <label class="field"><span class="field-label hk-label-baris">Pesan <span class="hk-wajib">*</span><small class="hk-hitung" id="kontak-hitung">0/2000</small></span><textarea class="input" name="Pesan" rows="5" maxlength="2000" placeholder="Tulis pesan Anda di sini..." required></textarea></label>
             <div class="field kontak-captcha">
               <span class="field-label">Verifikasi</span>
               <div class="recaptcha-wadah" id="recaptcha-wadah" hidden></div>
