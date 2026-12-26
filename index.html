@@ -259,19 +259,42 @@
 
 
 <!-- ===== BLOK: H2_JADWAL ===== -->
-    <section class="hal" id="hal-jadwal" data-hal-id="jadwal" hidden>
+    <section class="hal hj" id="hal-jadwal" data-hal-id="jadwal" hidden>
       <div class="wadah halaman-isi">
-        <div class="jadwal-filter">
+        <header class="hj-kepala">
+          <div class="hj-kepala-teks">
+            <p class="hb-sub">Agenda tim</p>
+            <h1 class="hb-judul">Jadwal Pertandingan</h1>
+            <p class="hj-deskripsi">Semua turnamen, festival, dan uji coba ASTI U9 Maluku Utara. Waktu dalam WIT.</p>
+          </div>
+          <div class="hj-ringkas" id="hj-ringkas" aria-label="Ringkasan jadwal">
+            <div class="hj-angka hj-angka-utama"><b id="hj-n-datang">–</b><span>Akan datang</span></div>
+            <div class="hj-angka"><b id="hj-n-selesai">–</b><span>Selesai</span></div>
+            <div class="hj-angka"><b id="hj-n-tunda">–</b><span>Ditunda</span></div>
+          </div>
+        </header>
+
+        <div class="hj-sorot" id="hj-sorot" hidden></div>
+
+        <div class="jadwal-filter hj-alat">
+          <div class="hb-segmen hj-segmen" role="tablist" aria-label="Saring status">
+            <button type="button" role="tab" class="aktif" aria-selected="true" data-hj-status="">Semua</button>
+            <button type="button" role="tab" aria-selected="false" data-hj-status="Akan Datang">Akan datang</button>
+            <button type="button" role="tab" aria-selected="false" data-hj-status="Selesai">Selesai</button>
+            <button type="button" role="tab" aria-selected="false" data-hj-status="Ditunda">Ditunda</button>
+          </div>
           <div class="pilih-bulan" id="pilih-bulan">
-            <select class="pb-asli" id="filter-bulan" aria-hidden="true" tabindex="-1"><option value="">Pilih Bulan</option></select>
+            <select class="pb-asli" id="filter-bulan" aria-hidden="true" tabindex="-1"><option value="">Semua bulan</option></select>
             <button class="pb-tombol" id="pb-tombol" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pb-daftar">
-              <span id="pb-label">Pilih Bulan</span>
+              <svg class="ikon-kecil" aria-hidden="true"><use href="#i-kalender"/></svg>
+              <span id="pb-label">Semua bulan</span>
               <svg class="pilih-bulan-ikon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </button>
             <ul class="pb-daftar" id="pb-daftar" role="listbox" aria-label="Pilih bulan" tabindex="-1" hidden></ul>
           </div>
         </div>
-        <div class="daftar-jadwal" id="daftar-jadwal"><div class="teks-memuat kerangka kerangka-daftar" role="status" aria-label="Memuat"><div class="k-baris-jadwal"><span class="k k-logo"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div><div class="k-baris-jadwal"><span class="k k-logo"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div><div class="k-baris-jadwal"><span class="k k-logo"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div></div></div>
+
+        <div class="daftar-jadwal hj-daftar" id="daftar-jadwal"><div class="teks-memuat kerangka kerangka-daftar" role="status" aria-label="Memuat"><div class="k-baris-jadwal"><span class="k k-logo"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div><div class="k-baris-jadwal"><span class="k k-logo"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div><div class="k-baris-jadwal"><span class="k k-logo"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div></div></div>
       </div>
     </section>
 <!-- ===== AKHIR BLOK: H2_JADWAL ===== -->

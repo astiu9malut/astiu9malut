@@ -2627,7 +2627,7 @@ html[data-tema="gelap"] .buku-off-teks em { color: #F6B4D9; }
 
 /* ===== BLOK: REDESAIN_BERANDA_2026 ===== */
 /* Beranda modern: hero kartu besar, ringkasan angka, jadwal + hitung mundur, sorotan bento, kartu pemain, galeri bento, CTA. */
-.hb {
+.hb, .hj {
   --hb-kartu: var(--surface); --hb-kartu2: var(--surface-2); --hb-garis: var(--garis);
   --hb-teks: var(--text); --hb-judul: var(--text-judul); --hb-redup: var(--text-redup);
   --hb-pink: #D94F9C; --hb-pink-lembut: #FCE7F3; --hb-grad: linear-gradient(135deg, #F08CC6 0%, #E879B9 48%, #C9488E 100%);
@@ -2635,7 +2635,7 @@ html[data-tema="gelap"] .buku-off-teks em { color: #F6B4D9; }
   --hb-bayang-hover: 0 2px 6px rgba(70, 30, 70, .08), 0 22px 46px rgba(140, 70, 130, .18);
   background: var(--bg); color: var(--hb-teks);
 }
-html[data-tema="gelap"] .hb {
+html[data-tema="gelap"] .hb, html[data-tema="gelap"] .hj {
   --hb-pink: #F4A1D0; --hb-pink-lembut: rgba(240, 140, 198, .14); --hb-tint: #1B1620;
   --hb-bayang: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 34px rgba(0, 0, 0, .35);
   --hb-bayang-hover: 0 2px 6px rgba(0, 0, 0, .35), 0 22px 46px rgba(0, 0, 0, .5), 0 0 0 1px rgba(240, 140, 198, .25);
@@ -2873,6 +2873,129 @@ html[data-tema="gelap"] .hb {
   .hb-stat, .hb-jd, .hb-award, .hb-pemain, .hb-pemain img, .hb-gi img, .hb-award-foto img { transition: none; }
 }
 /* ===== AKHIR BLOK: REDESAIN_BERANDA_2026 ===== */
+
+/* ===== BLOK: REDESAIN_JADWAL_2026 ===== */
+/* Halaman Jadwal modern: header + ringkasan, kartu pertandingan berikutnya, saring status & bulan, linimasa per bulan. */
+.hj .halaman-isi { padding-top: 48px; max-width: 1100px; }
+.hj-kepala { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+.hj-kepala-teks { max-width: 560px; }
+.hj-deskripsi { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--hb-redup); }
+.hj-ringkas { display: flex; gap: 10px; }
+.hj-angka { min-width: 104px; padding: 14px 18px; border-radius: 18px; background: var(--hb-kartu); border: 1px solid var(--hb-garis); box-shadow: var(--hb-bayang); display: flex; flex-direction: column; gap: 2px; }
+.hj-angka b { font-family: var(--font-judul); font-weight: 700; font-size: 32px; line-height: 1; color: var(--hb-judul); }
+.hj-angka span { font-size: 13px; font-weight: 600; color: var(--hb-redup); }
+.hj-angka-utama { background: var(--hb-grad); border-color: transparent; }
+.hj-angka-utama b, .hj-angka-utama span { color: #fff; }
+
+/* Kartu pertandingan berikutnya */
+.hj-sorot { margin-bottom: 28px; }
+.hj-laga { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: center; padding: clamp(22px, 3.4vw, 36px); border-radius: 28px; background: radial-gradient(520px 320px at 100% 0%, rgba(255, 255, 255, .2), transparent 60%), var(--hb-grad); color: #fff; box-shadow: 0 20px 44px rgba(219, 90, 162, .3); }
+.hj-laga-nama { margin: 16px 0 12px; font-family: var(--font-judul); font-weight: 700; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.04; text-transform: uppercase; color: #fff; }
+.hj-laga-aksi { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.hj-tombol-putih { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 14px; background: #fff; color: #B83C80; font-weight: 700; font-size: 14.5px; text-decoration: none; text-shadow: none; box-shadow: 0 10px 22px rgba(80, 20, 60, .2); transition: transform .2s ease; }
+.hj-tombol-putih:hover { transform: translateY(-2px); }
+.hj-laga .hb-tombol-kaca { min-height: 48px; font-size: 14.5px; }
+.hj-laga-kanan { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 16px; }
+.hj-laga-logo { width: 64px; height: 64px; object-fit: contain; opacity: .95; }
+.hj .hj-hitung { margin: 0; padding: 0; width: 100%; max-width: 380px; }
+.hj .hj-hitung b { font-size: 30px; }
+
+/* Alat saring */
+.hj .jadwal-filter.hj-alat { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
+.hj-segmen { flex-wrap: wrap; }
+.hj-segmen button { min-height: 44px; }
+.hj .pb-tombol { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 14px; background: var(--hb-kartu); border: 1px solid var(--hb-garis); color: var(--hb-judul); box-shadow: var(--hb-bayang); font-family: var(--font-isi); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.hj .pb-tombol:hover { transform: none; filter: none; border-color: var(--hb-pink); box-shadow: var(--hb-bayang-hover); }
+.hj .pb-tombol .ikon-kecil { color: var(--hb-pink); }
+.hj .pb-tombol .pilih-bulan-ikon { color: var(--hb-redup); }
+.hj .pb-daftar { right: 0; left: auto; border-radius: 16px; }
+
+/* Linimasa */
+.hj-bagian + .hj-bagian { margin-top: 40px; }
+.hj-bagian-judul { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-family: var(--font-isi); font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--hb-redup); }
+.hj-bagian-judul::after { content: ''; flex: 1; height: 1px; background: var(--hb-garis); }
+.hj-grup + .hj-grup { margin-top: 26px; }
+.hj-bulan { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; font-family: var(--font-judul); font-weight: 700; font-size: 24px; text-transform: uppercase; color: var(--hb-judul); }
+.hj-bulan i { font-style: normal; font-family: var(--font-isi); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--hb-pink-lembut); color: var(--hb-pink); text-transform: none; }
+.hj-tumpuk { display: flex; flex-direction: column; gap: 12px; }
+
+.hj-kartu { position: relative; display: flex; align-items: center; gap: 18px; padding: 16px 18px 16px 16px; border-radius: 22px; background: var(--hb-kartu); border: 1px solid var(--hb-garis); box-shadow: var(--hb-bayang); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.hj-kartu:hover { transform: translateY(-2px); box-shadow: var(--hb-bayang-hover); border-color: rgba(232, 121, 185, .45); }
+.hj-tgl { flex: 0 0 76px; height: 86px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--hb-pink-lembut); color: var(--hb-pink); font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.hj-tgl b { font-family: var(--font-judul); font-size: 34px; line-height: 1; letter-spacing: 0; margin: 2px 0; }
+.hj-isi { flex: 1; min-width: 0; }
+.hj-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.hj-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.hj-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.hj-relatif { font-size: 12.5px; font-weight: 600; color: var(--hb-redup); }
+.hj-nama { margin: 0; font-family: var(--font-judul); font-weight: 700; font-size: 22px; line-height: 1.15; text-transform: uppercase; color: var(--hb-judul); overflow-wrap: anywhere; }
+.hj-info { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--hb-redup); }
+.hj-info span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.hj-info .ikon-kecil { color: var(--hb-pink); flex-shrink: 0; }
+.hj-aksi { display: flex; gap: 8px; flex-shrink: 0; }
+.hj-tombol-ikon { width: 44px; height: 44px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--hb-garis); background: var(--hb-kartu2); color: var(--hb-judul); transition: background-color .2s, color .2s, border-color .2s; }
+.hj-tombol-ikon .ikon { width: 20px; height: 20px; }
+.hj-tombol-ikon:hover { background: var(--hb-grad); color: #fff; border-color: transparent; }
+.hj-tombol-ikon:focus-visible, .hj-tombol-putih:focus-visible, .hj-segmen button:focus-visible, .hj-tombol-reset:focus-visible { outline: 3px solid rgba(232, 121, 185, .55); outline-offset: 2px; }
+
+/* Warna status */
+.hj-s-datang .hj-status { background: #FCE7F3; color: #BE185D; }
+.hj-s-selesai .hj-status { background: #DCFCE7; color: #166534; }
+.hj-s-tunda .hj-status { background: #FEF3C7; color: #92400E; }
+.hj-s-datang { border-left: 4px solid #E879B9; }
+.hj-s-tunda { border-left: 4px solid #F59E0B; }
+.hj-s-selesai { border-left: 4px solid var(--hb-garis); }
+.hj-lbl-hp { display: none; }
+.hj-s-selesai .hj-tgl { background: var(--hb-kartu2); color: var(--hb-redup); }
+.hj-s-selesai .hj-nama { color: var(--hb-teks); }
+html[data-tema="gelap"] .hj-s-datang .hj-status { background: rgba(240, 140, 198, .16); color: #F9B8DC; }
+html[data-tema="gelap"] .hj-s-selesai .hj-status { background: rgba(34, 197, 94, .16); color: #86EFAC; }
+html[data-tema="gelap"] .hj-s-tunda .hj-status { background: rgba(245, 158, 11, .16); color: #FCD34D; }
+
+.hj-kosong { min-height: 240px; }
+.hj-kosong .ikon { width: 40px; height: 40px; color: var(--hb-pink); }
+.hj-kosong b { color: var(--hb-judul); font-size: 15px; }
+.hj-tombol-reset { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--hb-grad); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+
+@media (max-width: 860px) {
+  .hj-laga { grid-template-columns: 1fr; }
+  .hj-laga-kanan { align-items: stretch; }
+  .hj-laga-logo { display: none; }
+  .hj .hj-hitung { max-width: none; }
+}
+@media (max-width: 600px) {
+  .hj .halaman-isi { padding-top: 28px; }
+  .hj-kepala { margin-bottom: 20px; }
+  .hj-ringkas { width: 100%; }
+  .hj-angka { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 16px; }
+  .hj-angka b { font-size: 26px; }
+  .hj-angka span { font-size: 12px; }
+  .hj-laga { border-radius: 22px; }
+  .hj-laga-aksi a { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0 12px; font-size: 13.5px; white-space: nowrap; }
+  .hj .hj-hitung b { font-size: 24px; }
+  .hj .jadwal-filter.hj-alat { flex-direction: column; align-items: stretch; }
+  .hj-segmen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hj-segmen button { padding: 0 6px; font-size: 12.5px; justify-content: center; }
+  .hj .pilih-bulan, .hj .pb-tombol { width: 100%; }
+  .hj .pb-tombol #pb-label { flex: 1; text-align: left; }
+  .hj .pb-daftar { left: 0; right: 0; }
+  .hj-kartu { flex-wrap: wrap; align-items: flex-start; gap: 12px 14px; padding: 14px; border-radius: 20px; }
+  .hj-tgl { flex-basis: 62px; height: 72px; border-radius: 16px; }
+  .hj-tgl b { font-size: 28px; }
+  .hj-nama { font-size: 19px; }
+  .hj-aksi { width: 100%; gap: 8px; }
+  .hj-tombol-ikon { flex: 1 1 0; width: auto; height: 44px; gap: 6px; font-size: 13.5px; font-weight: 700; text-decoration: none; }
+  .hj-tombol-ikon .ikon { width: 18px; height: 18px; }
+  .hj-lbl-hp { display: inline; }
+  .hj-lbl-pc { display: none; }
+  .hj-segmen button { white-space: nowrap; font-size: 12px; padding: 0 4px; }
+  .hj-aksi:empty { display: none; }
+  .hj-bulan { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hj-kartu, .hj-tombol-putih { transition: none; }
+}
+/* ===== AKHIR BLOK: REDESAIN_JADWAL_2026 ===== */
 
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }

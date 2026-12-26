@@ -625,29 +625,184 @@ function bukaVideo(id) {
 
 
 // ===== BLOK: H2_JADWAL =====
+const STATUS_JADWAL = {
+  'Akan Datang': { kelas: 'datang', label: 'Akan datang' },
+  'Selesai': { kelas: 'selesai', label: 'Selesai' },
+  'Ditunda': { kelas: 'tunda', label: 'Ditunda' }
+};
+
+// Selisih hari antara dua tanggal "YYYY-MM-DD".
+function selisihHari(dari, ke) {
+  const a = pecahTgl(dari), b = pecahTgl(ke);
+  if (!a || !b) return null;
+  return Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 86400000);
+}
+
+function teksRelatif(j, hariIni) {
+  const n = selisihHari(hariIni, j.Tanggal);
+  if (n === null) return '';
+  if (n === 0) return 'Hari ini';
+  if (n === 1) return 'Besok';
+  if (n > 1) return n + ' hari lagi';
+  if (n === -1) return 'Kemarin';
+  return Math.abs(n) + ' hari lalu';
+}
+
+function linkPeta(lokasi) {
+  return lokasi ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lokasi + ', Maluku Utara') : '';
+}
+
+// Link "tambah ke Google Kalender" (durasi 2 jam, zona WIT).
+function linkKalender(j) {
+  const p = pecahTgl(j.Tanggal);
+  if (!p) return '';
+  const w = /^(\d{1,2}):(\d{2})/.exec(j.Waktu || '') || [0, '8', '00'];
+  const f = function (dt) {
+    const z = function (n) { return String(n).padStart(2, '0'); };
+    return dt.getUTCFullYear() + z(dt.getUTCMonth() + 1) + z(dt.getUTCDate()) + 'T' + z(dt.getUTCHours()) + z(dt.getUTCMinutes()) + '00';
+  };
+  const mulai = new Date(Date.UTC(p.y, p.m - 1, p.d, +w[1], +w[2]));
+  const selesai = new Date(mulai.getTime() + 2 * 3600000);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('ASTI U9 - ' + j.NamaTurnamen) +
+    '&dates=' + f(mulai) + '/' + f(selesai) + '&ctz=Asia/Jayapura&location=' + encodeURIComponent(j.Lokasi || '') +
+    '&details=' + encodeURIComponent('Jadwal pertandingan ASTI U9 Maluku Utara');
+}
+
+function hitungMundurJadwal(j) {
+  clearInterval(S.hjHitung);
+  const p = pecahTgl(j.Tanggal);
+  const w = /^(\d{1,2}):(\d{2})/.exec(j.Waktu || '') || [0, 0, 0];
+  const target = p ? new Date(p.y, p.m - 1, p.d, +w[1], +w[2]) : null;
+  const tulis = function () {
+    const el = document.getElementById('hj-hitung');
+    if (!el || !target) { clearInterval(S.hjHitung); return; }
+    let s = Math.max(0, Math.floor((target - new Date()) / 1000));
+    const h = Math.floor(s / 86400); s %= 86400;
+    const jm = Math.floor(s / 3600); s %= 3600;
+    const mn = Math.floor(s / 60); s %= 60;
+    el.innerHTML = [[h, 'Hari'], [jm, 'Jam'], [mn, 'Menit'], [s, 'Detik']].map(function (x) {
+      return '<div><b>' + String(x[0]).padStart(2, '0') + '</b><span>' + x[1] + '</span></div>';
+    }).join('');
+  };
+  tulis();
+  S.hjHitung = setInterval(tulis, 1000);
+}
+
+function kartuJadwal(j, hariIni) {
+  const p = pecahTgl(j.Tanggal);
+  const st = STATUS_JADWAL[j.Status] || { kelas: 'datang', label: j.Status || '-' };
+  const lewat = j.Tanggal < hariIni;
+  const hari = p ? HARI[new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay()].slice(0, 3) : '';
+  const peta = linkPeta(j.Lokasi);
+  const kal = (!lewat && j.Status !== 'Selesai') ? linkKalender(j) : '';
+  return '<article class="hj-kartu animasi-muncul hj-s-' + st.kelas + '">' +
+    '<div class="hj-tgl" aria-hidden="true"><span>' + esc(hari) + '</span><b>' + (p ? p.d : '') + '</b><span>' + (p ? BLN3[p.m - 1] : '') + '</span></div>' +
+    '<div class="hj-isi">' +
+      '<div class="hj-meta"><span class="hj-status">' + esc(st.label) + '</span><span class="hj-relatif">' + esc(teksRelatif(j, hariIni)) + '</span></div>' +
+      '<h3 class="hj-nama">' + esc(j.NamaTurnamen) + '</h3>' +
+      '<div class="hj-info"><span>' + ikon('i-jam') + esc(j.Waktu) + ' WIT</span>' +
+      (j.Lokasi ? '<span>' + ikon('i-lokasi') + esc(j.Lokasi) + '</span>' : '') + '</div>' +
+    '</div>' +
+    '<div class="hj-aksi">' +
+      (peta ? '<a class="hj-tombol-ikon" href="' + esc(peta) + '" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi ' + esc(j.Lokasi) + ' di Google Maps" title="Lihat lokasi">' + ikon('i-lokasi', 'ikon') + '<span class="hj-lbl-hp">Lokasi</span></a>' : '') +
+      (kal ? '<a class="hj-tombol-ikon" href="' + esc(kal) + '" target="_blank" rel="noopener noreferrer" aria-label="Tambah ' + esc(j.NamaTurnamen) + ' ke Google Kalender" title="Tambah ke kalender">' + ikon('i-tambah', 'ikon') + '<span class="hj-lbl-hp">Kalender</span></a>' : '') +
+    '</div></article>';
+}
+
+function grupBulanJadwal(daftar, hariIni) {
+  const urut = [];
+  daftar.forEach(function (j) { const k = j.Tanggal.slice(0, 7); if (urut.indexOf(k) === -1) urut.push(k); });
+  return urut.map(function (k) {
+    const isi = daftar.filter(function (j) { return j.Tanggal.slice(0, 7) === k; });
+    return '<div class="hj-grup"><h3 class="hj-bulan"><span>' + esc(namaBulan(k)) + '</span><i>' + isi.length + ' jadwal</i></h3>' +
+      '<div class="hj-tumpuk">' + isi.map(function (j) { return kartuJadwal(j, hariIni); }).join('') + '</div></div>';
+  }).join('');
+}
+
 function renderJadwal() {
-  const semua = S.publik.jadwal.slice().sort(function (a, b) { return (b.Tanggal + b.Waktu).localeCompare(a.Tanggal + a.Waktu); });
+  const d = S.publik;
+  const hariIni = d.hariIni;
+  const semua = d.jadwal.slice().sort(function (a, b) { return (b.Tanggal + b.Waktu).localeCompare(a.Tanggal + a.Waktu); });
   const bulan = [];
   semua.forEach(function (j) { const k = j.Tanggal.slice(0, 7); if (k && bulan.indexOf(k) === -1) bulan.push(k); });
   const sel = $('#filter-bulan');
   const nilai = sel.value;
-  sel.innerHTML = '<option value="">Pilih Bulan</option>' + bulan.map(function (k) { return '<option value="' + k + '">' + esc(namaBulan(k)) + '</option>'; }).join('');
+  sel.innerHTML = '<option value="">Semua bulan</option>' + bulan.map(function (k) { return '<option value="' + k + '">' + esc(namaBulan(k)) + '</option>'; }).join('');
   sel.value = bulan.indexOf(nilai) !== -1 ? nilai : '';
   sinkronPilihBulan();
 
-  const pilih = sel.value;
-  const tampil = bulan.filter(function (k) { return !pilih || k === pilih; });
-  const logo = ASET.logoPutih;
-  $('#daftar-jadwal').innerHTML = tampil.length ? tampil.map(function (k) {
-    const isi = semua.filter(function (j) { return j.Tanggal.slice(0, 7) === k; });
-    return '<div class="grup-bulan"><h2 class="bulan-judul">' + esc(namaBulan(k)) + '</h2>' + isi.map(function (j) {
-      return '<article class="jadwal-baris animasi-muncul' + (j.Status === 'Selesai' ? ' jb-selesai' : '') + '">' +
-        (logo ? '<img class="jb-logo" src="' + esc(logo) + '" alt="">' : '') +
-        '<div class="jb-info"><span>' + esc(j.Lokasi) + '</span><span>' + esc(tglPanjang(j.Tanggal)) + '</span></div>' +
-        '<span class="jb-waktu">' + esc(j.Waktu) + ' WIT</span>' +
-        '<h3 class="jb-nama">' + esc(j.NamaTurnamen) + '</h3></article>';
-    }).join('') + '</div>';
-  }).join('') : '<p class="teks-kosong">Belum ada jadwal</p>';
+  // Ringkasan
+  const datang = semua.filter(function (j) { return j.Status === 'Akan Datang' && j.Tanggal >= hariIni; });
+  $('#hj-n-datang').textContent = datang.length;
+  $('#hj-n-selesai').textContent = semua.filter(function (j) { return j.Status === 'Selesai'; }).length;
+  $('#hj-n-tunda').textContent = semua.filter(function (j) { return j.Status === 'Ditunda'; }).length;
+
+  // Saring status
+  const status = S.hjStatus || '';
+  $$('[data-hj-status]').forEach(function (b) {
+    const aktif = b.dataset.hjStatus === status;
+    b.classList.toggle('aktif', aktif);
+    b.setAttribute('aria-selected', aktif ? 'true' : 'false');
+    b.onclick = function () { S.hjStatus = b.dataset.hjStatus; renderJadwal(); };
+  });
+
+  const bulanPilih = sel.value;
+  const cocok = semua.filter(function (j) {
+    return (!bulanPilih || j.Tanggal.slice(0, 7) === bulanPilih) && (!status || j.Status === status);
+  });
+
+  // Kartu sorotan: pertandingan terdekat (hanya tanpa saring bulan)
+  const berikut = datang.slice().sort(function (a, b) { return (a.Tanggal + a.Waktu).localeCompare(b.Tanggal + b.Waktu); })[0];
+  const tampilSorot = !!berikut && !bulanPilih && (!status || status === 'Akan Datang');
+  const sorot = $('#hj-sorot');
+  sorot.hidden = !tampilSorot;
+  if (tampilSorot) {
+    const peta = linkPeta(berikut.Lokasi);
+    const logo = ASET.logoPutih;
+    sorot.innerHTML = '<article class="hj-laga">' +
+      '<div class="hj-laga-kiri">' +
+        '<div class="hb-laga-atas"><span class="hb-pil">Pertandingan berikutnya · ' + esc(teksRelatif(berikut, hariIni)) + '</span></div>' +
+        '<h2 class="hj-laga-nama">' + esc(berikut.NamaTurnamen) + '</h2>' +
+        '<div class="hb-laga-info"><span>' + ikon('i-kalender') + esc(tglPanjang(berikut.Tanggal)) + '</span><span>' + ikon('i-jam') + esc(berikut.Waktu) + ' WIT</span>' +
+        (berikut.Lokasi ? '<span>' + ikon('i-lokasi') + esc(berikut.Lokasi) + '</span>' : '') + '</div>' +
+        '<div class="hj-laga-aksi">' +
+          '<a class="hj-tombol-putih" href="' + esc(linkKalender(berikut)) + '" target="_blank" rel="noopener noreferrer">' + ikon('i-tambah') + '<span class="hj-lbl-pc">Tambah ke kalender</span><span class="hj-lbl-hp">Kalender</span></a>' +
+          (peta ? '<a class="hb-tombol-kaca" href="' + esc(peta) + '" target="_blank" rel="noopener noreferrer">' + ikon('i-lokasi') + '<span class="hj-lbl-pc">Lihat lokasi</span><span class="hj-lbl-hp">Lokasi</span></a>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="hj-laga-kanan">' + (logo ? '<img class="hj-laga-logo" src="' + esc(logo) + '" alt="">' : '') +
+        '<div class="hb-hitung hj-hitung" id="hj-hitung" aria-label="Hitung mundur pertandingan"></div></div>' +
+      '</article>';
+    hitungMundurJadwal(berikut);
+  } else {
+    clearInterval(S.hjHitung);
+    sorot.innerHTML = '';
+  }
+
+  const daftar = cocok.filter(function (j) { return !(tampilSorot && j === berikut); });
+  let html = '';
+  if (!status) {
+    const mendatang = daftar.filter(function (j) { return j.Tanggal >= hariIni && j.Status !== 'Selesai'; })
+      .sort(function (a, b) { return (a.Tanggal + a.Waktu).localeCompare(b.Tanggal + b.Waktu); });
+    const riwayat = daftar.filter(function (j) { return mendatang.indexOf(j) === -1; });
+    if (mendatang.length) html += '<section class="hj-bagian"><h2 class="hj-bagian-judul">Mendatang</h2>' + grupBulanJadwal(mendatang, hariIni) + '</section>';
+    if (riwayat.length) html += '<section class="hj-bagian"><h2 class="hj-bagian-judul">Riwayat</h2>' + grupBulanJadwal(riwayat, hariIni) + '</section>';
+  } else {
+    const urut = status === 'Akan Datang'
+      ? daftar.slice().sort(function (a, b) { return (a.Tanggal + a.Waktu).localeCompare(b.Tanggal + b.Waktu); })
+      : daftar;
+    if (urut.length) html = grupBulanJadwal(urut, hariIni);
+  }
+  if (!html) {
+    const adaSaring = !!(status || bulanPilih);
+    html = (tampilSorot && !adaSaring) ? '' : '<div class="hb-kosong hj-kosong">' + ikon('i-kalender', 'ikon') +
+      '<p><b>' + (adaSaring ? 'Tidak ada jadwal untuk pilihan ini' : 'Belum ada jadwal') + '</b><br>' +
+      (adaSaring ? 'Coba pilih status atau bulan lain.' : 'Jadwal pertandingan akan tampil di sini.') + '</p>' +
+      (adaSaring ? '<button type="button" class="hj-tombol-reset" id="hj-reset">Tampilkan semua jadwal</button>' : '') + '</div>';
+  }
+  $('#daftar-jadwal').innerHTML = html;
+  const reset = $('#hj-reset');
+  if (reset) reset.onclick = function () { S.hjStatus = ''; sel.value = ''; renderJadwal(); };
   amati($('#daftar-jadwal'));
 }
 // ===== AKHIR BLOK: H2_JADWAL =====
