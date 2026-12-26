@@ -2476,14 +2476,19 @@ function renderProfil() {
   $('#bio-berat').textContent = p.BeratBadan ? p.BeratBadan + ' KG' : '-';
 
   S.dokProfil = {};
-  const logo = ASET.logoPutih;
-  $('#profil-dokumen').innerHTML = S.publik.jenisDokumen.map(function (j) {
-    return '<button class="kartu-dokumen" type="button" data-jenis="' + esc(j.ID) + '">' +
-      '<span class="kd-kunci">' + ikon('i-gembok') + 'Dokumen Privat</span>' +
-      (logo ? '<img class="kd-logo" src="' + esc(logo) + '" alt="">' : '') +
-      '<h3 class="kd-judul">' + esc(j.NamaDokumen) + '</h3>' +
-      '<p class="kd-nama">' + esc(p.NamaLengkap) + '</p></button>';
+  const jenis = S.publik.jenisDokumen || [];
+  $('#pd-kepala').hidden = !jenis.length;
+  $('#pd-catatan span').textContent = S.token ? 'Klik kartu untuk melihat dokumen.' : 'Dokumen privat, hanya untuk Admin & Pengurus.';
+  $('#profil-dokumen').innerHTML = jenis.map(function (j) {
+    return '<button class="kartu-dokumen pd-kartu animasi-muncul" type="button" data-jenis="' + esc(j.ID) + '" data-status="' + (S.token ? 'memuat' : 'terkunci') + '" aria-label="' + esc(j.NamaDokumen) + ' ' + esc(p.NamaLengkap) + '">' +
+      '<span class="pd-ikon">' + ikon('i-dokumen', 'ikon') + '</span>' +
+      '<span class="pd-isi"><span class="pd-judul">' + esc(j.NamaDokumen) + '</span>' +
+      '<span class="pd-sub">' + ikon('i-gembok') + 'Dokumen privat</span></span>' +
+      '<span class="pd-kanan"><span class="pd-slot">' +
+        (S.token ? '<span class="pd-status pd-status-memuat">Memeriksa…</span>' : '<span class="pd-status pd-status-kunci">' + ikon('i-gembok') + 'Terkunci</span>') +
+      '</span>' + ikon('i-kanan', 'ikon pd-panah') + '</span></button>';
   }).join('');
+  amati($('#profil-dokumen'));
   if (S.token) muatStatusDokumenProfil(p.ID);
 
   const tautan = $('#profil-tautan');
@@ -2510,9 +2515,16 @@ function muatStatusDokumenProfil(pemainId) {
       const kartu = $('.kartu-dokumen[data-jenis="' + x.JenisDokumenID + '"]');
       if (!kartu) return;
       const st = x.dokumen ? x.dokumen.StatusVerifikasi : 'Belum Ada';
-      kartu.insertAdjacentHTML('afterbegin', '<span class="kd-status status-dok ' + kelasStatusDok(st) + '">' + esc(st) + '</span>');
+      kartu.dataset.status = kelasStatusDok(st);
+      $('.pd-slot', kartu).innerHTML = '<span class="pd-status ' + kelasStatusDok(st) + '">' + esc(st) + '</span>';
     });
-  }).catch(function () { /* pengguna tanpa izin dokumen: kartu tetap terkunci */ });
+  }).catch(function () {
+    // pengguna tanpa izin dokumen: kartu tetap terkunci
+    $$('#profil-dokumen .pd-kartu[data-status="memuat"]').forEach(function (k) {
+      k.dataset.status = 'terkunci';
+      $('.pd-slot', k).innerHTML = '<span class="pd-status pd-status-kunci">' + ikon('i-gembok') + 'Terkunci</span>';
+    });
+  });
 }
 
 function klikKartuDokumen(jenisId) {
