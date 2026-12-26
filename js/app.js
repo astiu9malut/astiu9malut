@@ -345,50 +345,102 @@ function renderBeranda() {
   const d = S.publik;
   renderHero(d.slider);
 
-  const mendatang = d.jadwal.filter(function (j) { return j.Status === 'Akan Datang' && j.Tanggal >= d.hariIni; });
-  const logo = ASET.logoPutih;
-  $('#beranda-jadwal').innerHTML = mendatang.length ? mendatang.map(function (j) {
-    const p = pecahTgl(j.Tanggal);
-    return '<article class="kartu-jadwal">' +
-      (logo ? '<img class="kartu-jadwal-logo" src="' + esc(logo) + '" alt="">' : '') +
-      '<div class="kartu-jadwal-info"><div>' + esc(tglPanjang(j.Tanggal)) + '</div><div>Waktu : ' + esc(j.Waktu) + ' WIT</div><div>' + esc(j.Lokasi) + '</div></div>' +
-      '<div class="kartu-jadwal-tanggal">' + (p ? p.d + ' ' + BLN3[p.m - 1] : '') + '</div>' +
-      '<h3 class="kartu-jadwal-nama">' + esc(j.NamaTurnamen) + '</h3></article>';
-  }).join('') : '<p class="teks-kosong">Belum ada jadwal pertandingan mendatang</p>';
+  // Ringkasan angka (data publik)
+  const pemainAktif = d.pemain.filter(function (p) { return !isOfficial(p); });
+  const official = d.pemain.filter(isOfficial);
+  const mendatang = d.jadwal.filter(function (j) { return j.Status === 'Akan Datang' && j.Tanggal >= d.hariIni; })
+    .sort(function (a, b) { return (a.Tanggal + a.Waktu).localeCompare(b.Tanggal + b.Waktu); });
+  $('#hb-n-pemain').textContent = pemainAktif.length;
+  $('#hb-n-official').textContent = official.length;
+  $('#hb-n-prestasi').textContent = d.prestasi.length;
+  $('#hb-n-jadwal').textContent = mendatang.length;
 
+  // Jadwal: kartu utama (terdekat, dengan hitung mundur) + daftar berikutnya
+  clearInterval(S.hbHitung);
+  const utama = mendatang[0];
+  const logo = ASET.logoPutih;
+  $('#beranda-jadwal-utama').innerHTML = utama ? (function () {
+    const p = pecahTgl(utama.Tanggal);
+    return '<article class="hb-laga">' +
+      '<div class="hb-laga-atas"><span class="hb-pil">Pertandingan terdekat</span>' + (logo ? '<img class="hb-laga-logo" src="' + esc(logo) + '" alt="">' : '') + '</div>' +
+      '<h3 class="hb-laga-nama">' + esc(utama.NamaTurnamen) + '</h3>' +
+      '<div class="hb-laga-info"><span>' + ikon('i-kalender') + esc(tglPanjang(utama.Tanggal)) + '</span><span>' + ikon('i-jam') + esc(utama.Waktu) + ' WIT</span><span>' + ikon('i-lokasi') + esc(utama.Lokasi) + '</span></div>' +
+      '<div class="hb-hitung" id="hb-hitung" aria-label="Hitung mundur pertandingan"></div>' +
+      '<span class="hb-laga-tgl" aria-hidden="true">' + (p ? p.d + '<small>' + BLN3[p.m - 1] + '</small>' : '') + '</span></article>';
+  })() : '<div class="hb-kosong">' + ikon('i-kalender', 'ikon') + '<p>Belum ada jadwal pertandingan mendatang</p></div>';
+  $('#beranda-jadwal-utama').parentElement.classList.toggle('hb-jadwal-kosong', !utama);
+  if (utama) {
+    const m = /^(\d{1,2}):(\d{2})/.exec(utama.Waktu || '') || [0, 0, 0];
+    const p = pecahTgl(utama.Tanggal);
+    const target = p ? new Date(p.y, p.m - 1, p.d, Number(m[1]), Number(m[2])) : null;
+    const tulis = function () {
+      const el = document.getElementById('hb-hitung');
+      if (!el || !target) { clearInterval(S.hbHitung); return; }
+      let s = Math.max(0, Math.floor((target - new Date()) / 1000));
+      const h = Math.floor(s / 86400); s %= 86400;
+      const j = Math.floor(s / 3600); s %= 3600;
+      const mn = Math.floor(s / 60); s %= 60;
+      el.innerHTML = [[h, 'Hari'], [j, 'Jam'], [mn, 'Menit'], [s, 'Detik']].map(function (x) {
+        return '<div><b>' + String(x[0]).padStart(2, '0') + '</b><span>' + x[1] + '</span></div>';
+      }).join('');
+    };
+    tulis();
+    S.hbHitung = setInterval(tulis, 1000);
+  }
+  $('#beranda-jadwal').innerHTML = mendatang.slice(1, 5).map(function (j) {
+    const p = pecahTgl(j.Tanggal);
+    return '<a class="hb-jd" href="#jadwal" data-hal="jadwal"><span class="hb-jd-tgl"><b>' + (p ? p.d : '') + '</b>' + (p ? BLN3[p.m - 1] : '') + '</span>' +
+      '<span class="hb-jd-isi"><b>' + esc(j.NamaTurnamen) + '</b><span>' + esc(j.Waktu) + ' WIT · ' + esc(j.Lokasi) + '</span></span>' +
+      ikon('i-kanan', 'ikon hb-jd-panah') + '</a>';
+  }).join('') || (utama ? '<div class="hb-kosong hb-kosong-kecil"><p>Jadwal berikutnya akan tampil di sini</p></div>' : '');
+
+  // Sorotan
   const s = d.sorotan;
   $('#totm-gambar').innerHTML = s && urlAman(s.GambarTeamOfTheMatch)
     ? gambar(s.GambarTeamOfTheMatch, 'Team of the Match ' + s.NamaTurnamen, 'totm-img', 'totm')
     : '<p class="teks-kosong">Belum ada data</p>';
   $('#turnamen-judul').textContent = s ? s.NamaTurnamen : 'Sorotan Pertandingan';
   $('#penghargaan-grid').innerHTML = d.penghargaan.length ? d.penghargaan.map(function (x, i) {
-    return '<a class="kartu-penghargaan" href="#pemain/' + encodeURIComponent(x.PemainID) + '">' +
-      '<div class="kp-foto">' + gambar(x.Foto, x.NamaPemain + ' - ' + x.Gelar, '', 'penghargaan') + '</div>' +
-      '<span class="kp-penanda">' + ikon('i-penanda') + '</span>' +
-      '<div class="kp-badan"><span class="kp-nomor">' + String(i + 1).padStart(2, '0') + '</span>' +
-      '<p class="kp-kategori">' + esc(x.Kategori) + '</p>' +
-      '<p class="kp-gelar">' + esc(x.Gelar) + '</p>' +
-      '<p class="kp-sub">' + esc(x.Subjudul) + '</p>' +
-      '<p class="kp-pemain">' + esc(x.NamaPemain) + '</p>' +
-      (x.Penilaian ? '<p class="kp-nilai-label">Penilaian:</p><p class="kp-nilai">' + esc(x.Penilaian) + '</p>' : '') +
+    return '<a class="hb-award" href="#pemain/' + encodeURIComponent(x.PemainID) + '">' +
+      '<div class="hb-award-foto">' + gambar(x.Foto, x.NamaPemain + ' - ' + x.Gelar, '', 'penghargaan') + '<span class="hb-award-no">' + String(i + 1).padStart(2, '0') + '</span></div>' +
+      '<div class="hb-award-isi"><p class="hb-award-kat">' + esc(x.Kategori) + '</p>' +
+      '<h3 class="hb-award-gelar">' + esc(x.Gelar) + '</h3>' +
+      '<p class="hb-award-pemain">' + esc(x.NamaPemain) + '</p>' +
+      (x.Subjudul ? '<p class="hb-award-sub">' + esc(x.Subjudul) + '</p>' : '') +
+      (x.Penilaian ? '<p class="hb-award-nilai">' + esc(x.Penilaian) + '</p>' : '') +
       '</div></a>';
   }).join('') : '<p class="teks-kosong">Belum ada data</p>';
   $('#keterangan-nilai').hidden = !(s && s.KeteranganPenilaian);
   $('#keterangan-teks').textContent = s ? s.KeteranganPenilaian : '';
 
-  const foto = d.galeri.filter(function (g) { return g.Tipe === 'Photo'; }).slice(0, 3);
+  // Galeri (foto: susunan bento, video: 3 kartu)
+  const foto = d.galeri.filter(function (g) { return g.Tipe === 'Photo'; }).slice(0, 5);
   const video = d.galeri.filter(function (g) { return g.Tipe === 'Video'; }).slice(0, 3);
-  $('#beranda-foto').innerHTML = foto.length ? foto.map(kartuGaleri).join('') : '<p class="teks-kosong">Belum ada foto</p>';
-  $('#beranda-video').innerHTML = video.length ? video.map(kartuGaleri).join('') : '<p class="teks-kosong">Belum ada video</p>';
+  $('#beranda-foto').innerHTML = foto.length ? foto.map(kartuGaleriBeranda).join('') : '<p class="teks-kosong">Belum ada foto</p>';
+  $('#beranda-video').innerHTML = video.length ? video.map(kartuGaleriBeranda).join('') : '<p class="teks-kosong">Belum ada video</p>';
+  $('#beranda-foto').dataset.jumlah = foto.length;
+  $$('[data-hb-galeri]').forEach(function (b) {
+    b.onclick = function () {
+      const vid = b.dataset.hbGaleri === 'video';
+      $$('[data-hb-galeri]').forEach(function (x) { x.classList.toggle('aktif', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      $('#beranda-foto').hidden = vid;
+      $('#beranda-video').hidden = !vid;
+      $('#hb-galeri-link').dataset.tab = vid ? 'Video' : 'Photo';
+    };
+  });
 
-  const utama = d.pemain.filter(function (p) { return p.TimUtama === 'Ya' && !isOfficial(p); });
-  $('#beranda-tim').innerHTML = utama.length ? utama.map(function (p) {
-    return '<a class="kartu-tim" href="#pemain/' + encodeURIComponent(p.ID) + '">' +
-      '<div class="kt-foto">' + gambar(p.FotoKartu || p.FotoProfil, p.NamaLengkap) + '</div>' +
-      '<span class="kt-badge">#' + esc(p.NomorPunggung) + ' | ' + esc(p.Posisi) + '</span>' +
-      '<div class="kt-teks"><p class="kt-panggil">' + esc(p.NamaPanggilan) + '</p><h3 class="kt-nama">' + esc(p.NamaLengkap) + '</h3></div></a>';
+  // Tim utama
+  const timUtama = d.pemain.filter(function (p) { return p.TimUtama === 'Ya' && !isOfficial(p); });
+  $('#beranda-tim').innerHTML = timUtama.length ? timUtama.map(function (p) {
+    const foto = urlAman(p.FotoKartu || p.FotoProfil);
+    return '<a class="hb-pemain" href="#pemain/' + encodeURIComponent(p.ID) + '">' +
+      (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.NamaLengkap) + '" loading="lazy">' : '<span class="hb-pemain-kosong">' + ikon('i-user', 'ikon') + '</span>') +
+      '<span class="hb-pemain-no">' + esc(p.NomorPunggung) + '</span>' +
+      '<div class="hb-pemain-bawah"><span class="hb-pemain-pos">' + esc(p.Posisi) + '</span><h3 class="hb-pemain-nama">' + esc(p.NamaLengkap) + '</h3>' +
+      (p.NamaPanggilan ? '<span class="hb-pemain-panggil">' + esc(p.NamaPanggilan) + '</span>' : '') + '</div></a>';
   }).join('') : '<p class="teks-kosong">Belum ada pemain tim utama</p>';
 
+  // Sponsor
   $('#beranda-sponsor').innerHTML = d.sponsor.map(function (sp) {
     const isi = urlAman(sp.Logo)
       ? '<img src="' + esc(urlAman(sp.Logo)) + '" alt="' + esc(sp.NamaSponsor) + '" loading="lazy">'
@@ -400,13 +452,26 @@ function renderBeranda() {
   $('.blok-sponsor').hidden = !d.sponsor.length;
 }
 
+// Kartu galeri khusus Beranda: gambar penuh dengan judul di atasnya.
+function kartuGaleriBeranda(g) {
+  const video = g.Tipe === 'Video';
+  const thumb = urlAman(g.Thumbnail) || (video ? thumbYoutube(g.LinkURL) : '');
+  const label = g.LabelKategori || (video ? 'Video' : 'Foto');
+  return '<article class="hb-gi' + (video ? ' hb-gi-video' : '') + '">' +
+    gambar(thumb, g.Judul, '', video ? '' : 'beranda-foto') +
+    (video ? '<button class="hb-gi-putar" type="button" data-video="' + esc(g.ID) + '" aria-label="Putar video ' + esc(g.Judul) + '">' + ikon('i-putar', 'ikon') + '</button>' : '') +
+    '<div class="hb-gi-teks"><span class="hb-gi-label">' + esc(label) + '</span><h3>' + esc(g.Judul) + '</h3>' +
+    (g.TanggalKegiatan ? '<span class="hb-gi-tgl">' + ikon('i-kalender') + esc(tglSingkat(g.TanggalKegiatan)) + '</span>' : '') + '</div></article>';
+}
+
 function renderHero(slider) {
   clearInterval(S.heroTimer);
   S.heroIndex = 0;
   const wadah = $('#hero-slides');
+  const titik = $('#hero-dots');
   if (!slider.length) {
-    wadah.innerHTML = '<div class="hero-slide hero-kosong aktif"><div class="wadah hero-konten"><p class="teks-kosong">Belum ada berita</p></div></div>';
-    $('#hero-prev').hidden = true; $('#hero-next').hidden = true;
+    wadah.innerHTML = '<div class="hero-slide hero-kosong aktif"><div class="hero-konten"><span class="badge-merah">ASTI U9 Maluku Utara</span><h1 class="hero-judul">Akademi Sarana Talenta Indonesia Maluku Utara</h1></div></div>';
+    $('#hero-prev').hidden = true; $('#hero-next').hidden = true; titik.innerHTML = '';
     return;
   }
   wadah.innerHTML = slider.map(function (s, i) {
@@ -414,13 +479,22 @@ function renderHero(slider) {
     const link = urlAman(s.LinkTombol);
     return '<div class="hero-slide' + (img ? '' : ' hero-kosong') + (i === 0 ? ' aktif' : '') + '">' +
       (img ? '<div class="hero-latar" style="background-image:url(\'' + esc(cssUrl(img)) + '\')"></div><div class="hero-overlay"></div>' : '') +
-      '<div class="wadah hero-konten">' +
-      (s.LabelKategori ? '<span class="badge-merah">' + esc(s.LabelKategori) + '</span>' : '<span></span>') +
+      '<div class="hero-konten">' +
+      (s.LabelKategori ? '<span class="badge-merah">' + esc(s.LabelKategori) + '</span>' : '') +
       '<h1 class="hero-judul">' + esc(s.Judul) + '</h1>' +
-      (link ? '<a class="tombol-merah" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Discover More ' + ikon('i-panah-serong') + '</a>' : '') +
+      '<div class="hb-hero-aksi">' +
+      (link ? '<a class="tombol-merah" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Selengkapnya ' + ikon('i-panah-serong') + '</a>' : '') +
+      '<a class="hb-tombol-kaca" href="#jadwal" data-hal="jadwal">' + ikon('i-kalender') + ' Lihat Jadwal</a></div>' +
       '</div></div>';
   }).join('');
   const banyak = slider.length > 1;
+  titik.innerHTML = banyak ? slider.map(function (s, i) {
+    return '<button type="button" role="tab" aria-label="Slide ' + (i + 1) + '"' + (i === 0 ? ' class="aktif" aria-selected="true"' : ' aria-selected="false"') + ' data-slide="' + i + '"><i></i></button>';
+  }).join('') : '';
+  titik.onclick = function (e) {
+    const b = e.target.closest('[data-slide]');
+    if (b) geserHero(Number(b.dataset.slide) - S.heroIndex, true);
+  };
   $('#hero-prev').hidden = !banyak; $('#hero-next').hidden = !banyak;
   if (banyak) S.heroTimer = setInterval(function () { geserHero(1); }, 6500);
 }
@@ -431,6 +505,10 @@ function geserHero(arah, manual) {
   slides[S.heroIndex].classList.remove('aktif');
   S.heroIndex = (S.heroIndex + arah + slides.length) % slides.length;
   slides[S.heroIndex].classList.add('aktif');
+  $$('#hero-dots [data-slide]').forEach(function (b, i) {
+    b.classList.toggle('aktif', i === S.heroIndex);
+    b.setAttribute('aria-selected', i === S.heroIndex ? 'true' : 'false');
+  });
   if (manual) { clearInterval(S.heroTimer); S.heroTimer = setInterval(function () { geserHero(1); }, 6500); }
 }
 

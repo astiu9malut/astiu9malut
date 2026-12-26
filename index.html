@@ -138,78 +138,120 @@
 
 
 <!-- ===== BLOK: H1_BERANDA ===== -->
-    <section class="hal" id="hal-beranda" data-hal-id="beranda">
-      <div class="hero-slider" id="hero-slider">
-        <div class="hero-slides" id="hero-slides">
-          <div class="hero-slide hero-kosong aktif"><div class="wadah hero-konten"><div class="teks-memuat kerangka kerangka-hero" role="status" aria-label="Memuat"><span class="k k-pil"></span><span class="k k-judul"></span><span class="k k-judul k-pendek"></span><span class="k k-tombol"></span></div></div></div>
+    <section class="hal hb" id="hal-beranda" data-hal-id="beranda">
+      <!-- Hero: slider berita dalam kartu besar -->
+      <div class="wadah hb-hero-wadah">
+        <div class="hero-slider" id="hero-slider">
+          <div class="hero-slides" id="hero-slides">
+            <div class="hero-slide hero-kosong aktif"><div class="hero-konten"><div class="teks-memuat kerangka kerangka-hero" role="status" aria-label="Memuat"><span class="k k-pil"></span><span class="k k-judul"></span><span class="k k-judul k-pendek"></span><span class="k k-tombol"></span></div></div></div>
+          </div>
+          <div class="hb-hero-kontrol">
+            <div class="hb-titik" id="hero-dots" role="tablist" aria-label="Pilih slide"></div>
+            <button class="hero-panah hero-panah-kiri" id="hero-prev" type="button" aria-label="Slide sebelumnya"><svg class="ikon"><use href="#i-kiri"/></svg></button>
+            <button class="hero-panah hero-panah-kanan" id="hero-next" type="button" aria-label="Slide berikutnya"><svg class="ikon"><use href="#i-kanan"/></svg></button>
+          </div>
         </div>
-        <button class="hero-panah hero-panah-kiri" id="hero-prev" type="button" aria-label="Slide sebelumnya"><svg class="ikon"><use href="#i-kiri"/></svg></button>
-        <button class="hero-panah hero-panah-kanan" id="hero-next" type="button" aria-label="Slide berikutnya"><svg class="ikon"><use href="#i-kanan"/></svg></button>
+        <div class="hb-ringkas" id="beranda-ringkas">
+          <a class="hb-stat hb-stat-utama" href="#tim" data-hal="tim"><span class="hb-stat-ikon"><svg class="ikon"><use href="#i-tim"/></svg></span><b id="hb-n-pemain">–</b><span>Pemain aktif</span></a>
+          <a class="hb-stat" href="#tim" data-hal="tim"><span class="hb-stat-ikon"><svg class="ikon"><use href="#i-perisai"/></svg></span><b id="hb-n-official">–</b><span>Pelatih &amp; official</span></a>
+          <a class="hb-stat" href="#prestasi" data-hal="prestasi"><span class="hb-stat-ikon"><svg class="ikon"><use href="#i-piala"/></svg></span><b id="hb-n-prestasi">–</b><span>Prestasi diraih</span></a>
+          <a class="hb-stat" href="#jadwal" data-hal="jadwal"><span class="hb-stat-ikon"><svg class="ikon"><use href="#i-kalender"/></svg></span><b id="hb-n-jadwal">–</b><span>Jadwal mendatang</span></a>
+        </div>
       </div>
 
-      <section class="blok blok-abu">
+      <!-- Jadwal: pertandingan terdekat + daftar berikutnya -->
+      <section class="hb-blok">
         <div class="wadah">
-          <h2 class="judul-section animasi-muncul">Jadwal Pertandingan</h2>
-          <div class="jadwal-carousel animasi-muncul">
-            <div class="jadwal-track" id="beranda-jadwal"><div class="teks-memuat kerangka kerangka-jadwal" role="status" aria-label="Memuat"><div class="k-jadwal"><span class="k k-pil"></span><span class="k k-tanggal"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span><span class="k k-baris k-pendek2"></span><span class="k k-tombol"></span></div><div class="k-jadwal"><span class="k k-pil"></span><span class="k k-tanggal"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span><span class="k k-baris k-pendek2"></span><span class="k k-tombol"></span></div><div class="k-jadwal"><span class="k k-pil"></span><span class="k k-tanggal"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span><span class="k k-baris k-pendek2"></span><span class="k k-tombol"></span></div><div class="k-jadwal"><span class="k k-pil"></span><span class="k k-tanggal"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span><span class="k k-baris k-pendek2"></span><span class="k k-tombol"></span></div></div></div>
+          <div class="hb-kepala animasi-muncul">
+            <div><p class="hb-sub">Agenda</p><h2 class="hb-judul">Jadwal Pertandingan</h2></div>
+            <a class="hb-link" href="#jadwal" data-hal="jadwal">Semua jadwal <svg class="ikon-kecil"><use href="#i-panah-kanan"/></svg></a>
           </div>
-          <div class="carousel-nav carousel-nav-kanan">
+          <div class="hb-jadwal animasi-muncul">
+            <div class="hb-jadwal-utama" id="beranda-jadwal-utama"><div class="teks-memuat kerangka" role="status" aria-label="Memuat"><span class="k k-pil"></span><span class="k k-judul"></span><span class="k k-baris"></span></div></div>
+            <div class="hb-jadwal-daftar" id="beranda-jadwal"></div>
+          </div>
+          <div class="carousel-nav" hidden>
             <button class="bulat-kecil" id="jadwal-prev" type="button" aria-label="Jadwal sebelumnya"><svg class="ikon"><use href="#i-kiri"/></svg></button>
             <button class="bulat-kecil" id="jadwal-next" type="button" aria-label="Jadwal berikutnya"><svg class="ikon"><use href="#i-kanan"/></svg></button>
           </div>
         </div>
       </section>
 
-      <section class="blok blok-putih" id="blok-sorotan">
-        <div class="wadah grid-sorotan">
-          <div class="totm animasi-muncul">
-            <h3 class="pita-judul">Team of the Match</h3>
-            <div class="totm-gambar" id="totm-gambar"><p class="teks-kosong">Belum ada data</p></div>
+      <!-- Sorotan: Team of the Match + penghargaan pemain -->
+      <section class="hb-blok hb-blok-tint" id="blok-sorotan">
+        <div class="wadah">
+          <div class="hb-kepala animasi-muncul">
+            <div><p class="hb-sub">Sorotan</p><h2 class="hb-judul" id="turnamen-judul">Sorotan Pertandingan</h2></div>
           </div>
-          <div class="turnamen animasi-muncul">
-            <h3 class="pita-judul" id="turnamen-judul">Sorotan Pertandingan</h3>
-            <div class="penghargaan-grid" id="penghargaan-grid"><p class="teks-kosong">Belum ada data</p></div>
-            <div class="keterangan-nilai" id="keterangan-nilai" hidden>
-              <p class="keterangan-kepala"><svg class="ikon-kecil"><use href="#i-info"/></svg> Keterangan Penilaian</p>
-              <p class="keterangan-teks" id="keterangan-teks"></p>
+          <div class="hb-sorotan">
+            <div class="hb-totm totm animasi-muncul">
+              <span class="hb-totm-label"><svg class="ikon-kecil"><use href="#i-bintang"/></svg> Team of the Match</span>
+              <div class="totm-gambar" id="totm-gambar"><p class="teks-kosong">Belum ada data</p></div>
+            </div>
+            <div class="hb-penghargaan animasi-muncul">
+              <div class="penghargaan-grid" id="penghargaan-grid"><p class="teks-kosong">Belum ada data</p></div>
+              <div class="keterangan-nilai hb-keterangan" id="keterangan-nilai" hidden>
+                <p class="keterangan-kepala"><svg class="ikon-kecil"><use href="#i-info"/></svg> Keterangan Penilaian</p>
+                <p class="keterangan-teks" id="keterangan-teks"></p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="blok blok-ungu">
+      <!-- Tim utama -->
+      <section class="hb-blok">
         <div class="wadah">
-          <div class="kepala-section animasi-muncul">
-            <h2 class="judul-section">Foto Galeri</h2>
-            <a class="tombol-pil" href="#galeri" data-hal="galeri" data-tab="Photo">View All Photo</a>
-          </div>
-          <div class="grid-3" id="beranda-foto"><div class="teks-memuat kerangka kerangka-kartu" role="status" aria-label="Memuat"><div class="k-kartu"><span class="k k-gambar"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div><div class="k-kartu"><span class="k k-gambar"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div><div class="k-kartu"><span class="k k-gambar"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div></div></div>
-
-          <div class="kepala-section kepala-jarak animasi-muncul">
-            <h2 class="judul-section">Video Galeri</h2>
-            <a class="tombol-pil" href="#galeri" data-hal="galeri" data-tab="Video">View All Video</a>
-          </div>
-          <div class="grid-3" id="beranda-video"><div class="teks-memuat kerangka kerangka-kartu" role="status" aria-label="Memuat"><div class="k-kartu"><span class="k k-gambar"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div><div class="k-kartu"><span class="k k-gambar"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div><div class="k-kartu"><span class="k k-gambar"></span><span class="k k-baris"></span><span class="k k-baris k-pendek"></span></div></div></div>
-        </div>
-      </section>
-
-      <section class="blok blok-putih">
-        <div class="wadah">
-          <div class="kepala-section garis-bawah animasi-muncul">
-            <h2 class="judul-section">Tim Utama U9</h2>
-            <div class="carousel-nav">
-              <button class="bulat-kecil bulat-garis" id="tim-prev" type="button" aria-label="Pemain sebelumnya"><svg class="ikon"><use href="#i-kiri"/></svg></button>
-              <button class="bulat-kecil bulat-garis" id="tim-next" type="button" aria-label="Pemain berikutnya"><svg class="ikon"><use href="#i-kanan"/></svg></button>
+          <div class="hb-kepala animasi-muncul">
+            <div><p class="hb-sub">Skuad</p><h2 class="hb-judul">Tim Utama U9</h2></div>
+            <div class="hb-kepala-aksi">
+              <a class="hb-link" href="#tim" data-hal="tim">Semua pemain <svg class="ikon-kecil"><use href="#i-panah-kanan"/></svg></a>
+              <button class="hb-bulat" id="tim-prev" type="button" aria-label="Pemain sebelumnya"><svg class="ikon"><use href="#i-kiri"/></svg></button>
+              <button class="hb-bulat" id="tim-next" type="button" aria-label="Pemain berikutnya"><svg class="ikon"><use href="#i-kanan"/></svg></button>
             </div>
           </div>
-          <div class="tim-carousel" id="beranda-tim"><div class="teks-memuat kerangka kerangka-pemain" role="status" aria-label="Memuat"><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div></div></div>
+          <div class="hb-tim" id="beranda-tim"><div class="teks-memuat kerangka kerangka-pemain" role="status" aria-label="Memuat"><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div><div class="k-kartu k-pemain"><span class="k k-foto"></span><span class="k k-baris k-pendek"></span><span class="k k-baris"></span></div></div></div>
         </div>
       </section>
 
-      <section class="blok blok-putih blok-sponsor">
+      <!-- Galeri foto & video -->
+      <section class="hb-blok hb-blok-tint">
         <div class="wadah">
-          <p class="sponsor-judul animasi-muncul">Didukung Oleh</p>
-          <div class="sponsor-grid animasi-muncul" id="beranda-sponsor"></div>
+          <div class="hb-kepala animasi-muncul">
+            <div><p class="hb-sub">Dokumentasi</p><h2 class="hb-judul">Galeri</h2></div>
+            <div class="hb-kepala-aksi">
+              <div class="hb-segmen" role="tablist" aria-label="Jenis galeri">
+                <button class="aktif" type="button" role="tab" aria-selected="true" data-hb-galeri="foto"><svg class="ikon-kecil"><use href="#i-kamera"/></svg> Foto</button>
+                <button type="button" role="tab" aria-selected="false" data-hb-galeri="video"><svg class="ikon-kecil"><use href="#i-putar"/></svg> Video</button>
+              </div>
+              <a class="hb-link" id="hb-galeri-link" href="#galeri" data-hal="galeri" data-tab="Photo">Lihat semua <svg class="ikon-kecil"><use href="#i-panah-kanan"/></svg></a>
+            </div>
+          </div>
+          <div class="hb-galeri" id="beranda-foto"><div class="teks-memuat kerangka kerangka-kartu" role="status" aria-label="Memuat"><div class="k-kartu"><span class="k k-gambar"></span></div><div class="k-kartu"><span class="k k-gambar"></span></div><div class="k-kartu"><span class="k k-gambar"></span></div></div></div>
+          <div class="hb-galeri hb-galeri-video" id="beranda-video" hidden></div>
+        </div>
+      </section>
+
+      <!-- Ajakan bergabung -->
+      <section class="hb-blok hb-blok-cta">
+        <div class="wadah">
+          <div class="hb-cta animasi-muncul">
+            <div>
+              <p class="hb-sub">Pendaftaran pemain</p>
+              <h2 class="hb-judul">Gabung bersama ASTI U9</h2>
+              <p class="hb-cta-teks">Latihan terstruktur untuk anak usia dini bersama pelatih berpengalaman di Ternate. Hubungi kami untuk jadwal seleksi dan latihan.</p>
+            </div>
+            <a class="hb-tombol" href="#kontak" data-hal="kontak">Hubungi Kami <svg class="ikon-kecil"><use href="#i-panah-kanan"/></svg></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="hb-blok blok-sponsor">
+        <div class="wadah">
+          <div class="hb-sponsor animasi-muncul">
+            <p class="sponsor-judul">Didukung oleh</p>
+            <div class="sponsor-grid" id="beranda-sponsor"></div>
+          </div>
         </div>
       </section>
     </section>
