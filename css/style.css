@@ -3491,7 +3491,7 @@ html.mode-admin[data-tema="gelap"] { --adm-bg: #120F16; --adm-kaca: rgba(26, 22,
   .admin .admin-link::before, .admin .admin-link::after { display: none; }
   .admin .admin-link:hover { background: var(--hb-kartu2); color: var(--hb-judul); transform: none; }
   .admin .admin-link:hover .ikon { color: var(--hb-pink); }
-  .admin .admin-link.aktif { background: repeating-linear-gradient(45deg, rgba(120, 20, 80, .09) 0 2px, transparent 2px 14px), var(--hb-grad); color: #fff; box-shadow: 0 10px 22px rgba(219, 90, 162, .32); }
+  .admin .admin-link.aktif { background: var(--hb-grad); color: #fff; box-shadow: 0 10px 22px rgba(219, 90, 162, .32); }
   .admin .admin-link.aktif .ikon { color: #fff; }
   .admin .admin-akun { gap: 8px; margin: 10px 4px 0; padding: 16px; border-radius: 20px; background: var(--hb-kartu2); border: 1px solid var(--hb-garis); }
   .admin .admin-akun-nama { font-family: var(--font-judul); font-size: 16px; font-weight: 500; color: var(--hb-judul); }
@@ -3532,7 +3532,7 @@ html.mode-admin .admin .kartu-angka-ikon { position: absolute; right: 18px; top:
 html.mode-admin .admin .kartu-angka-ikon .ikon { width: 24px; height: 24px; }
 html.mode-admin .admin .kartu-angka-label { max-width: calc(100% - 60px); font-size: 15px; color: var(--hb-redup); }
 html.mode-admin .admin .kartu-angka-nilai { margin-top: auto; font-family: var(--font-judul); font-size: 48px; font-weight: 700; line-height: 1; color: var(--hb-judul); }
-html.mode-admin .admin .kartu-angka:nth-child(1) { background: repeating-linear-gradient(45deg, rgba(120, 20, 80, .09) 0 2px, transparent 2px 14px), var(--hb-grad); border-color: transparent; box-shadow: 0 16px 34px rgba(219, 90, 162, .3); }
+html.mode-admin .admin .kartu-angka:nth-child(1) { background: var(--hb-grad); border-color: transparent; box-shadow: 0 16px 34px rgba(219, 90, 162, .3); }
 html.mode-admin .admin .kartu-angka:nth-child(1) .kartu-angka-label, html.mode-admin .admin .kartu-angka:nth-child(1) .kartu-angka-nilai { color: #fff; }
 html.mode-admin .admin .kartu-angka:nth-child(1) .kartu-angka-ikon { background: rgba(255, 255, 255, .22); color: #fff; }
 html.mode-admin .admin .kartu-angka:nth-child(2) .kartu-angka-ikon { background: rgba(139, 92, 246, .14); color: #7C3AED; }
@@ -3660,7 +3660,6 @@ html[data-tema="gelap"] .hb-blok-tint::before { background: repeating-linear-gra
 .situs-footer { position: relative; isolation: isolate; }
 .situs-footer::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: repeating-linear-gradient(45deg, rgba(120, 20, 80, .10) 0 2px, transparent 2px 14px); }
-.hb-laga, .hj-laga, .hb-cta, .hb-stat-utama, .hj-angka-utama { background-image: repeating-linear-gradient(45deg, rgba(120, 20, 80, .09) 0 2px, transparent 2px 14px), radial-gradient(500px 300px at 100% 0%, rgba(255, 255, 255, .2), transparent 60%), var(--hb-grad); }
 /* Header: menu berada tepat di tengah antara logo dan tombol kanan (jarak kiri = kanan) */
 @media (min-width: 901px) {
   .header-isi { grid-template-columns: auto minmax(0, 1fr) auto; }
