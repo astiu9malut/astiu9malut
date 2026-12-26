@@ -3328,6 +3328,40 @@ html[data-tema="gelap"] .pd-tautan-teks small { color: #7DD3FC; }
 @media (prefers-reduced-motion: reduce) { .hg-kartu, .hg-media img, .hg-zoom { transition: none; } }
 /* ===== AKHIR BLOK: REDESAIN_GALERI_2026 ===== */
 
+/* ===== BLOK: PENYESUAIAN_HEADER_SPONSOR_GARIS ===== */
+/* 1) Deskripsi header halaman cukup 1 baris di layar lebar */
+.hj-kepala-teks { flex: 1 1 420px; min-width: 0; max-width: none; }
+.hj-deskripsi { max-width: 880px; }
+
+/* 2) Sponsor tanpa kartu: garis pemisah tipis + logo polos (seperti referensi) */
+.hb .blok-sponsor { padding: 0; border-top: 1px solid var(--hb-garis); }
+.hb .hb-sponsor { padding: 56px 0 64px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.hb .sponsor-judul { margin: 0 0 30px; font-family: var(--font-isi); font-size: 13px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--hb-redup); }
+.hb .sponsor-grid { gap: 28px 72px; }
+.hb .sponsor-item, html[data-tema="gelap"] .hb .sponsor-item { width: 170px; height: 76px; padding: 0; border-radius: 0; background: none; box-shadow: none; filter: none; }
+.hb .sponsor-item:hover { transform: translateY(-3px); }
+/* Mode gelap: pita sponsor dibuat terang agar warna asli logo tetap terbaca */
+html[data-tema="gelap"] .hb .blok-sponsor { background: #F6F3F7; border-top-color: rgba(255, 255, 255, .08); }
+html[data-tema="gelap"] .hb .sponsor-judul { color: #6B6474; }
+html[data-tema="gelap"] .hb .sponsor-teks { color: #292633; }
+@media (max-width: 600px) {
+  .hb .hb-sponsor { padding: 40px 0 44px; }
+  .hb .sponsor-judul { letter-spacing: 3px; margin-bottom: 22px; }
+  .hb .sponsor-grid { gap: 20px 32px; }
+  .hb .sponsor-item, html[data-tema="gelap"] .hb .sponsor-item { width: 120px; height: 56px; }
+}
+
+/* 3) Garis-garis diagonal tipis pada latar merah muda (seperti referensi) */
+.hb-blok-tint { position: relative; isolation: isolate; }
+.hb-blok-tint::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(45deg, rgba(219, 90, 162, .07) 0 2px, transparent 2px 14px); }
+html[data-tema="gelap"] .hb-blok-tint::before { background: repeating-linear-gradient(45deg, rgba(240, 140, 198, .045) 0 2px, transparent 2px 14px); }
+.situs-footer { position: relative; isolation: isolate; }
+.situs-footer::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(45deg, rgba(120, 20, 80, .10) 0 2px, transparent 2px 14px); }
+.hb-laga, .hj-laga, .hb-cta, .hb-stat-utama, .hj-angka-utama { background-image: repeating-linear-gradient(45deg, rgba(120, 20, 80, .09) 0 2px, transparent 2px 14px), radial-gradient(500px 300px at 100% 0%, rgba(255, 255, 255, .2), transparent 60%), var(--hb-grad); }
+/* ===== AKHIR BLOK: PENYESUAIAN_HEADER_SPONSOR_GARIS ===== */
+
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }
