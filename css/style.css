@@ -3508,6 +3508,20 @@ html[data-tema="gelap"] .hb-blok-tint::before { background: repeating-linear-gra
 .hb-laga, .hj-laga, .hb-cta, .hb-stat-utama, .hj-angka-utama { background-image: repeating-linear-gradient(45deg, rgba(120, 20, 80, .09) 0 2px, transparent 2px 14px), radial-gradient(500px 300px at 100% 0%, rgba(255, 255, 255, .2), transparent 60%), var(--hb-grad); }
 /* ===== AKHIR BLOK: PENYESUAIAN_HEADER_SPONSOR_GARIS ===== */
 
+/* ===== BLOK: FONT_ISIAN_NORMAL ===== */
+/* Kolom isian, placeholder, dan deskripsi header memakai Oswald dengan ketebalan normal (tidak bold) */
+input, textarea, select, .input, .login-input,
+.kontak-form .input, .hk .kontak-form .input, .ht-cari input {
+  font-family: var(--font-judul) !important; font-weight: 400 !important; letter-spacing: .3px !important;
+}
+input::placeholder, textarea::placeholder, .input::placeholder, .login-input::placeholder,
+.kontak-form .input::placeholder, .ht-cari input::placeholder {
+  font-family: var(--font-judul) !important; font-weight: 400 !important; letter-spacing: .3px !important; font-style: normal;
+}
+.hj-deskripsi { max-width: none; font-family: var(--font-judul); font-weight: 400; font-size: 17px; letter-spacing: .3px; line-height: 1.5; }
+@media (max-width: 600px) { .hj-deskripsi { font-size: 16px; } }
+/* ===== AKHIR BLOK: FONT_ISIAN_NORMAL ===== */
+
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }
