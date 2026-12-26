@@ -3661,6 +3661,11 @@ html[data-tema="gelap"] .hb-blok-tint::before { background: repeating-linear-gra
 .situs-footer::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: repeating-linear-gradient(45deg, rgba(120, 20, 80, .10) 0 2px, transparent 2px 14px); }
 .hb-laga, .hj-laga, .hb-cta, .hb-stat-utama, .hj-angka-utama { background-image: repeating-linear-gradient(45deg, rgba(120, 20, 80, .09) 0 2px, transparent 2px 14px), radial-gradient(500px 300px at 100% 0%, rgba(255, 255, 255, .2), transparent 60%), var(--hb-grad); }
+/* Header: menu berada tepat di tengah antara logo dan tombol kanan (jarak kiri = kanan) */
+@media (min-width: 901px) {
+  .header-isi { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .header-nav { justify-self: center; }
+}
 /* ===== AKHIR BLOK: PENYESUAIAN_HEADER_SPONSOR_GARIS ===== */
 
 /* ===== BLOK: FONT_ISIAN_NORMAL ===== */
