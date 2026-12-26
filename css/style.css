@@ -3074,6 +3074,54 @@ html[data-tema="gelap"] .ht-foto { background: linear-gradient(180deg, #3A2B3F 0
 @media (prefers-reduced-motion: reduce) {
   .ht-kartu, .ht-foto img { transition: none; }
 }
+/* Carousel Tim Utama di Beranda memakai kartu yang sama dengan halaman Tim */
+.hb-tim { grid-auto-columns: minmax(240px, calc((100% - 48px) / 4)); align-items: stretch; padding-bottom: 14px; }
+@media (max-width: 980px) { .hb-tim { grid-auto-columns: minmax(230px, 42%); } }
+@media (max-width: 600px) {
+  .hb-tim { grid-auto-columns: 64%; }
+}
+/* Kartu pemain gaya referensi 1: foto penuh di atas, nomor besar pink, nama Oswald, tombol Player Profile */
+.pk { display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: var(--hb-kartu); border: 1px solid var(--hb-garis); box-shadow: var(--hb-bayang); color: var(--hb-teks); text-decoration: none; text-shadow: none; transition: transform .25s ease, box-shadow .25s ease; }
+.pk:hover { transform: translateY(-5px); box-shadow: var(--hb-bayang-hover); }
+.pk:focus-visible { outline: 3px solid rgba(232, 121, 185, .55); outline-offset: 3px; }
+.pk-foto { position: relative; aspect-ratio: 4 / 4.4; overflow: hidden; background: #0E0C10; }
+.pk-foto img { width: 100%; height: 100%; object-fit: cover; object-position: center 12%; transition: transform .5s ease; }
+.pk:hover .pk-foto img { transform: scale(1.05); }
+.pk-foto-kosong { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, .22); }
+.pk-foto-kosong .ikon { width: 88px; height: 88px; }
+.pk-info { flex: 1; display: flex; flex-direction: column; padding: 18px 20px 20px; }
+.pk-baris { display: flex; align-items: flex-end; gap: 12px; min-width: 0; }
+.pk-nomor { flex-shrink: 0; font-family: var(--font-judul); font-weight: 700; font-size: 58px; line-height: .82; color: var(--hb-pink); }
+.pk-nama-wadah { min-width: 0; display: flex; flex-direction: column; }
+.pk-panggil { font-family: var(--font-isi); font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--hb-redup); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-nama { margin: 2px 0 0; font-family: var(--font-judul); font-weight: 700; font-size: 26px; line-height: 1.02; letter-spacing: .5px; text-transform: uppercase; color: var(--hb-judul); overflow-wrap: break-word; transition: color .2s ease; }
+.pk:hover .pk-nama { color: var(--hb-pink); }
+.pk-meta { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 12.5px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: var(--hb-redup); }
+.pk-meta b { font-weight: 700; color: var(--hb-teks); }
+.pk-meta i { font-style: normal; color: var(--hb-pink); }
+.pk-tombol { margin-top: auto; display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 20px; border-radius: 14px; background: #1C1A20; color: #fff; font-family: var(--font-judul); font-weight: 700; font-size: 15px; letter-spacing: .6px; text-transform: uppercase; transition: background-color .2s ease; }
+.pk-info .pk-meta + .pk-tombol { margin-top: 18px; }
+.pk-tombol .ikon-kecil { transition: transform .2s ease; }
+.pk:hover .pk-tombol { background: var(--hb-grad); }
+.pk:hover .pk-tombol .ikon-kecil { transform: translateX(4px); }
+html[data-tema="gelap"] .pk-tombol { background: #F3EEF4; color: #1C1A20; }
+html[data-tema="gelap"] .pk:hover .pk-tombol { background: var(--hb-grad); color: #fff; }
+.hb-tim .pk { scroll-snap-align: start; height: 100%; }
+@media (max-width: 600px) {
+  .pk { border-radius: 18px; }
+  .pk-info { padding: 12px 12px 12px; }
+  .pk-baris { gap: 8px; }
+  .pk-nomor { font-size: 38px; }
+  .pk-panggil { font-size: 10px; letter-spacing: .8px; }
+  .pk-nama { font-size: 16px; }
+  .pk-meta { margin-top: 10px; font-size: 10.5px; gap: 5px; letter-spacing: .5px; }
+  .pk-tombol { min-height: 40px; padding: 0 12px; font-size: 12px; letter-spacing: .3px; white-space: nowrap; border-radius: 11px; }
+  .pk-tombol .ikon-kecil { flex-shrink: 0; }
+  .pk-info .pk-meta + .pk-tombol { margin-top: 12px; }
+  .hb-tim .pk-nama { font-size: 19px; }
+  .hb-tim .pk-nomor { font-size: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .pk, .pk-foto img { transition: none; } }
 /* ===== AKHIR BLOK: REDESAIN_TIM_2026 ===== */
 
 /* ===== BLOK: REDESAIN_DOKUMEN_PROFIL_2026 ===== */
@@ -3160,6 +3208,15 @@ html[data-tema="gelap"] .pd-tautan-teks small { color: #7DD3FC; }
   .pd .tautan-pena.pd-tautan { flex-wrap: wrap; gap: 12px 14px; }
   .pd .pd-tautan .pena-logo { width: 58px; height: 58px; flex-basis: 58px; }
   .pd-tautan-tombol { width: 100%; justify-content: center; }
+}
+/* Lebar & tinggi kartu disamakan: kartu Profil NISN selebar satu kolom kartu dokumen */
+.pd { container-type: inline-size; }
+#profil-dokumen.pd-grid { grid-template-columns: 1fr; }
+#profil-dokumen .pd-kartu, .pd .tautan-pena.pd-tautan { min-height: 104px; }
+.pd .tautan-pena.pd-tautan { width: 100%; max-width: none; margin-top: 14px; }
+@container (min-width: 720px) {
+  #profil-dokumen.pd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pd .tautan-pena.pd-tautan { width: calc((100% - 14px) / 2); }
 }
 /* ===== AKHIR BLOK: REDESAIN_DOKUMEN_PROFIL_2026 ===== */
 

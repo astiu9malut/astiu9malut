@@ -431,13 +431,9 @@ function renderBeranda() {
 
   // Tim utama
   const timUtama = d.pemain.filter(function (p) { return p.TimUtama === 'Ya' && !isOfficial(p); });
+  // Kartu pemain sama dengan halaman Tim (kartuPemainTim), tanpa animasi muncul.
   $('#beranda-tim').innerHTML = timUtama.length ? timUtama.map(function (p) {
-    const foto = urlAman(p.FotoKartu || p.FotoProfil);
-    return '<a class="hb-pemain" href="#pemain/' + encodeURIComponent(p.ID) + '">' +
-      (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.NamaLengkap) + '" loading="lazy">' : '<span class="hb-pemain-kosong">' + ikon('i-user', 'ikon') + '</span>') +
-      '<span class="hb-pemain-no">' + esc(p.NomorPunggung) + '</span>' +
-      '<div class="hb-pemain-bawah"><span class="hb-pemain-pos">' + esc(p.Posisi) + '</span><h3 class="hb-pemain-nama">' + esc(p.NamaLengkap) + '</h3>' +
-      (p.NamaPanggilan ? '<span class="hb-pemain-panggil">' + esc(p.NamaPanggilan) + '</span>' : '') + '</div></a>';
+    return kartuPemainTim(p).replace(' animasi-muncul', '');
   }).join('') : '<p class="teks-kosong">Belum ada pemain tim utama</p>';
 
   // Sponsor
@@ -926,20 +922,15 @@ function renderTim() {
 
 function kartuPemainTim(p) {
   const foto = urlAman(p.FotoKartu || p.FotoProfil);
-  const fakta = [];
-  if (p.Umur) fakta.push(esc(p.Umur) + ' thn');
-  if (p.TinggiBadan) fakta.push(esc(p.TinggiBadan) + ' cm');
-  if (p.BeratBadan) fakta.push(esc(p.BeratBadan) + ' kg');
-  return '<a class="ht-kartu animasi-muncul" href="#pemain/' + encodeURIComponent(p.ID) + '" aria-label="Profil ' + esc(p.NamaLengkap) + '">' +
-    '<div class="ht-foto">' + (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.NamaLengkap) + '" loading="lazy">' : '<span class="ht-foto-kosong">' + ikon('i-user', 'ikon') + '</span>') +
-      (p.NomorPunggung ? '<span class="ht-nomor">' + esc(p.NomorPunggung) + '</span>' : '') +
-    '</div>' +
-    '<div class="ht-info">' +
-      '<span class="ht-pos">' + esc(LABEL_POSISI[p.Posisi] || posisiTunggal(p.Posisi)) + '</span>' +
-      '<h3 class="ht-nama">' + esc(p.NamaLengkap) + '</h3>' +
-      (p.NamaPanggilan ? '<span class="ht-panggil">"' + esc(p.NamaPanggilan) + '"</span>' : '') +
-      (fakta.length ? '<div class="ht-fakta">' + fakta.map(function (f) { return '<span>' + f + '</span>'; }).join('') + '</div>' : '') +
-      '<span class="ht-lihat">Lihat profil ' + ikon('i-panah-kanan') + '</span>' +
+  const meta = '<b>' + esc(posisiTunggal(p.Posisi)) + '</b>' + (p.Umur ? '<i aria-hidden="true">•</i>' + esc(p.Umur) + ' THN' : '');
+  return '<a class="pk animasi-muncul" href="#pemain/' + encodeURIComponent(p.ID) + '" aria-label="Profil ' + esc(p.NamaLengkap) + '">' +
+    '<div class="pk-foto">' + (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.NamaLengkap) + '" loading="lazy">' : '<span class="pk-foto-kosong">' + ikon('i-user', 'ikon') + '</span>') + '</div>' +
+    '<div class="pk-info">' +
+      '<div class="pk-baris">' + (p.NomorPunggung ? '<span class="pk-nomor">' + esc(p.NomorPunggung) + '</span>' : '') +
+        '<div class="pk-nama-wadah">' + (p.NamaPanggilan ? '<span class="pk-panggil">' + esc(p.NamaPanggilan) + '</span>' : '') +
+        '<h3 class="pk-nama">' + esc(p.NamaLengkap) + '</h3></div></div>' +
+      '<p class="pk-meta">' + meta + '</p>' +
+      '<span class="pk-tombol">Player Profile ' + ikon('i-kanan') + '</span>' +
     '</div></a>';
 }
 
