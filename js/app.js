@@ -351,6 +351,13 @@ function pasangPengaturan(p) {
 // Grafik "Best IX of the Week" dibuat otomatis dari Formasi (mis. 3-2-1): kiper + pemain per baris
 // dipilih otomatis (penerima penghargaan sorotan diutamakan, lalu Tim Utama), posisi diatur sendiri.
 // Formasi yang terlanjur diubah Google Sheets menjadi tanggal (3-2-1 -> 2001-02-03) dikembalikan ke bentuk aslinya.
+function angkaRomawi(n) {
+  const t = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  let h = '';
+  t.forEach(function (x) { while (n >= x[0]) { h += x[1]; n -= x[0]; } });
+  return h;
+}
+
 function normFormasi(v) {
   const t = String(v || '').replace(/\s+/g, '');
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
@@ -393,6 +400,8 @@ function namaPendek(p) {
 
 function htmlBestIX(s, d) {
   const formasi = normFormasi(s.Formasi);
+  // Jumlah pemain = kiper + total formasi (3-2-1 = 7) -> judul "BEST VII".
+  const jumlah = 1 + formasi.split('-').reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
   const pilih = pilihPemainBestIX(formasi, d, s.PemainBestIX);
   const hc = d.pemain.find(function (p) { return isOfficial(p) && /head coach/i.test(p.Jabatan || ''); }) || {};
   const pelatih = String(s.Pelatih || hc.NamaPanggilan || hc.NamaLengkap || '').replace(/^coach\s+/i, '').trim();
@@ -425,15 +434,29 @@ function htmlBestIX(s, d) {
     r.forEach(function (p, k) { pemain += penanda(p, 110 + 530 * (k + 1) / (r.length + 1), Math.round(y), rad); });
   });
   pemain += penanda(pilih.kiper, 375, 668, 32);
-  return '<svg class="bix" viewBox="0 0 740 840" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Best IX of the Week ' + esc(s.NamaTurnamen || '') + ' formasi ' + esc(formasi) + '">' +
-    '<defs><linearGradient id="bixBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2449A"/><stop offset=".5" stop-color="#B7378F"/><stop offset="1" stop-color="#9E2A7E"/></linearGradient>' +
+  return '<svg class="bix" viewBox="0 0 740 840" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Best ' + angkaRomawi(jumlah) + ' of the Week ' + esc(s.NamaTurnamen || '') + ' formasi ' + esc(formasi) + '">' +
+    '<defs><linearGradient id="bixBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F08CC6"/><stop offset=".5" stop-color="#E26FB0"/><stop offset="1" stop-color="#C9488E"/></linearGradient>' +
     '<linearGradient id="bixLatar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F49ACB"/><stop offset="1" stop-color="#8E2463"/></linearGradient>' +
-    '<linearGradient id="bixPil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECE7EE"/></linearGradient></defs>' +
+    '<linearGradient id="bixPil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECE7EE"/></linearGradient>' +
+    '<linearGradient id="bixRumput" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DB5AA2"/><stop offset="1" stop-color="#B23A7E"/></linearGradient>' +
+    '<pattern id="bixHelai" width="10" height="12" patternUnits="userSpaceOnUse"><path d="M2 12 L3 6 M6 12 L6.5 5 M8.5 12 L9.5 7" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".09"/></pattern>' +
+    '<radialGradient id="bixSorot" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient>' +
+    '<clipPath id="bixLapangan"><path d="M110 742 V211 Q110 177 144 177 H606 Q640 177 640 211 V742 Z"/></clipPath></defs>' +
     '<rect width="740" height="840" rx="34" fill="url(#bixBg)"/>' +
     '<polygon points="0,0 300,0 0,260" fill="#fff" opacity=".07"/><polygon points="740,90 740,520 470,300" fill="#fff" opacity=".08"/>' +
     '<polygon points="560,0 740,0 740,140" fill="#fff" opacity=".06"/><polygon points="0,560 220,840 0,840" fill="#000" opacity=".06"/><polygon points="740,620 740,840 520,840" fill="#fff" opacity=".05"/>' +
+    '<g clip-path="url(#bixLapangan)"><rect x="100" y="170" width="550" height="580" fill="url(#bixRumput)"/>' +
+    '<rect x="100" y="177" width="550" height="40" fill="#fff" opacity=".07"/>' +
+    '<rect x="100" y="257" width="550" height="40" fill="#fff" opacity=".07"/>' +
+    '<rect x="100" y="337" width="550" height="40" fill="#fff" opacity=".07"/>' +
+    '<rect x="100" y="417" width="550" height="40" fill="#fff" opacity=".07"/>' +
+    '<rect x="100" y="497" width="550" height="40" fill="#fff" opacity=".07"/>' +
+    '<rect x="100" y="577" width="550" height="40" fill="#fff" opacity=".07"/>' +
+    '<rect x="100" y="657" width="550" height="40" fill="#fff" opacity=".07"/>' +
+    '<rect x="100" y="737" width="550" height="40" fill="#fff" opacity=".07"/>' +
+    '<rect x="100" y="170" width="550" height="580" fill="url(#bixHelai)"/><rect x="100" y="170" width="550" height="580" fill="url(#bixSorot)"/></g>' +
     '<text x="370" y="88" text-anchor="middle" class="bix-judul1">ASTI U9 MALUT</text>' +
-    '<text x="352" y="158" text-anchor="end" class="bix-judul2">BEST IX</text>' +
+    '<text x="352" y="158" text-anchor="end" class="bix-judul2">BEST ' + angkaRomawi(jumlah) + '</text>' +
     '<text x="384" y="128" text-anchor="middle" class="bix-kecil">OF</text><text x="384" y="156" text-anchor="middle" class="bix-kecil">THE</text>' +
     '<text x="416" y="158" text-anchor="start" class="bix-judul2">WEEK</text>' +
     '<g fill="none" stroke="#fff" stroke-width="4">' +
@@ -443,7 +466,7 @@ function htmlBestIX(s, d) {
       '<path d="M325 642 A52 52 0 0 1 425 642"/><line x1="108" y1="728" x2="642" y2="728"/>' +
       '<rect x="345" y="728" width="60" height="8" stroke-width="3"/>' +
     '</g><circle cx="375" cy="669" r="4" fill="#fff"/>' +
-    '<circle cx="375" cy="392" r="62" fill="#B7378F"/>' +
+    '<circle cx="375" cy="392" r="62" fill="#CF4E96"/>' +
     (logo ? '<image href="' + esc(logo) + '" x="315" y="332" width="120" height="120" preserveAspectRatio="xMidYMid meet"/>' : '') +
     '<path d="M108 742 H642 V774 Q642 800 616 800 H134 Q108 800 108 774 Z" fill="url(#bixPil)"/>' +
     '<text x="375" y="782" text-anchor="middle" class="bix-kaki"' + (kaki.length * 12.5 > 500 ? ' textLength="500" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(kaki) + '</text>' +
@@ -3108,18 +3131,35 @@ function siapkanSlotBestIX() {
   const namaBaris = baris.length <= 2 ? ['Belakang', 'Depan'] : baris.length === 3 ? ['Belakang', 'Tengah', 'Depan'] : ['Belakang', 'Tengah', 'Tengah Depan', 'Depan'];
   const grupBaris = baris.length <= 2 ? ['Defenders', 'Forwards'] : baris.length === 3 ? ['Defenders', 'Midfielders', 'Forwards'] : ['Defenders', 'Midfielders', 'Midfielders', 'Forwards'];
   const pemain = (S.data.Pemain || []).filter(function (p) { return !isOfficial(p) && p.Status !== 'Nonaktif'; });
+  // Daftar tiap slot terfilter sesuai posisinya (Belakang = Defender, dst.).
+  // Pemain posisi lain disembunyikan dan baru muncul saat namanya dicari.
   const opsi = function (grup, nilai) {
-    const urut = pemain.slice().sort(function (a, b) { return (a.Posisi === grup ? 0 : 1) - (b.Posisi === grup ? 0 : 1) || urutPosisi(a) - urutPosisi(b); });
-    return '<option value="">Otomatis</option>' + urut.map(function (p) {
-      return '<option value="' + esc(p.ID) + '"' + (p.ID === nilai ? ' selected' : '') + '>#' + esc(p.NomorPunggung || '-') + ' ' + esc(p.NamaLengkap) + ' (' + esc(posisiTunggal(p.Posisi)) + ')</option>';
-    }).join('');
+    const baris1 = function (p, lain) {
+      return '<option value="' + esc(p.ID) + '"' + (lain ? ' data-ps-lain="1"' : '') + (p.ID === nilai ? ' selected' : '') + '>#' + esc(p.NomorPunggung || '-') + ' ' + esc(p.NamaLengkap) + ' (' + esc(posisiTunggal(p.Posisi)) + ')</option>';
+    };
+    const cocok = pemain.filter(function (p) { return p.Posisi === grup; });
+    const lain = pemain.filter(function (p) { return p.Posisi !== grup; }).sort(function (a, b) { return urutPosisi(a) - urutPosisi(b); });
+    return '<option value="">Otomatis</option>' +
+      '<optgroup label="' + esc(posisiTunggal(grup)) + '">' + cocok.map(function (p) { return baris1(p, false); }).join('') + '</optgroup>' +
+      '<optgroup label="Posisi lain" data-ps-lain="1">' + lain.map(function (p) { return baris1(p, true); }).join('') + '</optgroup>';
   };
   const slot = [{ label: 'Kiper', grup: 'Goalkeepers' }];
   baris.forEach(function (n, i) { for (let k = 0; k < n; k++) slot.push({ label: namaBaris[i] + ' ' + (k + 1), grup: grupBaris[i] }); });
   wadah.innerHTML = slot.map(function (sl, i) {
-    return '<label class="field bix-slot-item"><span class="field-label">' + esc(sl.label) + '</span><select class="input" data-bix-slot="' + i + '">' + opsi(sl.grup, (lama[i] || '').trim()) + '</select></label>';
+    return '<label class="field bix-slot-item"><span class="field-label">' + esc(sl.label) + '</span><select class="input" data-ps-cari="1" data-bix-slot="' + i + '">' + opsi(sl.grup, (lama[i] || '').trim()) + '</select></label>';
   }).join('');
-  const simpan = function () { form.PemainBestIX.value = $$('[data-bix-slot]', wadah).map(function (x) { return x.value; }).join(',').replace(/,+$/, ''); };
+  const simpan = function () {
+    const semua = $$('[data-bix-slot]', wadah);
+    form.PemainBestIX.value = semua.map(function (x) { return x.value; }).join(',').replace(/,+$/, '');
+    // Pemain yang sudah dipakai di slot lain tidak bisa dipilih lagi.
+    semua.forEach(function (x) {
+      const lainnya = semua.filter(function (y) { return y !== x && y.value; }).map(function (y) { return y.value; });
+      Array.prototype.forEach.call(x.options, function (o) {
+        const mati = !!o.value && lainnya.indexOf(o.value) !== -1;
+        if (o.disabled !== mati) o.disabled = mati;
+      });
+    });
+  };
   $$('[data-bix-slot]', wadah).forEach(function (x) { x.onchange = simpan; });
   simpan();
 }
@@ -4042,6 +4082,7 @@ function ptPopup() {
 }
 
 function ptBuka(input) {
+  if (typeof psTutup === 'function' && PS.sel) psTutup();
   const el = ptPopup();
   PT.input = input;
   PT.jenis = input.dataset.pt;
@@ -4196,6 +4237,169 @@ function pasangSemuaPemilih(akar) {
 }
 // ===== AKHIR BLOK: PEMILIH_TANGGAL_WAKTU =====
 
+// ===== BLOK: PEMILIH_PILIHAN =====
+// Pengganti dropdown <select> bawaan Windows/browser dengan daftar bergaya ASTI (terang/gelap).
+// <select> asli tetap menjadi sumber nilai & event "change", jadi logika form tidak berubah.
+const PS = { sel: null, fokus: -1 };
+const psNilaiAsli = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+
+function psSegarkan(sel) {
+  const t = sel._psTombol;
+  if (!t) return;
+  const o = sel.options[sel.selectedIndex];
+  $('.ps-teks', t).textContent = o ? o.textContent : '';
+  t.disabled = sel.disabled;
+  t.classList.toggle('salah', sel.classList.contains('salah'));
+  t.hidden = sel.hidden;
+}
+
+function pasangPilihan(sel) {
+  if (sel._psTombol || sel.multiple || sel.classList.contains('pb-asli')) return;
+  sel.classList.add('ps-asli');
+  sel.tabIndex = -1;
+  sel.setAttribute('aria-hidden', 'true');
+  const t = document.createElement('button');
+  t.type = 'button';
+  t.className = 'input ps-tombol' + (sel.classList.contains('input-filter') ? ' input-filter' : '');
+  t.setAttribute('aria-haspopup', 'listbox');
+  if (sel.getAttribute('aria-label')) t.setAttribute('aria-label', sel.getAttribute('aria-label'));
+  t.innerHTML = '<span class="ps-teks"></span>' + ikon('i-chevron', 'ikon-kecil ps-ikon');
+  sel.insertAdjacentElement('afterend', t);
+  sel._psTombol = t;
+  Object.defineProperty(sel, 'value', { configurable: true, get: function () { return psNilaiAsli.get.call(this); }, set: function (v) { psNilaiAsli.set.call(this, v); psSegarkan(this); } });
+  sel.addEventListener('change', function () { psSegarkan(sel); });
+  sel.addEventListener('focus', function () { t.focus(); });
+  new MutationObserver(function () { psSegarkan(sel); if (PS.sel === sel) psGambar(); }).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled', 'hidden'] });
+  if (sel.form && !sel.form._psReset) {
+    sel.form._psReset = true;
+    sel.form.addEventListener('reset', function () { const f = this; setTimeout(function () { $$('.ps-asli', f).forEach(psSegarkan); }, 0); });
+  }
+  t.addEventListener('click', function () { if (PS.sel === sel) psTutup(); else psBuka(sel); });
+  t.addEventListener('keydown', function (e) {
+    if (['ArrowDown', 'ArrowUp', 'Enter', ' '].indexOf(e.key) !== -1 && PS.sel !== sel) { e.preventDefault(); psBuka(sel); }
+  });
+  psSegarkan(sel);
+}
+
+function psPopup() {
+  let el = document.getElementById('ps-popup');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'ps-popup';
+  el.className = 'ps-popup';
+  el.hidden = true;
+  el.innerHTML = '<div class="ps-cari" hidden><svg class="ikon-kecil" aria-hidden="true"><use href="#i-cari"/></svg><input type="search" placeholder="Cari..." aria-label="Cari pilihan" autocomplete="off"></div><ul class="ps-daftar" role="listbox"></ul>';
+  document.body.appendChild(el);
+  $('input', el).addEventListener('input', psGambar);
+  el.addEventListener('mousedown', function (e) { if (e.target.closest('.ps-opsi')) e.preventDefault(); });
+  el.addEventListener('click', function (e) { const o = e.target.closest('.ps-opsi'); if (o && !o.classList.contains('ps-mati')) psPilih(Number(o.dataset.i)); });
+  el.addEventListener('keydown', psKeyboard);
+  document.addEventListener('mousedown', function (e) {
+    if (!PS.sel || el.contains(e.target) || e.target.closest('.ps-tombol') === PS.sel._psTombol) return;
+    psTutup();
+  });
+  window.addEventListener('resize', psPosisi);
+  document.addEventListener('scroll', function (e) { if (!el.contains(e.target)) psPosisi(); }, true);
+  return el;
+}
+
+function psBuka(sel) {
+  if (typeof ptTutup === 'function' && PT.input) ptTutup();
+  const el = psPopup();
+  PS.sel = sel;
+  const cari = $('.ps-cari', el);
+  cari.hidden = sel.options.length <= 8 && !sel.hasAttribute('data-ps-cari');
+  $('input', el).value = '';
+  psGambar();
+  el.hidden = false;
+  sel._psTombol.classList.add('ps-buka');
+  sel._psTombol.setAttribute('aria-expanded', 'true');
+  psPosisi();
+  if (!cari.hidden) $('input', el).focus({ preventScroll: true });
+  else { const s = $('.ps-opsi[aria-selected="true"]', el) || $('.ps-opsi', el); if (s) s.focus({ preventScroll: true }); }
+  const s = $('.ps-opsi[aria-selected="true"]', el);
+  if (s) s.scrollIntoView({ block: 'nearest' });
+}
+
+function psTutup(fokus) {
+  const el = document.getElementById('ps-popup');
+  if (el) el.hidden = true;
+  if (PS.sel) {
+    PS.sel._psTombol.classList.remove('ps-buka');
+    PS.sel._psTombol.setAttribute('aria-expanded', 'false');
+    if (fokus) PS.sel._psTombol.focus();
+  }
+  PS.sel = null;
+}
+
+function psGambar() {
+  const el = document.getElementById('ps-popup');
+  const sel = PS.sel;
+  if (!el || !sel) return;
+  const q = $('input', el).value.trim().toLowerCase();
+  // Opsi bertanda data-ps-lain hanya tampil saat mencari (kecuali sedang terpilih).
+  const daftar = Array.prototype.map.call(sel.options, function (o, i) { return { o: o, i: i }; })
+    .filter(function (x) {
+      if (x.o.hasAttribute('data-ps-lain') && !q && x.i !== sel.selectedIndex) return false;
+      return !q || x.o.textContent.toLowerCase().indexOf(q) !== -1;
+    });
+  let grupLalu = null;
+  $('.ps-daftar', el).innerHTML = daftar.length ? daftar.map(function (x) {
+    const terpilih = x.i === sel.selectedIndex;
+    const g = x.o.parentNode && x.o.parentNode.tagName === 'OPTGROUP' ? x.o.parentNode.label : '';
+    const judul = g && g !== grupLalu ? '<li class="ps-grup" role="presentation">' + esc(g) + '</li>' : '';
+    grupLalu = g;
+    return judul + '<li class="ps-opsi' + (x.o.disabled ? ' ps-mati' : '') + '" role="option" tabindex="-1" data-i="' + x.i + '" aria-selected="' + terpilih + '"' + (x.o.disabled ? ' title="Sudah dipilih di slot lain"' : '') + '>' +
+      '<span>' + esc(x.o.textContent) + '</span>' + (terpilih ? ikon('i-cek') : (x.o.disabled ? '<small class="ps-catatan">dipilih</small>' : '')) + '</li>';
+  }).join('') + (sel.querySelector('[data-ps-lain]') && !q ? '<li class="ps-kosong">Ketik nama untuk mencari pemain posisi lain</li>' : '') : '<li class="ps-kosong">Tidak ditemukan</li>';
+}
+
+function psPosisi() {
+  const el = document.getElementById('ps-popup');
+  if (!el || el.hidden || !PS.sel) return;
+  const r = PS.sel._psTombol.getBoundingClientRect();
+  el.style.width = Math.max(r.width, 220) + 'px';
+  const h = el.offsetHeight;
+  let top = r.bottom + 6;
+  if (top + h > window.innerHeight - 8 && r.top - h - 6 > 8) top = r.top - h - 6;
+  top = Math.max(8, Math.min(top, window.innerHeight - h - 8));
+  el.style.left = Math.min(Math.max(8, r.left), window.innerWidth - el.offsetWidth - 8) + 'px';
+  el.style.top = top + 'px';
+}
+
+function psPilih(i) {
+  const sel = PS.sel;
+  if (!sel) return;
+  const berubah = sel.selectedIndex !== i;
+  sel.selectedIndex = i;
+  sel.classList.remove('salah');
+  psSegarkan(sel);
+  psTutup(true);
+  if (berubah) { sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+}
+
+function psKeyboard(e) {
+  const el = document.getElementById('ps-popup');
+  if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); psTutup(true); return; }
+  const semua = $$('.ps-opsi:not(.ps-mati)', el);
+  if (!semua.length) return;
+  const kini = semua.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const n = kini === -1 ? 0 : Math.max(0, Math.min(semua.length - 1, kini + (e.key === 'ArrowDown' ? 1 : -1)));
+    semua[n].focus(); semua[n].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    const o = kini !== -1 ? semua[kini] : semua[0];
+    psPilih(Number(o.dataset.i));
+  }
+}
+
+function pasangSemuaPilihan(akar) {
+  $$('select.input', akar || document).forEach(pasangPilihan);
+}
+// ===== AKHIR BLOK: PEMILIH_PILIHAN =====
+
 // ===== BLOK: TEMA =====
 // Hanya dua mode: Terang dan Gelap. Pilihan disimpan di localStorage (per perangkat).
 // Kunjungan pertama (belum pernah memilih) mengikuti mode perangkat saat itu, lalu tetap sampai diganti.
@@ -4236,6 +4440,8 @@ function pasangTema() {
 function mulai() {
   pasangTema();
   pasangSemuaPemilih();
+  pasangSemuaPilihan();
+  new MutationObserver(function (m) { m.forEach(function (x) { x.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('select.input')) pasangPilihan(n); else if (n.querySelectorAll) pasangSemuaPilihan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
   pasangEvent();
   pasangAset(ASET);
   perbaruiNavLogin();
