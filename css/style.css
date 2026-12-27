@@ -3866,6 +3866,10 @@ html[data-tema="gelap"] .latar-pemain { --lp-a: #C9549A; --lp-b: #9B2F70; --lp-c
 .hb-tim .bp.latar-pemain .bp-kosong { color: rgba(255, 255, 255, .45); z-index: -1; }
 .field-bantu { display: block; margin-top: 2px; font-family: var(--font-isi); font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--hb-redup, var(--text-redup)); }
 @media (max-width: 600px) { .pk-foto.latar-pemain::before { font-size: 96px; } .hb-tim .bp.latar-pemain::before { font-size: 140px; } }
+/* Thumbnail pemain di tabel admin: foto PNG di atas latar otomatis (sama seperti di website) */
+.thumb-latar { display: inline-flex; width: 64px; height: 48px; border-radius: 10px; overflow: hidden; vertical-align: middle; }
+.thumb-latar::before { display: none; }
+.thumb-latar .thumb { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; border-radius: 0; background: none; filter: none; }
 /* ===== AKHIR BLOK: LATAR_PEMAIN_OTOMATIS ===== */
 
 /* ===== BLOK: PENYESUAIAN_KARTU_DESEMBER ===== */
@@ -3915,6 +3919,52 @@ html[data-tema="gelap"] .ok-foto { background: linear-gradient(180deg, #34303A 0
   .ok-staf { margin-top: 12px; min-height: 38px; padding: 0 10px; font-size: 12px; }
 }
 /* ===== AKHIR BLOK: PENYESUAIAN_KARTU_DESEMBER ===== */
+
+/* ===== BLOK: ADMIN_FORM_FOTO_DOKUMEN ===== */
+/* Tombol umum di modal admin: tinggi & ukuran seragam */
+html.mode-admin .modal :is(.tombol-utama, .tombol-garis, .tombol-bahaya, .tombol-bahaya-garis, .tombol-sukses) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 14px;
+  font-family: var(--font-judul); font-size: 15px; font-weight: 600; letter-spacing: .4px; text-transform: none; box-shadow: none;
+}
+html.mode-admin .modal .tombol-sukses { background: #16A34A; border: 0; color: #fff; }
+html.mode-admin .modal .tombol-sukses:hover { background: #15803D; }
+html.mode-admin .modal .tombol-bahaya-garis { background: var(--hb-kartu); border: 1px solid rgba(239, 68, 68, .4); color: #DC2626; }
+html.mode-admin .modal .tombol-bahaya-garis:hover { background: rgba(239, 68, 68, .08); }
+html.mode-admin .modal .tombol-bahaya { background: transparent; border: 1px solid rgba(239, 68, 68, .45); color: #DC2626; }
+html.mode-admin .modal .tombol-bahaya:hover { background: #DC2626; border-color: #DC2626; color: #fff; }
+/* Pilih file: tombol bawaan browser dirapikan */
+html.mode-admin .input-file { font-family: var(--font-isi); font-size: 14px; color: var(--hb-redup); max-width: 100%; }
+html.mode-admin .input-file::file-selector-button { margin-right: 12px; min-height: 42px; padding: 0 16px; border: 1px solid var(--hb-garis); border-radius: 12px; background: var(--hb-kartu); color: var(--hb-judul); font-family: var(--font-judul); font-size: 14.5px; font-weight: 600; letter-spacing: .3px; cursor: pointer; transition: border-color .2s, color .2s; }
+html.mode-admin .input-file::file-selector-button:hover { border-color: var(--hb-pink); color: var(--hb-pink); }
+
+/* Modal Dokumen: kotak unggah, verifikasi seimbang, hapus terpisah */
+.dok-kotak { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding: 16px; border-radius: 18px; background: var(--hb-kartu2); border: 1px solid var(--hb-garis); }
+.dok-unggah-baris { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dok-unggah-baris .input-file { flex: 1 1 220px; min-width: 0; }
+.dok-unggah-baris .tombol-utama { flex: 0 0 auto; min-width: 150px; }
+html.mode-admin .dok-verifikasi { margin-top: 14px; padding: 16px; border-radius: 18px; background: var(--hb-kartu2); border: 1px solid var(--hb-garis); }
+html.mode-admin .dok-verifikasi .form-aksi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hb-garis); }
+html.mode-admin .dok-verifikasi .form-aksi button { width: 100%; }
+.dok-hapus-baris { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--hb-garis); justify-content: stretch; }
+.dok-hapus-baris .tombol-bahaya { width: 100%; }
+html.mode-admin #modal-dokumen .form-aksi-kiri .tombol-garis { min-width: 180px; }
+
+/* Form Pemain: kolom foto selebar form, pratinjau di kiri, kontrol di kanan (tanpa ruang kosong) */
+#form-pemain .field-gambar { grid-column: 1 / -1; display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-areas: "label label" "pv file" "pv url" "pv ."; align-items: start; column-gap: 20px; row-gap: 10px; }
+#form-pemain .field-gambar > .field-label { grid-area: label; }
+#form-pemain .field-gambar > .pratinjau-gambar { grid-area: pv; width: 220px; height: 220px; margin: 0; }
+#form-pemain .field-gambar > .pratinjau-gambar img { width: 100%; height: 100%; object-fit: contain; }
+#form-pemain .field-gambar > .input-file { grid-area: file; align-self: end; margin-top: 18px; }
+#form-pemain .field-gambar > .input[type="url"] { grid-area: url; }
+#form-pemain .field-gambar[hidden] { display: none; }
+@media (max-width: 600px) {
+  #form-pemain .field-gambar { grid-template-columns: 1fr; grid-template-areas: "label" "pv" "file" "url"; }
+  #form-pemain .field-gambar > .pratinjau-gambar { width: 100%; height: 200px; }
+  #form-pemain .field-gambar > .input-file { margin-top: 0; }
+  html.mode-admin .dok-verifikasi .form-aksi { grid-template-columns: 1fr 1fr; }
+  .dok-unggah-baris .tombol-utama { width: 100%; }
+}
+/* ===== AKHIR BLOK: ADMIN_FORM_FOTO_DOKUMEN ===== */
 
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }

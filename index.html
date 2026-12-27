@@ -95,6 +95,7 @@
   <symbol id="i-lokasi" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></g></symbol>
   <symbol id="i-kirim" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
   <symbol id="i-gembok" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g></symbol>
+  <symbol id="i-perisai-cek" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></g></symbol>
   <symbol id="i-perisai" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/></symbol>
   <symbol id="i-mata" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></g></symbol>
   <symbol id="i-mata-tutup" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7c2 0 3.7.7 5.1 1.6M22 12s-3.6 7-10 7c-2 0-3.7-.7-5.1-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></g></symbol>
@@ -1235,12 +1236,12 @@
         <button class="tombol-garis" type="button" id="btn-dok-lihat"><svg class="ikon-kecil"><use href="#i-mata"/></svg> Lihat Dokumen</button>
       </div>
       <div class="dok-admin admin-saja" id="dok-admin">
-        <label class="field">
-          <span class="field-label">Unggah / Ganti File (PDF, JPG, PNG; di atas 5 MB dikompres otomatis)</span>
-          <input class="input-file" type="file" id="dok-file" accept="application/pdf,image/jpeg,image/png">
-        </label>
-        <div class="form-aksi form-aksi-kiri">
-          <button class="tombol-utama" type="button" id="btn-dok-unggah"><svg class="ikon-kecil"><use href="#i-unggah"/></svg> Unggah</button>
+        <div class="dok-kotak dok-unggah">
+          <label class="field-label" for="dok-file">Unggah / Ganti File <small class="field-bantu">PDF, JPG, atau PNG. File di atas 5 MB dikompres otomatis.</small></label>
+          <div class="dok-unggah-baris">
+            <input class="input-file" type="file" id="dok-file" accept="application/pdf,image/jpeg,image/png">
+            <button class="tombol-utama" type="button" id="btn-dok-unggah"><svg class="ikon-kecil"><use href="#i-unggah"/></svg> Unggah</button>
+          </div>
         </div>
         <div class="dok-verifikasi" id="dok-verifikasi">
           <label class="field"><span class="field-label">Catatan Verifikasi (wajib jika ditolak)</span><textarea class="input" id="dok-catatan" rows="2" maxlength="500"></textarea></label>
@@ -1249,7 +1250,7 @@
             <button class="tombol-sukses" type="button" id="btn-dok-setujui"><svg class="ikon-kecil"><use href="#i-cek"/></svg> Verifikasi</button>
           </div>
         </div>
-        <div class="form-aksi form-aksi-kiri">
+        <div class="form-aksi dok-hapus-baris">
           <button class="tombol-bahaya" type="button" id="btn-dok-hapus"><svg class="ikon-kecil"><use href="#i-hapus"/></svg> Hapus Dokumen</button>
         </div>
       </div>

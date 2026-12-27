@@ -959,7 +959,7 @@ function kartuOfficialTim(p) {
       '<span class="ok-panggil">' + (p.NamaPanggilan ? esc(p.NamaPanggilan) : '&nbsp;') + '</span>' +
       '<h3 class="ok-nama" title="' + esc(p.NamaLengkap) + '">' + esc(p.NamaLengkap) + '</h3>' +
       '<span class="ok-jabatan">' + esc(namaJabatan(p.Jabatan) || 'Official') + '</span>' +
-      '<span class="ok-staf">Technical Staff ' + ikon('i-perisai') + '</span>' +
+      '<span class="ok-staf">Technical Staff ' + ikon('i-perisai-cek') + '</span>' +
     '</div></div>';
 }
 
@@ -3309,7 +3309,7 @@ function renderM4() {
         sel('Status', badgeYa(p.Status)) + sel('', tombolAksi('Pemain', p.ID, { adminSaja: true }), 'kolom-aksi') + '</tr>';
     }
     const link = urlAman(p.LinkProfilEksternal);
-    return '<tr>' + sel('Foto', thumb(p.FotoKartu || p.FotoProfil)) + sel('No', '<strong>' + esc(p.NomorPunggung) + '</strong>') +
+    return '<tr>' + sel('Foto', p.FotoProfil && !isOfficial(p) ? '<span class="thumb-latar latar-pemain">' + thumb(p.FotoProfil) + '</span>' : thumb(p.FotoKartu || p.FotoProfil)) + sel('No', '<strong>' + esc(p.NomorPunggung) + '</strong>') +
       sel('Nama', esc(p.NamaLengkap)) + sel('Posisi', esc(p.Posisi)) + sel('Umur', p.Umur ? esc(p.Umur) + ' thn' : '-') +
       sel('Tim Utama', p.TimUtama === 'Pinjaman' ? '<span class="badge-status badge-pinjam">Pinjaman</span>' : badgeYa(p.TimUtama)) +
       sel('Link Profil', link ? '<a class="link-status link-ada" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + ikon('i-tautan') + 'Terisi</a>' : '<span class="link-status link-kosong">Belum diisi</span>') +
