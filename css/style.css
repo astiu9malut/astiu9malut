@@ -4041,6 +4041,25 @@ html[data-tema="gelap"] .ps-popup { --ps-kartu: #221D27; --ps-kartu2: #2A2430; -
 .ps-kosong { padding: 12px; text-align: center; font-size: 14px; color: var(--ps-redup); }
 /* ===== AKHIR BLOK: PEMILIH_PILIHAN ===== */
 
+/* ===== BLOK: TIM_HP_2_KOLOM ===== */
+/* HP: kartu pemain halaman Tim tampil 2 kolom agar tidak terlalu besar */
+@media (max-width: 600px) {
+  .ht-grid:not(.ht-grid-official) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ht-grid .pk { border-radius: 16px; }
+  .ht-grid .pk-foto { aspect-ratio: 4 / 4.6; }
+  .ht-grid .pk-info { padding: 10px 10px 11px; }
+  .ht-grid .pk-baris { gap: 6px; }
+  .ht-grid .pk-nomor { font-size: 30px; }
+  .ht-grid .pk-panggil { font-size: 9px; letter-spacing: .6px; margin-bottom: 1px; }
+  .ht-grid .pk-nama { font-size: 15px; }
+  .ht-grid .pk-meta { margin-top: 7px; font-size: 9.5px; gap: 4px; letter-spacing: .4px; }
+  .ht-grid .pk-info .pk-meta + .pk-tombol { margin-top: 9px; }
+  .ht-grid .pk-tombol { min-height: 36px; padding: 0 10px; font-size: 11px; letter-spacing: .3px; border-radius: 10px; }
+}
+@media (max-width: 340px) {
+  .ht-grid .pk-tombol { font-size: 10px; padding: 0 8px; }
+}
+/* ===== AKHIR BLOK: TIM_HP_2_KOLOM ===== */
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }
