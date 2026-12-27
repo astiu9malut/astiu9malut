@@ -3665,6 +3665,13 @@ html[data-tema="gelap"] .hb-blok-tint::before { background: repeating-linear-gra
   .header-isi { grid-template-columns: auto minmax(0, 1fr) auto; }
   .header-nav { justify-self: center; }
 }
+/* Mode gelap: pita sponsor ikut gelap; logo diberi garis tepi (stroke) putih agar tetap terlihat */
+html[data-tema="gelap"] .hb .blok-sponsor { background: transparent; border-top-color: var(--hb-garis); }
+html[data-tema="gelap"] .hb .sponsor-judul { color: var(--hb-redup); }
+html[data-tema="gelap"] .hb .sponsor-teks { color: var(--hb-judul); }
+html[data-tema="gelap"] .hb .sponsor-item img {
+  filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 1.2px 0 #fff) drop-shadow(0 -1.2px 0 #fff) drop-shadow(0 0 8px rgba(255, 255, 255, .18));
+}
 /* ===== AKHIR BLOK: PENYESUAIAN_HEADER_SPONSOR_GARIS ===== */
 
 
