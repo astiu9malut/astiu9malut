@@ -2523,13 +2523,13 @@ html[data-tema="gelap"] .tabel-buku .dok-cek { background: #fff; }
 .bk-rekap .dok-cek { width: 3.6mm; height: 3.6mm; border-width: 1px; border-radius: .7mm; }
 .bk-rekap .dok-cek svg { left: -.3mm; top: -.8mm; width: 4.4mm; height: 4.4mm; }
 .bk-rekap .dok-status { gap: 2mm; }
-.pv-render-server { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid #E4DDE8; border-radius: 999px; background: #fff; color: #DB5AA2; font: 600 11px 'Montserrat', Arial, sans-serif; cursor: pointer; }
+.pv-render-server { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid #E4DDE8; border-radius: 999px; background: #fff; color: #DB5AA2; font: 600 11px var(--font-isi); cursor: pointer; }
 .pv-render-server:hover { background: #FCE7F3; }
 .bk-lampiran-hal + .pv-render-server { margin-left: 8px; }
 @media print { .pv-render-server { display: none !important; } }
 .pv-lampiran-alat { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .pv-lampiran-alat .pv-render-server { margin-left: 0; }
-.pv-sumber { font: 600 10px 'Montserrat', Arial, sans-serif; color: #8A8094; }
+.pv-sumber { font: 600 10px var(--font-isi); color: #8A8094; }
 @media print { .pv-lampiran-alat { display: none !important; } }
 #modal-viewer { z-index: 9500; }
 .toast-wadah { z-index: 9600; }
@@ -3924,6 +3924,13 @@ html[data-tema="gelap"] .ok-foto { background: linear-gradient(180deg, #34303A 0
   .ok-nama { font-size: 18px; }
   .ok-jabatan { margin-top: 6px; font-size: 10.5px; }
   .ok-staf { margin-top: 12px; min-height: 38px; padding: 0 10px; font-size: 12px; }
+}
+/* Tanggal besar di kartu pertandingan terdekat: ukuran proporsional, tidak menabrak teks */
+@media (min-width: 601px) {
+  .hb-laga-tgl { right: 26px; bottom: 24px; font-size: 104px; line-height: .82; letter-spacing: -1px; color: rgba(255, 255, 255, .2); display: flex; flex-direction: column; align-items: flex-end; }
+  .hb-laga-tgl small { margin-top: 8px; font-size: 22px; line-height: 1; letter-spacing: 7px; margin-right: -7px; }
+  .hb-laga-nama, .hb-laga-info { max-width: calc(100% - 150px); }
+  .hb-hitung { max-width: min(420px, calc(100% - 150px)); }
 }
 /* ===== AKHIR BLOK: PENYESUAIAN_KARTU_DESEMBER ===== */
 
