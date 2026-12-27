@@ -3882,8 +3882,8 @@ html[data-tema="gelap"] .latar-pemain { --lp-a: #C9549A; --lp-b: #9B2F70; --lp-c
 /* ===== BLOK: PENYESUAIAN_KARTU_DESEMBER ===== */
 /* 1) Nomor samar di latar kartu tidak lagi mepet/terpotong: ukuran mengikuti lebar kartu, diberi jarak tepi */
 .pk-foto.latar-pemain, .hb-tim .bp.latar-pemain { container-type: inline-size; }
-.latar-pemain::before { right: 10cqi; top: 9cqi; font-size: 40cqi !important; line-height: 1; letter-spacing: -1cqi; }
-.hb-tim .bp.latar-pemain::before { top: 18cqi; font-size: 44cqi !important; }
+.latar-pemain::before { right: 6cqi; top: 5cqi; font-size: 32cqi !important; line-height: 1; letter-spacing: -.5cqi; }
+.hb-tim .bp.latar-pemain::before { display: none; } /* nomor sudah tampil di label #nomor */
 
 /* 2) Sorotan seimbang: kolom kiri (Tim Terbaik Pertandingan) setinggi kolom kanan */
 @media (min-width: 981px) {
