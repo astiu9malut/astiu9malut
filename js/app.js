@@ -450,8 +450,8 @@ function renderBeranda() {
 // Kartu galeri khusus Beranda: gambar penuh dengan judul di atasnya.
 // Kartu pemain khusus Beranda (gaya poster): foto penuh, label #nomor | posisi, panggilan kecil, nama besar.
 function kartuPemainBeranda(p) {
-  const foto = urlAman(p.FotoKartu || p.FotoProfil);
-  return '<a class="bp" href="#pemain/' + encodeURIComponent(p.ID) + '" aria-label="Profil ' + esc(p.NamaLengkap) + '">' +
+  const foto = urlAman(p.FotoProfil || p.FotoKartu);
+  return '<a class="bp latar-pemain" data-no="' + esc(p.NomorPunggung || '') + '" href="#pemain/' + encodeURIComponent(p.ID) + '" aria-label="Profil ' + esc(p.NamaLengkap) + '">' +
     (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.NamaLengkap) + '" loading="lazy">' : '<span class="bp-kosong">' + ikon('i-user', 'ikon') + '</span>') +
     '<span class="bp-label">' + (p.NomorPunggung ? '<b>#' + esc(p.NomorPunggung) + '</b><i aria-hidden="true"></i>' : '') + esc(posisiTunggal(p.Posisi)) + '</span>' +
     '<span class="bp-bawah">' + (p.NamaPanggilan ? '<span class="bp-panggil">' + esc(p.NamaPanggilan) + '</span>' : '') +
@@ -931,10 +931,10 @@ function renderTim() {
 }
 
 function kartuPemainTim(p) {
-  const foto = urlAman(p.FotoKartu || p.FotoProfil);
+  const foto = urlAman(p.FotoProfil || p.FotoKartu);
   const meta = '<b>' + esc(posisiTunggal(p.Posisi)) + '</b>' + (p.Umur ? '<i aria-hidden="true">•</i>' + esc(p.Umur) + ' THN' : '');
   return '<a class="pk animasi-muncul" href="#pemain/' + encodeURIComponent(p.ID) + '" aria-label="Profil ' + esc(p.NamaLengkap) + '">' +
-    '<div class="pk-foto">' + (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.NamaLengkap) + '" loading="lazy">' : '<span class="pk-foto-kosong">' + ikon('i-user', 'ikon') + '</span>') + '</div>' +
+    '<div class="pk-foto latar-pemain" data-no="' + esc(p.NomorPunggung || '') + '">' + (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.NamaLengkap) + '" loading="lazy">' : '<span class="pk-foto-kosong">' + ikon('i-user', 'ikon') + '</span>') + '</div>' +
     '<div class="pk-info">' +
       '<div class="pk-baris">' + (p.NomorPunggung ? '<span class="pk-nomor">' + esc(p.NomorPunggung) + '</span>' : '') +
         '<div class="pk-nama-wadah">' + (p.NamaPanggilan ? '<span class="pk-panggil">' + esc(p.NamaPanggilan) + '</span>' : '') +
@@ -946,7 +946,7 @@ function kartuPemainTim(p) {
 
 // Coach & Officials: kartu bukan tautan (tidak membuka halaman profil).
 function kartuOfficialTim(p) {
-  const foto = urlAman(p.FotoKartu || p.FotoProfil);
+  const foto = urlAman(p.FotoProfil || p.FotoKartu);
   return '<div class="ht-official animasi-muncul">' +
     '<div class="ht-official-foto">' + (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.NamaLengkap) + '" loading="lazy">' : ikon('i-user', 'ikon')) + '</div>' +
     '<div class="ht-official-isi"><span class="ht-jabatan">' + esc(p.Jabatan || POSISI_OFFICIAL) + '</span>' +
@@ -2986,7 +2986,7 @@ function aturFieldOfficial() {
   $$('.khusus-official', form).forEach(function (el) { el.hidden = !official; });
   form.NomorPunggung.required = !official;
   form.Jabatan.required = official;
-  $('#label-foto-pemain').textContent = official ? 'Upload Foto' : 'Foto Kartu (halaman Tim)';
+  $('#label-foto-pemain').innerHTML = official ? 'Upload Foto' : 'Foto dengan Latar (opsional) <small class="field-bantu">Hanya dipakai bila Foto Pemain PNG kosong.</small>';
   $('#modal-form-judul').textContent = $('#modal-form-judul').textContent.replace(/(Pemain|Coach & Official)$/, official ? 'Coach & Official' : 'Pemain');
 }
 

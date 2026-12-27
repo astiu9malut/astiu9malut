@@ -3835,6 +3835,39 @@ h1, h2, h3, .hb-judul, .nav-link, .admin-link, .tombol-merah, .tombol-utama, .pk
 @media (max-width: 600px) { .hb-tim .bp-nama { font-size: 32px; } .hb-tim .bp-panggil { font-size: 10.5px; letter-spacing: 4px; } }
 /* ===== AKHIR BLOK: FONT_GAYA_PERSIJA ===== */
 
+/* ===== BLOK: LATAR_PEMAIN_OTOMATIS ===== */
+/* Latar kartu pemain dibuat otomatis oleh sistem: cukup unggah foto PNG transparan.
+   Pink khas ASTI, bidang diagonal lembut, cahaya di belakang kepala, dan nomor punggung samar. */
+.latar-pemain {
+  --lp-a: #F49ACB; --lp-b: #DB5AA2; --lp-c: #8E2463;
+  position: relative; isolation: isolate;
+  background:
+    radial-gradient(60% 45% at 50% 32%, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(118deg, rgba(255, 255, 255, 0) 0 46%, rgba(255, 255, 255, .10) 46% 64%, rgba(255, 255, 255, 0) 64%),
+    linear-gradient(62deg, rgba(0, 0, 0, 0) 0 58%, rgba(90, 10, 60, .14) 58% 78%, rgba(0, 0, 0, 0) 78%),
+    linear-gradient(160deg, var(--lp-a) 0%, var(--lp-b) 48%, var(--lp-c) 100%) !important;
+}
+html[data-tema="gelap"] .latar-pemain { --lp-a: #C9549A; --lp-b: #9B2F70; --lp-c: #4A1235; }
+.latar-pemain::before {
+  content: attr(data-no); position: absolute; right: -4%; top: 2%; z-index: -1;
+  font-family: var(--font-judul); font-weight: 700; font-size: clamp(120px, 22vw, 220px); line-height: .8; letter-spacing: -4px;
+  color: rgba(255, 255, 255, .14); pointer-events: none;
+}
+.latar-pemain img { object-fit: cover; object-position: center 12%; filter: drop-shadow(0 12px 18px rgba(60, 10, 40, .28)); }
+/* Kartu halaman Tim */
+.pk-foto.latar-pemain { background-color: transparent; }
+.pk-foto.latar-pemain img { position: relative; z-index: 1; }
+.pk-foto.latar-pemain::before { font-size: 150px; }
+.pk-foto.latar-pemain .pk-foto-kosong { color: rgba(255, 255, 255, .5); }
+/* Kartu poster Beranda: nomor samar di belakang, gradasi gelap tetap di bawah untuk nama */
+.hb-tim .bp.latar-pemain img { z-index: -1; }
+.hb-tim .bp.latar-pemain::before { z-index: -2; top: 10%; font-size: 190px; }
+.hb-tim .bp.latar-pemain::after { background: linear-gradient(0deg, rgba(20, 6, 16, .88) 0%, rgba(20, 6, 16, .45) 26%, rgba(20, 6, 16, 0) 50%); }
+.hb-tim .bp.latar-pemain .bp-kosong { color: rgba(255, 255, 255, .45); z-index: -1; }
+.field-bantu { display: block; margin-top: 2px; font-family: var(--font-isi); font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--hb-redup, var(--text-redup)); }
+@media (max-width: 600px) { .pk-foto.latar-pemain::before { font-size: 96px; } .hb-tim .bp.latar-pemain::before { font-size: 140px; } }
+/* ===== AKHIR BLOK: LATAR_PEMAIN_OTOMATIS ===== */
+
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }
