@@ -4000,6 +4000,11 @@ html.mode-admin #modal-dokumen .form-aksi-kiri .tombol-garis { min-width: 180px;
 .bix-pemain:hover image { opacity: .9; }
 .bix-pemain:focus-visible { outline: none; }
 .bix-pemain:focus-visible rect { stroke: #E5A82E; stroke-width: 3; }
+/* Pemilih pemain Best IX (admin) */
+.bix-slot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.bix-slot .field-bantu { grid-column: 1 / -1; }
+.bix-slot-item .field-label { font-size: 13px; color: var(--hb-pink); }
+@media (max-width: 600px) { .bix-slot { grid-template-columns: 1fr; } }
 /* ===== AKHIR BLOK: BEST_IX_OTOMATIS ===== */
 
 /* Cetak: hanya dokumen Buku Pemain */

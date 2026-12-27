@@ -350,25 +350,40 @@ function pasangPengaturan(p) {
 // ===== BLOK: BEST_IX_OTOMATIS =====
 // Grafik "Best IX of the Week" dibuat otomatis dari Formasi (mis. 3-2-1): kiper + pemain per baris
 // dipilih otomatis (penerima penghargaan sorotan diutamakan, lalu Tim Utama), posisi diatur sendiri.
-function pilihPemainBestIX(formasi, d) {
+// Formasi yang terlanjur diubah Google Sheets menjadi tanggal (3-2-1 -> 2001-02-03) dikembalikan ke bentuk aslinya.
+function normFormasi(v) {
+  const t = String(v || '').replace(/\s+/g, '');
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+  return m ? [Number(m[3]), Number(m[2]), Number(m[1]) % 100].join('-') : t;
+}
+
+function pilihPemainBestIX(formasi, d, pilihan) {
   const baris = String(formasi || '').split('-').map(Number).filter(function (n) { return n > 0; });
+  // Slot: 0 = kiper, lalu baris belakang ke depan. Pemain yang dipilih admin dipakai dulu, sisanya otomatis.
+  const pilih = String(pilihan || '').split(',');
+  const peta = {};
+  d.pemain.forEach(function (p) { if (!isOfficial(p)) peta[p.ID] = p; });
   const peraih = (d.penghargaan || []).map(function (x) { return x.PemainID; });
   const skor = function (p) { return (peraih.indexOf(p.ID) !== -1 ? 0 : 2) + (p.TimUtama === 'Ya' ? 0 : 1); };
   const pool = d.pemain.filter(function (p) { return !isOfficial(p); }).map(function (p, i) { return { p: p, i: i }; })
     .sort(function (a, b) { return skor(a.p) - skor(b.p) || a.i - b.i; }).map(function (x) { return x.p; });
   const dipakai = {};
+  const tetap = pilih.map(function (id) { const p = peta[String(id).trim()]; if (p && !dipakai[p.ID]) { dipakai[p.ID] = 1; return p; } return null; });
   const ambil = function (posisi, n) {
     const hasil = [];
     pool.forEach(function (p) { if (hasil.length < n && !dipakai[p.ID] && (!posisi || p.Posisi === posisi)) { dipakai[p.ID] = 1; hasil.push(p); } });
     return hasil;
   };
-  const kiper = ambil('Goalkeepers', 1);
   const grup = baris.length <= 2 ? ['Defenders', 'Forwards'] : baris.length === 3 ? ['Defenders', 'Midfielders', 'Forwards'] : ['Defenders', 'Midfielders', 'Midfielders', 'Forwards'];
-  const susunan = baris.map(function (n, i) { return ambil(grup[i] || 'Midfielders', n); });
-  // Kekurangan pemain di suatu posisi diisi dari pemain lain yang tersedia.
-  susunan.forEach(function (r, i) { if (r.length < baris[i]) Array.prototype.push.apply(r, ambil('', baris[i] - r.length)); });
-  if (!kiper.length) Array.prototype.push.apply(kiper, ambil('', 1));
-  return { kiper: kiper[0] || null, baris: susunan };
+  const isi = function (slot, posisi) { return tetap[slot] || ambil(posisi, 1)[0] || ambil('', 1)[0] || null; };
+  const kiper = isi(0, 'Goalkeepers');
+  let slot = 1;
+  const susunan = baris.map(function (n, i) {
+    const r = [];
+    for (let k = 0; k < n; k++) { const p = isi(slot++, grup[i] || 'Midfielders'); if (p) r.push(p); }
+    return r;
+  });
+  return { kiper: kiper, baris: susunan };
 }
 
 function namaPendek(p) {
@@ -377,8 +392,8 @@ function namaPendek(p) {
 }
 
 function htmlBestIX(s, d) {
-  const formasi = String(s.Formasi || '').replace(/\s+/g, '');
-  const pilih = pilihPemainBestIX(formasi, d);
+  const formasi = normFormasi(s.Formasi);
+  const pilih = pilihPemainBestIX(formasi, d, s.PemainBestIX);
   const hc = d.pemain.find(function (p) { return isOfficial(p) && /head coach/i.test(p.Jabatan || ''); }) || {};
   const pelatih = String(s.Pelatih || hc.NamaPanggilan || hc.NamaLengkap || '').replace(/^coach\s+/i, '').trim();
   const gw = String(s.Gameweek || '').trim();
@@ -491,7 +506,7 @@ function renderBeranda() {
 
   // Sorotan
   const s = d.sorotan;
-  const pakaiBestIX = !!(s && /^\d(-\d){1,3}$/.test(String(s.Formasi || '').replace(/\s+/g, '')));
+  const pakaiBestIX = !!(s && /^\d(-\d){1,3}$/.test(normFormasi(s.Formasi)));
   $('#totm-gambar').closest('.hb-totm').classList.toggle('bix-aktif', pakaiBestIX);
   $('#totm-gambar').innerHTML = pakaiBestIX ? htmlBestIX(s, d)
     : s && urlAman(s.GambarTeamOfTheMatch)
@@ -3075,7 +3090,38 @@ function bukaForm(nama, baris) {
   $('#modal-form-judul').textContent = (baris ? 'Ubah ' : 'Tambah ') + (JUDUL_FORM[nama] || '');
   if (nama === 'pemain') aturFieldOfficial();
   if (nama === 'surat') siapkanFormSurat(baris);
+  if (nama === 'sorotan') { form.Formasi.value = normFormasi(form.Formasi.value); siapkanSlotBestIX(); }
   bukaModal('modal-form');
+}
+
+// Pemilih pemain Best IX di form Sorotan: satu pilihan per posisi sesuai Formasi.
+// Pilihan disimpan berurutan di PemainBestIX (kiper, lalu baris belakang ke depan); "Otomatis" = dipilih sistem.
+function siapkanSlotBestIX() {
+  const form = $('#form-sorotan');
+  const wadah = $('#bix-slot');
+  if (!wadah) return;
+  const formasi = normFormasi(form.Formasi.value);
+  const valid = /^[1-6](-[0-6]){1,3}$/.test(formasi);
+  const lama = String(form.PemainBestIX.value || '').split(',');
+  if (!valid) { wadah.innerHTML = '<p class="field-bantu">Isi Formasi yang valid (misal 3-2-1) untuk memilih pemain.</p>'; return; }
+  const baris = formasi.split('-').map(Number);
+  const namaBaris = baris.length <= 2 ? ['Belakang', 'Depan'] : baris.length === 3 ? ['Belakang', 'Tengah', 'Depan'] : ['Belakang', 'Tengah', 'Tengah Depan', 'Depan'];
+  const grupBaris = baris.length <= 2 ? ['Defenders', 'Forwards'] : baris.length === 3 ? ['Defenders', 'Midfielders', 'Forwards'] : ['Defenders', 'Midfielders', 'Midfielders', 'Forwards'];
+  const pemain = (S.data.Pemain || []).filter(function (p) { return !isOfficial(p) && p.Status !== 'Nonaktif'; });
+  const opsi = function (grup, nilai) {
+    const urut = pemain.slice().sort(function (a, b) { return (a.Posisi === grup ? 0 : 1) - (b.Posisi === grup ? 0 : 1) || urutPosisi(a) - urutPosisi(b); });
+    return '<option value="">Otomatis</option>' + urut.map(function (p) {
+      return '<option value="' + esc(p.ID) + '"' + (p.ID === nilai ? ' selected' : '') + '>#' + esc(p.NomorPunggung || '-') + ' ' + esc(p.NamaLengkap) + ' (' + esc(posisiTunggal(p.Posisi)) + ')</option>';
+    }).join('');
+  };
+  const slot = [{ label: 'Kiper', grup: 'Goalkeepers' }];
+  baris.forEach(function (n, i) { for (let k = 0; k < n; k++) slot.push({ label: namaBaris[i] + ' ' + (k + 1), grup: grupBaris[i] }); });
+  wadah.innerHTML = slot.map(function (sl, i) {
+    return '<label class="field bix-slot-item"><span class="field-label">' + esc(sl.label) + '</span><select class="input" data-bix-slot="' + i + '">' + opsi(sl.grup, (lama[i] || '').trim()) + '</select></label>';
+  }).join('');
+  const simpan = function () { form.PemainBestIX.value = $$('[data-bix-slot]', wadah).map(function (x) { return x.value; }).join(',').replace(/,+$/, ''); };
+  $$('[data-bix-slot]', wadah).forEach(function (x) { x.onchange = simpan; });
+  simpan();
 }
 
 // Form Pemain: Posisi "Coach & Officials" menyederhanakan isian menjadi
@@ -3884,6 +3930,7 @@ function pasangEvent() {
   $('#filter-m4-posisi').addEventListener('change', renderM4);
   $('#filter-m4-status').addEventListener('change', renderM4);
   $('#filter-sorotan').addEventListener('change', renderPenghargaan);
+  $('#form-sorotan').Formasi.addEventListener('input', function () { clearTimeout(S.bixTimer); S.bixTimer = setTimeout(siapkanSlotBestIX, 300); });
   $('#filter-m7-tipe').addEventListener('change', renderM7);
   $('#cari-m10').addEventListener('input', cariM10);
   $('#filter-m10-status').addEventListener('change', renderM10);
