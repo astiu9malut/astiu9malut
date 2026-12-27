@@ -347,6 +347,95 @@ function pasangPengaturan(p) {
 
 
 // ===== BLOK: H1_BERANDA =====
+// ===== BLOK: BEST_IX_OTOMATIS =====
+// Grafik "Best IX of the Week" dibuat otomatis dari Formasi (mis. 3-2-1): kiper + pemain per baris
+// dipilih otomatis (penerima penghargaan sorotan diutamakan, lalu Tim Utama), posisi diatur sendiri.
+function pilihPemainBestIX(formasi, d) {
+  const baris = String(formasi || '').split('-').map(Number).filter(function (n) { return n > 0; });
+  const peraih = (d.penghargaan || []).map(function (x) { return x.PemainID; });
+  const skor = function (p) { return (peraih.indexOf(p.ID) !== -1 ? 0 : 2) + (p.TimUtama === 'Ya' ? 0 : 1); };
+  const pool = d.pemain.filter(function (p) { return !isOfficial(p); }).map(function (p, i) { return { p: p, i: i }; })
+    .sort(function (a, b) { return skor(a.p) - skor(b.p) || a.i - b.i; }).map(function (x) { return x.p; });
+  const dipakai = {};
+  const ambil = function (posisi, n) {
+    const hasil = [];
+    pool.forEach(function (p) { if (hasil.length < n && !dipakai[p.ID] && (!posisi || p.Posisi === posisi)) { dipakai[p.ID] = 1; hasil.push(p); } });
+    return hasil;
+  };
+  const kiper = ambil('Goalkeepers', 1);
+  const grup = baris.length <= 2 ? ['Defenders', 'Forwards'] : baris.length === 3 ? ['Defenders', 'Midfielders', 'Forwards'] : ['Defenders', 'Midfielders', 'Midfielders', 'Forwards'];
+  const susunan = baris.map(function (n, i) { return ambil(grup[i] || 'Midfielders', n); });
+  // Kekurangan pemain di suatu posisi diisi dari pemain lain yang tersedia.
+  susunan.forEach(function (r, i) { if (r.length < baris[i]) Array.prototype.push.apply(r, ambil('', baris[i] - r.length)); });
+  if (!kiper.length) Array.prototype.push.apply(kiper, ambil('', 1));
+  return { kiper: kiper[0] || null, baris: susunan };
+}
+
+function namaPendek(p) {
+  const n = String(p.NamaPanggilan || p.NamaLengkap || '').trim();
+  return (n.length > 12 ? n.split(/\s+/)[0] : n).toUpperCase();
+}
+
+function htmlBestIX(s, d) {
+  const formasi = String(s.Formasi || '').replace(/\s+/g, '');
+  const pilih = pilihPemainBestIX(formasi, d);
+  const hc = d.pemain.find(function (p) { return isOfficial(p) && /head coach/i.test(p.Jabatan || ''); }) || {};
+  const pelatih = String(s.Pelatih || hc.NamaPanggilan || hc.NamaLengkap || '').replace(/^coach\s+/i, '').trim();
+  const gw = String(s.Gameweek || '').trim();
+  const kaki = [gw ? (/^\d+$/.test(gw) ? 'Gameweek ' + gw : gw) : '', pelatih ? 'Coach: ' + pelatih : ''].filter(Boolean).join(' ') + (formasi ? (gw || pelatih ? ' | ' : '') + 'Formation: ' + formasi : '');
+  const logo = urlAman(ASET.logoPutih) || ASET.logoPutih || '';
+  let id = 0;
+  const penanda = function (p, x, y, r) {
+    if (!p) return '';
+    id++;
+    const foto = urlAman(p.FotoProfil || p.FotoKartu);
+    const nama = namaPendek(p);
+    const lebar = Math.max(64, nama.length * 13 + 26);
+    return '<a href="#pemain/' + encodeURIComponent(p.ID) + '" class="bix-pemain" aria-label="' + esc(p.NamaLengkap) + '">' +
+      '<clipPath id="bixk' + id + '"><circle cx="' + x + '" cy="' + y + '" r="' + r + '"/></clipPath>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 4) + '" fill="#fff"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#bixLatar)"/>' +
+      (foto ? '<image href="' + esc(foto) + '" x="' + (x - r) + '" y="' + (y - r * .92) + '" width="' + (2 * r) + '" height="' + (2 * r) + '" preserveAspectRatio="xMidYMin slice" clip-path="url(#bixk' + id + ')"/>'
+        : '<text x="' + x + '" y="' + (y + r * .34) + '" text-anchor="middle" class="bix-no-besar" font-size="' + r + '">' + esc(p.NomorPunggung || '') + '</text>') +
+      (p.NomorPunggung ? '<circle cx="' + (x + r * .78) + '" cy="' + (y - r * .72) + '" r="13" fill="#E5A82E" stroke="#fff" stroke-width="2.5"/><text x="' + (x + r * .78) + '" y="' + (y - r * .72 + 5) + '" text-anchor="middle" class="bix-no">' + esc(p.NomorPunggung) + '</text>' : '') +
+      '<rect x="' + (x - lebar / 2) + '" y="' + (y + r + 8) + '" width="' + lebar + '" height="26" rx="13" fill="#fff"/>' +
+      '<text x="' + x + '" y="' + (y + r + 27) + '" text-anchor="middle" class="bix-nama">' + esc(nama) + '</text></a>';
+  };
+  let pemain = '';
+  const nb = pilih.baris.length;
+  pilih.baris.forEach(function (r, i) {
+    const posY = { 1: [450], 2: [545, 330], 3: [545, 425, 285], 4: [560, 462, 364, 262] }[nb] || [545, 425, 285];
+    const y = posY[i];
+    const rad = nb >= 4 ? 27 : r.length >= 5 ? 30 : r.length === 4 ? 34 : 38;
+    r.forEach(function (p, k) { pemain += penanda(p, 110 + 530 * (k + 1) / (r.length + 1), Math.round(y), rad); });
+  });
+  pemain += penanda(pilih.kiper, 375, 668, 32);
+  return '<svg class="bix" viewBox="0 0 740 840" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Best IX of the Week ' + esc(s.NamaTurnamen || '') + ' formasi ' + esc(formasi) + '">' +
+    '<defs><linearGradient id="bixBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2449A"/><stop offset=".5" stop-color="#B7378F"/><stop offset="1" stop-color="#9E2A7E"/></linearGradient>' +
+    '<linearGradient id="bixLatar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F49ACB"/><stop offset="1" stop-color="#8E2463"/></linearGradient>' +
+    '<linearGradient id="bixPil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECE7EE"/></linearGradient></defs>' +
+    '<rect width="740" height="840" rx="34" fill="url(#bixBg)"/>' +
+    '<polygon points="0,0 300,0 0,260" fill="#fff" opacity=".07"/><polygon points="740,90 740,520 470,300" fill="#fff" opacity=".08"/>' +
+    '<polygon points="560,0 740,0 740,140" fill="#fff" opacity=".06"/><polygon points="0,560 220,840 0,840" fill="#000" opacity=".06"/><polygon points="740,620 740,840 520,840" fill="#fff" opacity=".05"/>' +
+    '<text x="370" y="88" text-anchor="middle" class="bix-judul1">ASTI U9 MALUT</text>' +
+    '<text x="352" y="158" text-anchor="end" class="bix-judul2">BEST IX</text>' +
+    '<text x="384" y="128" text-anchor="middle" class="bix-kecil">OF</text><text x="384" y="156" text-anchor="middle" class="bix-kecil">THE</text>' +
+    '<text x="416" y="158" text-anchor="start" class="bix-judul2">WEEK</text>' +
+    '<g fill="none" stroke="#fff" stroke-width="4">' +
+      '<path d="M110 728 V211 Q110 177 144 177 H606 Q640 177 640 211 V728"/>' +
+      '<line x1="110" y1="392" x2="640" y2="392"/><circle cx="375" cy="392" r="64"/>' +
+      '<rect x="233" y="642" width="284" height="86"/><rect x="305" y="694" width="140" height="34"/>' +
+      '<path d="M325 642 A52 52 0 0 1 425 642"/><line x1="108" y1="728" x2="642" y2="728"/>' +
+      '<rect x="345" y="728" width="60" height="8" stroke-width="3"/>' +
+    '</g><circle cx="375" cy="669" r="4" fill="#fff"/>' +
+    '<circle cx="375" cy="392" r="62" fill="#B7378F"/>' +
+    (logo ? '<image href="' + esc(logo) + '" x="315" y="332" width="120" height="120" preserveAspectRatio="xMidYMid meet"/>' : '') +
+    '<path d="M108 742 H642 V774 Q642 800 616 800 H134 Q108 800 108 774 Z" fill="url(#bixPil)"/>' +
+    '<text x="375" y="782" text-anchor="middle" class="bix-kaki"' + (kaki.length * 12.5 > 500 ? ' textLength="500" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(kaki) + '</text>' +
+    pemain + '</svg>';
+}
+// ===== AKHIR BLOK: BEST_IX_OTOMATIS =====
+
 function renderBeranda() {
   const d = S.publik;
   renderHero(d.slider);
@@ -402,7 +491,10 @@ function renderBeranda() {
 
   // Sorotan
   const s = d.sorotan;
-  $('#totm-gambar').innerHTML = s && urlAman(s.GambarTeamOfTheMatch)
+  const pakaiBestIX = !!(s && /^\d(-\d){1,3}$/.test(String(s.Formasi || '').replace(/\s+/g, '')));
+  $('#totm-gambar').closest('.hb-totm').classList.toggle('bix-aktif', pakaiBestIX);
+  $('#totm-gambar').innerHTML = pakaiBestIX ? htmlBestIX(s, d)
+    : s && urlAman(s.GambarTeamOfTheMatch)
     ? gambar(s.GambarTeamOfTheMatch, 'Team of the Match ' + s.NamaTurnamen, 'totm-img', 'totm')
     : '<p class="teks-kosong">Belum ada data</p>';
   $('#turnamen-judul').textContent = s ? s.NamaTurnamen : 'Sorotan Pertandingan';

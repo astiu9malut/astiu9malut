@@ -3980,6 +3980,28 @@ html.mode-admin #modal-dokumen .form-aksi-kiri .tombol-garis { min-width: 180px;
 }
 /* ===== AKHIR BLOK: ADMIN_FORM_FOTO_DOKUMEN ===== */
 
+/* ===== BLOK: BEST_IX_OTOMATIS ===== */
+.hb-totm.bix-aktif { background: transparent; border: 0; box-shadow: none; }
+.hb-totm.bix-aktif .hb-totm-label { display: none; }
+.hb .hb-totm.bix-aktif .totm-gambar { display: flex; align-items: center; justify-content: center; background: transparent; min-height: 0; }
+.bix { display: block; width: 100%; height: 100%; max-height: 100%; filter: drop-shadow(0 18px 30px rgba(80, 20, 60, .28)); }
+@media (min-width: 981px) { .hb .hb-totm.bix-aktif .totm-gambar { position: relative; } .hb .hb-totm.bix-aktif .bix { position: absolute; inset: 0; } }
+@media (max-width: 980px) { .bix { height: auto; } }
+.bix text { font-family: var(--font-judul); }
+.bix-judul1 { font-size: 64px; font-weight: 700; fill: #E5A82E; letter-spacing: 2px; }
+.bix-judul2 { font-size: 80px; font-weight: 700; fill: #fff; letter-spacing: 1px; }
+.bix-kecil { font-size: 25px; font-weight: 400; fill: #fff; letter-spacing: 1px; }
+.bix-kaki { font-size: 25px; font-weight: 500; fill: #3A3340; letter-spacing: 1px; }
+.bix-nama { font-size: 17px; font-weight: 700; fill: #B83C80; letter-spacing: .8px; }
+.bix-no { font-size: 15px; font-weight: 700; fill: #fff; }
+.bix-no-besar { font-weight: 700; fill: rgba(255, 255, 255, .85); }
+.bix-pemain { cursor: pointer; }
+.bix-pemain circle, .bix-pemain image { transition: opacity .2s ease; }
+.bix-pemain:hover image { opacity: .9; }
+.bix-pemain:focus-visible { outline: none; }
+.bix-pemain:focus-visible rect { stroke: #E5A82E; stroke-width: 3; }
+/* ===== AKHIR BLOK: BEST_IX_OTOMATIS ===== */
+
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }
