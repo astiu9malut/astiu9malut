@@ -456,9 +456,9 @@ function htmlBestIX(s, d) {
     '<rect x="100" y="737" width="550" height="40" fill="#fff" opacity=".07"/>' +
     '<rect x="100" y="170" width="550" height="580" fill="url(#bixHelai)"/><rect x="100" y="170" width="550" height="580" fill="url(#bixSorot)"/></g>' +
     '<text x="370" y="88" text-anchor="middle" class="bix-judul1">ASTI U9 MALUT</text>' +
-    '<text x="352" y="158" text-anchor="end" class="bix-judul2">BEST ' + angkaRomawi(jumlah) + '</text>' +
+    '<g class="bix-judul-baris"><text x="352" y="158" text-anchor="end" class="bix-judul2">BEST ' + angkaRomawi(jumlah) + '</text>' +
     '<text x="384" y="128" text-anchor="middle" class="bix-kecil">OF</text><text x="384" y="156" text-anchor="middle" class="bix-kecil">THE</text>' +
-    '<text x="416" y="158" text-anchor="start" class="bix-judul2">WEEK</text>' +
+    '<text x="416" y="158" text-anchor="start" class="bix-judul2">WEEK</text></g>' +
     '<g fill="none" stroke="#fff" stroke-width="4">' +
       '<path d="M110 728 V211 Q110 177 144 177 H606 Q640 177 640 211 V728"/>' +
       '<line x1="110" y1="392" x2="640" y2="392"/><circle cx="375" cy="392" r="64"/>' +
@@ -471,6 +471,18 @@ function htmlBestIX(s, d) {
     '<path d="M108 742 H642 V774 Q642 800 616 800 H134 Q108 800 108 774 Z" fill="url(#bixPil)"/>' +
     '<text x="375" y="782" text-anchor="middle" class="bix-kaki"' + (kaki.length * 12.5 > 500 ? ' textLength="500" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(kaki) + '</text>' +
     pemain + '</svg>';
+}
+// Judul "BEST VII OF THE WEEK" lebarnya berubah sesuai angka Romawi,
+// jadi barisnya diukur lalu digeser agar tepat di tengah kartu (x = 370).
+function pusatkanJudulBIX(root) {
+  $$('.bix-judul-baris', root).forEach(function (g) {
+    try {
+      g.removeAttribute('transform');
+      const k = g.getBBox();
+      if (!k.width) return;
+      g.setAttribute('transform', 'translate(' + (370 - (k.x + k.width / 2)).toFixed(1) + ' 0)');
+    } catch (e) { /* elemen belum tampil */ }
+  });
 }
 // ===== AKHIR BLOK: BEST_IX_OTOMATIS =====
 
@@ -535,6 +547,18 @@ function renderBeranda() {
     : s && urlAman(s.GambarTeamOfTheMatch)
     ? gambar(s.GambarTeamOfTheMatch, 'Team of the Match ' + s.NamaTurnamen, 'totm-img', 'totm')
     : '<p class="teks-kosong">Belum ada data</p>';
+  if (pakaiBestIX) {
+    const kotak = $('#totm-gambar');
+    const pusat = function () { pusatkanJudulBIX(kotak); };
+    pusat();
+    requestAnimationFrame(pusat);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(pusat);
+    if (!kotak._bixAmat) {
+      kotak._bixAmat = true;
+      window.addEventListener('hashchange', function () { setTimeout(pusat, 60); });
+      if ('ResizeObserver' in window) new ResizeObserver(pusat).observe(kotak);
+    }
+  }
   $('#turnamen-judul').textContent = s ? s.NamaTurnamen : 'Sorotan Pertandingan';
   $('#penghargaan-grid').innerHTML = d.penghargaan.length ? d.penghargaan.map(function (x, i) {
     return '<a class="hb-award" href="#pemain/' + encodeURIComponent(x.PemainID) + '">' +
