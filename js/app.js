@@ -182,6 +182,11 @@ function tglSingkat(t) { const p = pecahTgl(t); return p ? p.d + ' ' + BULAN[p.m
 function tglBio(t) { const p = pecahTgl(t); return p ? p.d + ' ' + BULAN[p.m - 1].toUpperCase() + ' ' + p.y : '-'; }
 function namaBulan(kunci) { const p = kunci.split('-'); return BULAN[+p[1] - 1] + ' ' + p[0]; }
 function posisiTunggal(p) { return String(p || '').replace(/s$/, ''); }
+// Nama posisi & jabatan dalam bahasa Indonesia (hanya tampilan; data di Sheets tetap).
+const POSISI_ID = { Goalkeepers: 'Penjaga Gawang', Defenders: 'Bek', Midfielders: 'Gelandang', Forwards: 'Penyerang', 'Coach & Officials': 'Pelatih & Ofisial' };
+const JABATAN_ID = { 'Team Manager': 'Manajer Tim', 'Head Coach': 'Pelatih Kepala', 'Assistant Coach': 'Asisten Pelatih', 'Analyst': 'Analis', 'Physical Coach': 'Pelatih Fisik', 'GK Coach': 'Pelatih Kiper', 'Team Secretary': 'Sekretaris Tim', 'Media Officer': 'Petugas Media', 'Photographer & Videographer': 'Fotografer & Videografer' };
+function namaPosisi(p) { return String(p || ''); }
+function namaJabatan(j) { return String(j || ''); }
 
 const pengamat = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entri) {
   entri.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('terlihat'); pengamat.unobserve(e.target); } });
@@ -904,7 +909,7 @@ function renderTim() {
 
   // Chip posisi (dengan jumlah)
   const opsi = [{ k: '', l: 'Semua', n: semua.length }].concat(POSISI.map(function (pos) {
-    return { k: pos, l: pos, n: pemain.filter(function (p) { return p.Posisi === pos; }).length };
+    return { k: pos, l: namaPosisi(pos), n: pemain.filter(function (p) { return p.Posisi === pos; }).length };
   }).filter(function (o) { return o.n; }));
   if (official.length) opsi.push({ k: POSISI_OFFICIAL, l: 'Official', n: official.length });
   if (opsi.every(function (o) { return o.k !== S.timPos; })) S.timPos = '';
@@ -947,10 +952,15 @@ function kartuPemainTim(p) {
 // Coach & Officials: kartu bukan tautan (tidak membuka halaman profil).
 function kartuOfficialTim(p) {
   const foto = urlAman(p.FotoProfil || p.FotoKartu);
-  return '<div class="ht-official animasi-muncul">' +
-    '<div class="ht-official-foto">' + (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.NamaLengkap) + '" loading="lazy">' : ikon('i-user', 'ikon')) + '</div>' +
-    '<div class="ht-official-isi"><span class="ht-jabatan">' + esc(p.Jabatan || POSISI_OFFICIAL) + '</span>' +
-    '<h3>' + esc(p.NamaLengkap) + '</h3>' + (p.NamaPanggilan ? '<span class="ht-panggil">' + esc(p.NamaPanggilan) + '</span>' : '') + '</div></div>';
+  return '<div class="ok-kartu animasi-muncul">' +
+    '<div class="ok-foto">' + (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.NamaLengkap) + '" loading="lazy">' : '<span class="ok-foto-kosong">' + ikon('i-user', 'ikon') + '</span>') +
+      '<span class="ok-badge">Official</span></div>' +
+    '<div class="ok-info">' +
+      '<span class="ok-panggil">' + (p.NamaPanggilan ? esc(p.NamaPanggilan) : '&nbsp;') + '</span>' +
+      '<h3 class="ok-nama" title="' + esc(p.NamaLengkap) + '">' + esc(p.NamaLengkap) + '</h3>' +
+      '<span class="ok-jabatan">' + esc(namaJabatan(p.Jabatan) || 'Official') + '</span>' +
+      '<span class="ok-staf">Technical Staff ' + ikon('i-perisai') + '</span>' +
+    '</div></div>';
 }
 
 function renderHasilTim() {
@@ -964,13 +974,13 @@ function renderHasilTim() {
   let html = POSISI.filter(function (x) { return !pos || x === pos; }).map(function (x) {
     const isi = semua.filter(function (p) { return p.Posisi === x && cocok(p); });
     if (!isi.length) return '';
-    return '<section class="ht-grup"><div class="ht-grup-kepala"><h2>' + esc(x) + '</h2><span>' + esc(LABEL_POSISI[x] || '') + ' · ' + isi.length + ' pemain</span></div>' +
+    return '<section class="ht-grup"><div class="ht-grup-kepala"><h2>' + esc(namaPosisi(x)) + '</h2><span>' + isi.length + ' Players</span></div>' +
       '<div class="ht-grid">' + isi.map(kartuPemainTim).join('') + '</div></section>';
   }).join('');
   if (!pos || pos === POSISI_OFFICIAL) {
     const off = semua.filter(function (p) { return isOfficial(p) && cocok(p); }).sort(function (a, b) { return urutJabatan(a) - urutJabatan(b); });
-    if (off.length) html += '<section class="ht-grup ht-grup-official"><div class="ht-grup-kepala"><h2>' + esc(POSISI_OFFICIAL) + '</h2><span>Pelatih & ofisial · ' + off.length + ' orang</span></div>' +
-      '<div class="ht-grid-official">' + off.map(kartuOfficialTim).join('') + '</div></section>';
+    if (off.length) html += '<section class="ht-grup ht-grup-official"><div class="ht-grup-kepala"><h2>' + esc(namaPosisi(POSISI_OFFICIAL)) + '</h2><span>' + off.length + ' Staff</span></div>' +
+      '<div class="ht-grid ht-grid-official">' + off.map(kartuOfficialTim).join('') + '</div></section>';
   }
   if (!html) {
     html = semua.length
@@ -2459,7 +2469,7 @@ function pasangBuku() {
 function renderProfil() {
   const p = S.publik.pemain.find(function (x) { return x.ID === S.profilId; });
   if (!p || isOfficial(p)) { toast('Pemain tidak ditemukan.', 'gagal'); pergi('tim', true); return; }
-  $('#profil-posisi').textContent = p.Posisi;
+  $('#profil-posisi').textContent = namaPosisi(p.Posisi);
   $('#profil-label').textContent = p.LabelAkademi || '';
   $('#profil-label').hidden = !p.LabelAkademi;
   $('#profil-nama').textContent = p.NamaLengkap;
@@ -2986,7 +2996,7 @@ function aturFieldOfficial() {
   $$('.khusus-official', form).forEach(function (el) { el.hidden = !official; });
   form.NomorPunggung.required = !official;
   form.Jabatan.required = official;
-  $('#label-foto-pemain').innerHTML = official ? 'Upload Foto' : 'Foto dengan Latar (opsional) <small class="field-bantu">Hanya dipakai bila Foto Pemain PNG kosong.</small>';
+  $('#label-foto-pemain').textContent = 'Upload Foto';
   $('#modal-form-judul').textContent = $('#modal-form-judul').textContent.replace(/(Pemain|Coach & Official)$/, official ? 'Coach & Official' : 'Pemain');
 }
 
@@ -3796,6 +3806,16 @@ function pasangEvent() {
   $('#form-gantipw').addEventListener('submit', kirimGantiPw);
   $('#btn-ganti-pw').addEventListener('click', function () { bukaGantiPw(false); });
   $('#btn-logout').addEventListener('click', keluar);
+  $('#btn-bersih-latar').addEventListener('click', async function () {
+    const ok = await konfirmasi('Hapus semua foto berlatar lama (Foto dengan Latar) untuk pemain yang sudah punya Foto PNG? File dipindahkan ke Sampah Google Drive (masih bisa dipulihkan 30 hari).', 'Ya, Bersihkan');
+    if (!ok) return;
+    const btn = this;
+    tombolMemuat(btn, true);
+    panggil('bersihkanFotoLatar').then(function (h) {
+      toast(h.dibersihkan ? h.dibersihkan + ' foto lama dibersihkan' + (h.diLuarFolder ? ' (' + h.diLuarFolder + ' file di luar folder aplikasi tidak dihapus)' : '') + '.' : 'Tidak ada foto lama yang perlu dibersihkan.', 'sukses');
+      muatMenu('m4', true);
+    }).catch(gagal).finally(function () { tombolMemuat(btn, false); });
+  });
   $('#btn-logout-hp').addEventListener('click', keluar);
 }
 

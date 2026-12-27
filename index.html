@@ -708,6 +708,7 @@
         <div class="kepala-menu">
           <h2 class="judul-section">Data Pemain</h2>
           <div class="aksi-menu">
+            <button class="tombol-garis tombol-kecil admin-saja" type="button" id="btn-bersih-latar" title="Hapus foto berlatar lama dari Google Drive untuk pemain yang sudah punya Foto PNG"><svg class="ikon-kecil"><use href="#i-hapus"/></svg> Bersihkan Foto Lama</button>
             <button class="tombol-garis tombol-kecil" type="button" data-buka-buku><svg class="ikon-kecil"><use href="#i-dokumen"/></svg> Buku Pemain</button>
             <button class="tombol-garis tombol-kecil" type="button" data-muat="m4"><svg class="ikon-kecil"><use href="#i-segar"/></svg> Muat ulang</button>
             <button class="tombol-utama admin-saja" type="button" data-form="pemain" id="btn-tambah-pemain"><svg class="ikon-kecil"><use href="#i-tambah"/></svg> Tambah Pemain</button>
@@ -1039,14 +1040,14 @@
           <label class="field khusus-pemain"><span class="field-label">Berat Badan (kg)</span><input class="input" name="BeratBadan" type="number" min="0" step="0.1"></label>
         </div>
         <div class="form-2">
-          <div class="field field-gambar" data-kolom="FotoKartu">
-            <span class="field-label" id="label-foto-pemain">Foto dengan Latar (opsional) <small class="field-bantu">Hanya dipakai bila Foto Pemain PNG kosong.</small></span>
+          <div class="field field-gambar khusus-official" data-kolom="FotoKartu">
+            <span class="field-label" id="label-foto-pemain">Upload Foto</span>
             <div class="pratinjau-gambar"><img alt="Pratinjau" hidden></div>
             <input class="input-file" type="file" accept="image/png,image/jpeg,image/webp" data-file="FotoKartu">
             <input class="input" name="FotoKartu" type="url" placeholder="atau URL https://...">
           </div>
           <div class="field field-gambar khusus-pemain" data-kolom="FotoProfil">
-            <span class="field-label">Foto Pemain (PNG transparan) <small class="field-bantu">Cukup ini saja: latar kartu dibuat otomatis &amp; dipakai di semua kartu dan profil.</small></span>
+            <span class="field-label">Foto Pemain (PNG transparan) <small class="field-bantu">Latar kartu dibuat otomatis &amp; dipakai di semua kartu dan profil. Foto lama otomatis dihapus dari Google Drive saat diganti.</small></span>
             <div class="pratinjau-gambar pratinjau-transparan"><img alt="Pratinjau" hidden></div>
             <input class="input-file" type="file" accept="image/png" data-file="FotoProfil">
             <input class="input" name="FotoProfil" type="url" placeholder="atau URL https://...">

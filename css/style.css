@@ -3868,6 +3868,54 @@ html[data-tema="gelap"] .latar-pemain { --lp-a: #C9549A; --lp-b: #9B2F70; --lp-c
 @media (max-width: 600px) { .pk-foto.latar-pemain::before { font-size: 96px; } .hb-tim .bp.latar-pemain::before { font-size: 140px; } }
 /* ===== AKHIR BLOK: LATAR_PEMAIN_OTOMATIS ===== */
 
+/* ===== BLOK: PENYESUAIAN_KARTU_DESEMBER ===== */
+/* 1) Nomor samar di latar kartu tidak lagi mepet/terpotong: ukuran mengikuti lebar kartu, diberi jarak tepi */
+.pk-foto.latar-pemain, .hb-tim .bp.latar-pemain { container-type: inline-size; }
+.latar-pemain::before { right: 10cqi; top: 9cqi; font-size: 40cqi !important; line-height: 1; letter-spacing: -1cqi; }
+.hb-tim .bp.latar-pemain::before { top: 18cqi; font-size: 44cqi !important; }
+
+/* 2) Sorotan seimbang: kolom kiri (Tim Terbaik Pertandingan) setinggi kolom kanan */
+@media (min-width: 981px) {
+  .hb-sorotan { grid-template-columns: minmax(0, .95fr) minmax(0, 1.3fr); align-items: stretch; }
+  .hb-totm { display: flex; flex-direction: column; min-height: 460px; background: linear-gradient(160deg, #C9549A, #8E2463); }
+  .hb .hb-totm .totm-gambar { position: relative; flex: 1; min-height: 0; background: transparent; }
+  .hb .hb-totm .totm-gambar img { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+  .hb-penghargaan { display: flex; flex-direction: column; }
+  .hb .hb-penghargaan .penghargaan-grid { flex: 1; align-items: stretch; }
+  .hb-award { height: 100%; }
+  .hb-award-isi { flex: 1; }
+  .hb-award-nilai { margin-top: auto; }
+}
+
+/* 3) Kartu Pelatih & Ofisial gaya referensi: foto tinggi, label "Ofisial", nama besar, jabatan, pita "Staf Teknis" */
+.ht-grid.ht-grid-official { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.ok-kartu { display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: var(--hb-kartu); border: 1px solid var(--hb-garis); box-shadow: var(--hb-bayang); transition: transform .25s ease, box-shadow .25s ease; }
+.ok-kartu:hover { transform: translateY(-4px); box-shadow: var(--hb-bayang-hover); }
+.ok-foto { position: relative; aspect-ratio: 4 / 4.4; overflow: hidden; background: linear-gradient(180deg, #ECE8EE 0%, #D9D3DE 100%); }
+html[data-tema="gelap"] .ok-foto { background: linear-gradient(180deg, #34303A 0%, #25212A 100%); }
+.ok-foto img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; transition: transform .5s ease; }
+.ok-kartu:hover .ok-foto img { transform: scale(1.04); }
+.ok-foto-kosong { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(120, 110, 130, .35); }
+.ok-foto-kosong .ikon { width: 88px; height: 88px; }
+.ok-badge { position: absolute; top: 14px; right: 14px; padding: 6px 12px; border-radius: 10px; background: rgba(255, 255, 255, .9); border: 1px solid rgba(0, 0, 0, .06); color: #2B2633; font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ok-info { flex: 1; display: flex; flex-direction: column; padding: 18px 20px 20px; }
+.ok-panggil { font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--hb-redup); }
+.ok-nama { margin: 2px 0 0; font-family: var(--font-judul); font-size: 28px; font-weight: 700; line-height: 1.05; letter-spacing: .5px; text-transform: uppercase; color: var(--hb-judul); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ok-jabatan { margin-top: 10px; font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--hb-pink); }
+.ok-staf { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 0 16px; border-radius: 14px; background: var(--hb-kartu2); border: 1px solid var(--hb-garis); font-family: var(--font-judul); font-size: 15px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--hb-judul); }
+.ok-staf .ikon-kecil { color: var(--hb-pink); }
+@media (max-width: 600px) {
+  .ht-grid.ht-grid-official { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ok-kartu { border-radius: 18px; }
+  .ok-badge { top: 8px; right: 8px; padding: 4px 8px; font-size: 10px; }
+  .ok-info { padding: 12px; }
+  .ok-panggil { font-size: 10px; }
+  .ok-nama { font-size: 18px; }
+  .ok-jabatan { margin-top: 6px; font-size: 10.5px; }
+  .ok-staf { margin-top: 12px; min-height: 38px; padding: 0 10px; font-size: 12px; }
+}
+/* ===== AKHIR BLOK: PENYESUAIAN_KARTU_DESEMBER ===== */
+
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }
