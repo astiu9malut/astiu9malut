@@ -3240,7 +3240,7 @@ function gambarGrafik(kunci, jenis, data, warna) {
     data: { labels: data.label, datasets: [{ data: data.nilai, backgroundColor: warna, borderRadius: jenis === 'bar' ? 10 : 0, maxBarThickness: 64, cutout: jenis === 'doughnut' ? '68%' : undefined, borderWidth: jenis === 'bar' ? 0 : 3, borderColor: warnaPermukaan }] },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: jenis !== 'bar', position: 'bottom', labels: { color: warnaTeks, usePointStyle: true, padding: 16, font: { family: 'Oswald', size: 13 } } } },
+      plugins: { legend: { display: jenis !== 'bar', position: 'bottom', labels: { color: warnaTeks, usePointStyle: true, padding: 16, font: { family: 'Plus Jakarta Sans', size: 13 } } } },
       scales: jenis === 'bar' ? { y: { beginAtZero: true, ticks: { precision: 0, color: warnaTeks, font: { family: 'Oswald' } }, grid: { color: warnaGaris }, border: { display: false } }, x: { ticks: { color: warnaTeks, font: { family: 'Oswald', size: 13 } }, grid: { display: false } } } : {}
     }
   });

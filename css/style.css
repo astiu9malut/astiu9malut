@@ -3667,30 +3667,7 @@ html[data-tema="gelap"] .hb-blok-tint::before { background: repeating-linear-gra
 }
 /* ===== AKHIR BLOK: PENYESUAIAN_HEADER_SPONSOR_GARIS ===== */
 
-/* ===== BLOK: FONT_ISIAN_NORMAL ===== */
-/* Kolom isian, placeholder, dan deskripsi header memakai Oswald dengan ketebalan normal (tidak bold) */
-input, textarea, select, .input, .login-input,
-.kontak-form .input, .hk .kontak-form .input, .ht-cari input {
-  font-family: var(--font-judul) !important; font-weight: 400 !important; letter-spacing: .3px !important;
-}
-input::placeholder, textarea::placeholder, .input::placeholder, .login-input::placeholder,
-.kontak-form .input::placeholder, .ht-cari input::placeholder {
-  font-family: var(--font-judul) !important; font-weight: 400 !important; letter-spacing: .3px !important; font-style: normal;
-}
-.hj-deskripsi { max-width: none; font-family: var(--font-judul); font-weight: 400; font-size: 17px; letter-spacing: .3px; line-height: 1.5; }
-@media (max-width: 600px) { .hj-deskripsi { font-size: 16px; } }
-/* ===== AKHIR BLOK: FONT_ISIAN_NORMAL ===== */
 
-/* ===== BLOK: FONT_SERAGAM_OSWALD ===== */
-/* Seluruh tulisan memakai Oswald. Di halaman publik, teks isi berketebalan normal (tidak bold);
-   judul (h1–h3) dan angka besar tetap tebal. */
-:root, html[data-tema="gelap"], html[data-tema="terang"] { --font-isi: 'Oswald', 'Arial Narrow', Arial, sans-serif; }
-body { letter-spacing: .2px; }
-:is(.hb, .hj, .ht, .pd, .hg, .hpr, .hk, #hal-profil, .situs-footer) :is(p, span, small, b, strong, em, a, label, li, i, div) { font-weight: 400 !important; }
-:is(.hb, .hj, .ht, .pd, .hg, .hpr, .hk, #hal-profil) :is(button, .tombol-merah, .pk-tombol, .hk-mini, .hk-sos, .ht-chip, .hb-tombol, .hj-tombol-putih, .hb-tombol-kaca, .hg-unduh, .pd-tautan-tombol, .tab-link) { font-weight: 500 !important; }
-:is(.hb, .hj, .ht, .pd, .hg, .hpr, .hk, #hal-profil) :is(h1, h2, h3),
-.pk-nomor, .ht-nomor, .hj-angka b, .hb-stat b, .hj-tgl b, .hb-jd-tgl b, .hb-hitung b, .hb-laga-tgl, .hb-pemain-no, .hb-award-no, .profil-nama, .bio-nilai, .pena-nama { font-weight: 700 !important; }
-/* ===== AKHIR BLOK: FONT_SERAGAM_OSWALD ===== */
 
 /* ===== BLOK: PEMILIH_TANGGAL_WAKTU ===== */
 /* Popup kalender & jam bergaya ASTI menggantikan tampilan bawaan Windows/browser. */
@@ -3828,6 +3805,35 @@ html[data-tema="gelap"] .lp-teks small { color: #A79FB0; }
 }
 @media (prefers-reduced-motion: reduce) { .hb-tim .bp, .bp img { transition: none; } }
 /* ===== AKHIR BLOK: KARTU_PEMAIN_BERANDA ===== */
+
+/* ===== BLOK: FONT_GAYA_PERSIJA ===== */
+/* Sistem huruf mengikuti persija.id: Oswald (judul, nama, angka, tombol), Plus Jakarta Sans (teks isi),
+   monospace sistem (label kecil: eyebrow, nama panggilan, keterangan). */
+:root, html[data-tema="gelap"], html[data-tema="terang"] {
+  --font-judul: 'Oswald', 'Arial Narrow', Arial, sans-serif;
+  --font-isi: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+}
+body { font-family: var(--font-isi); letter-spacing: 0; }
+input, textarea, select, .input, .login-input, .pt-tombol { font-family: var(--font-isi); font-weight: 500; letter-spacing: 0; }
+input::placeholder, textarea::placeholder { font-family: var(--font-isi); font-weight: 400; }
+/* Judul, nama, angka, tombol & navigasi: Oswald tebal */
+h1, h2, h3, .hb-judul, .nav-link, .admin-link, .tombol-merah, .tombol-utama, .pk-tombol { font-family: var(--font-judul); }
+.nav-link { font-weight: 700; letter-spacing: .6px; }
+/* Label kecil bergaya monospace */
+.hb-sub, .bp-panggil, .pk-panggil, .pk-meta, .hj-bagian-judul, .hk-sosial-judul, .sponsor-judul, .hp-grup-kepala span, .ht-grup-kepala span,
+.lp-teks small, .hb-gi-label, .hg-label, .hj-relatif, .pt-kolom-label, .admin .admin-judul::before, .admin .admin-nav::before {
+  font-family: var(--font-mono) !important; letter-spacing: 1.5px; text-transform: uppercase;
+}
+.hb-sub { font-size: 12px; font-weight: 700; letter-spacing: 2.5px; }
+.pk-meta b { font-weight: 700; }
+.hj-relatif, .hb-gi-label, .hg-label { font-size: 11px; letter-spacing: 1px; }
+/* Kartu poster Tim Utama di Beranda: Oswald 700 + panggilan monospace seperti referensi */
+.hb-tim .bp-nama { font-family: var(--font-judul); font-weight: 700; font-size: 40px; line-height: .98; letter-spacing: 1.5px; }
+.hb-tim .bp-panggil { font-weight: 700; font-size: 12px; letter-spacing: 5px; color: rgba(255, 255, 255, .8); }
+.hb-tim .bp-label, .hb-tim .bp-label b { font-family: var(--font-judul); font-weight: 700; letter-spacing: 1.2px; }
+@media (max-width: 600px) { .hb-tim .bp-nama { font-size: 32px; } .hb-tim .bp-panggil { font-size: 10.5px; letter-spacing: 4px; } }
+/* ===== AKHIR BLOK: FONT_GAYA_PERSIJA ===== */
 
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
