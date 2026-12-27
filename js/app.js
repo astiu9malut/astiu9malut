@@ -432,10 +432,8 @@ function renderBeranda() {
 
   // Tim utama
   const timUtama = d.pemain.filter(function (p) { return p.TimUtama === 'Ya' && !isOfficial(p); });
-  // Kartu pemain sama dengan halaman Tim (kartuPemainTim), tanpa animasi muncul.
-  $('#beranda-tim').innerHTML = timUtama.length ? timUtama.map(function (p) {
-    return kartuPemainTim(p).replace(' animasi-muncul', '');
-  }).join('') : '<p class="teks-kosong">Belum ada pemain tim utama</p>';
+  // Kartu Beranda berbeda dari halaman Tim: foto penuh, label nomor & posisi, nama besar di bawah.
+  $('#beranda-tim').innerHTML = timUtama.length ? timUtama.map(kartuPemainBeranda).join('') : '<p class="teks-kosong">Belum ada pemain tim utama</p>';
 
   // Sponsor
   $('#beranda-sponsor').innerHTML = d.sponsor.map(function (sp) {
@@ -450,6 +448,16 @@ function renderBeranda() {
 }
 
 // Kartu galeri khusus Beranda: gambar penuh dengan judul di atasnya.
+// Kartu pemain khusus Beranda (gaya poster): foto penuh, label #nomor | posisi, panggilan kecil, nama besar.
+function kartuPemainBeranda(p) {
+  const foto = urlAman(p.FotoKartu || p.FotoProfil);
+  return '<a class="bp" href="#pemain/' + encodeURIComponent(p.ID) + '" aria-label="Profil ' + esc(p.NamaLengkap) + '">' +
+    (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.NamaLengkap) + '" loading="lazy">' : '<span class="bp-kosong">' + ikon('i-user', 'ikon') + '</span>') +
+    '<span class="bp-label">' + (p.NomorPunggung ? '<b>#' + esc(p.NomorPunggung) + '</b><i aria-hidden="true"></i>' : '') + esc(posisiTunggal(p.Posisi)) + '</span>' +
+    '<span class="bp-bawah">' + (p.NamaPanggilan ? '<span class="bp-panggil">' + esc(p.NamaPanggilan) + '</span>' : '') +
+    '<span class="bp-nama">' + esc(p.NamaLengkap) + '</span></span></a>';
+}
+
 function kartuGaleriBeranda(g) {
   const video = g.Tipe === 'Video';
   const thumb = urlAman(g.Thumbnail) || (video ? thumbYoutube(g.LinkURL) : '');
@@ -3791,6 +3799,244 @@ function pasangEvent() {
   $('#btn-logout-hp').addEventListener('click', keluar);
 }
 
+// ===== BLOK: PEMILIH_TANGGAL_WAKTU =====
+// Pengganti kalender & jam bawaan browser/Windows dengan popup bergaya ASTI (pink, terang/gelap).
+// Input asli (type=date/time) tetap menjadi sumber nilai (YYYY-MM-DD / HH:MM), jadi semua logika form tidak berubah.
+const PT_HARI = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+const PT = { input: null, jenis: '', bulan: null, mode: 'hari' };
+const ptNilaiAsli = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+
+function ptZ(n) { return String(n).padStart(2, '0'); }
+function ptIso(y, m, d) { return y + '-' + ptZ(m + 1) + '-' + ptZ(d); }
+function ptHariIni() { const t = new Date(); return ptIso(t.getFullYear(), t.getMonth(), t.getDate()); }
+
+function ptTeks(input) {
+  const v = input.value;
+  if (input.dataset.pt === 'time') return /^\d{2}:\d{2}/.test(v) ? v.slice(0, 5) + ' WIT' : '';
+  return v ? tglPanjang(v) : '';
+}
+
+function ptSegarkan(input) {
+  const tombol = input._ptTombol;
+  if (!tombol) return;
+  const t = ptTeks(input);
+  $('.pt-teks', tombol).textContent = t || (input.dataset.pt === 'time' ? 'Pilih jam' : 'Pilih tanggal');
+  tombol.classList.toggle('pt-kosong', !t);
+  tombol.classList.toggle('salah', input.classList.contains('salah'));
+}
+
+function pasangPemilih(input) {
+  if (input._ptTombol || input.type === 'hidden') return;
+  const jenis = input.type === 'time' ? 'time' : 'date';
+  input.dataset.pt = jenis;
+  input.classList.add('pt-asli');
+  input.tabIndex = -1;
+  input.setAttribute('aria-hidden', 'true');
+  const tombol = document.createElement('button');
+  tombol.type = 'button';
+  tombol.className = 'input pt-tombol';
+  tombol.setAttribute('aria-haspopup', 'dialog');
+  tombol.innerHTML = '<span class="pt-teks"></span>' + ikon(jenis === 'time' ? 'i-jam' : 'i-kalender', 'ikon-kecil pt-ikon');
+  input.insertAdjacentElement('afterend', tombol);
+  input._ptTombol = tombol;
+  // Nilai yang diisi lewat kode (form ubah, reset) ikut tampil di tombol.
+  Object.defineProperty(input, 'value', {
+    configurable: true,
+    get: function () { return ptNilaiAsli.get.call(this); },
+    set: function (v) { ptNilaiAsli.set.call(this, v); ptSegarkan(this); }
+  });
+  input.addEventListener('focus', function () { tombol.focus(); });
+  input.addEventListener('change', function () { ptSegarkan(input); });
+  new MutationObserver(function () { ptSegarkan(input); }).observe(input, { attributes: true, attributeFilter: ['class'] });
+  if (input.form && !input.form._ptReset) {
+    input.form._ptReset = true;
+    input.form.addEventListener('reset', function () {
+      const f = this;
+      setTimeout(function () { $$('.pt-asli', f).forEach(ptSegarkan); }, 0);
+    });
+  }
+  tombol.addEventListener('click', function () { if (PT.input === input) ptTutup(); else ptBuka(input); });
+  tombol.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ptBuka(input); }
+  });
+  ptSegarkan(input);
+}
+
+function ptPopup() {
+  let el = document.getElementById('pt-popup');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'pt-popup';
+  el.className = 'pt-popup';
+  el.setAttribute('role', 'dialog');
+  el.hidden = true;
+  document.body.appendChild(el);
+  el.addEventListener('click', ptKlik);
+  el.addEventListener('keydown', ptTombolKeyboard);
+  document.addEventListener('mousedown', function (e) {
+    if (!PT.input || el.contains(e.target) || e.target.closest('.pt-tombol') === PT.input._ptTombol) return;
+    ptTutup();
+  });
+  window.addEventListener('resize', ptPosisi);
+  document.addEventListener('scroll', ptPosisi, true);
+  return el;
+}
+
+function ptBuka(input) {
+  const el = ptPopup();
+  PT.input = input;
+  PT.jenis = input.dataset.pt;
+  PT.mode = 'hari';
+  const p = pecahTgl(input.value || ptHariIni());
+  PT.bulan = { y: p.y, m: p.m - 1 };
+  el.setAttribute('aria-label', PT.jenis === 'time' ? 'Pilih jam' : 'Pilih tanggal');
+  ptGambar();
+  el.hidden = false;
+  input._ptTombol.setAttribute('aria-expanded', 'true');
+  input._ptTombol.classList.add('pt-buka');
+  ptPosisi();
+  const fokus = $('.pt-terpilih', el) || $('.pt-hariini', el) || $('button', el);
+  if (fokus) fokus.focus({ preventScroll: true });
+  if (PT.jenis === 'time') $$('.pt-kolom', el).forEach(function (k) { const s = $('.pt-terpilih', k); if (s) k.scrollTop = s.offsetTop - k.clientHeight / 2 + 20; });
+}
+
+function ptTutup(kembaliFokus) {
+  const el = document.getElementById('pt-popup');
+  if (el) el.hidden = true;
+  if (PT.input) {
+    PT.input._ptTombol.setAttribute('aria-expanded', 'false');
+    PT.input._ptTombol.classList.remove('pt-buka');
+    if (kembaliFokus) PT.input._ptTombol.focus();
+  }
+  PT.input = null;
+}
+
+function ptPosisi() {
+  const el = document.getElementById('pt-popup');
+  if (!el || el.hidden || !PT.input) return;
+  const r = PT.input._ptTombol.getBoundingClientRect();
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+  let top = r.bottom + 8;
+  if (top + h > window.innerHeight - 8 && r.top - h - 8 > 8) top = r.top - h - 8;
+  el.style.left = left + 'px';
+  top = Math.min(top, window.innerHeight - h - 8);
+  el.style.top = Math.max(8, top) + 'px';
+}
+
+function ptGambar() {
+  const el = document.getElementById('pt-popup');
+  if (PT.jenis === 'time') { el.innerHTML = ptHtmlJam(); return; }
+  el.innerHTML = PT.mode === 'bulan' ? ptHtmlBulan() : ptHtmlHari();
+}
+
+function ptHtmlHari() {
+  const y = PT.bulan.y, m = PT.bulan.m;
+  const nilai = PT.input.value, hariIni = ptHariIni();
+  const min = PT.input.min || '', max = PT.input.max || '';
+  const awal = (new Date(y, m, 1).getDay() + 6) % 7;
+  const jumlah = new Date(y, m + 1, 0).getDate();
+  let sel = '';
+  const sel_total = Math.ceil((awal + jumlah) / 7) * 7;
+  for (let i = 0; i < sel_total; i++) {
+    const dt = new Date(y, m, 1 - awal + i);
+    const iso = ptIso(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    const luar = dt.getMonth() !== m;
+    const mati = (min && iso < min) || (max && iso > max);
+    sel += '<button type="button" class="pt-hari' + (luar ? ' pt-luar' : '') + (iso === hariIni ? ' pt-hariini' : '') + (iso === nilai ? ' pt-terpilih' : '') +
+      '" data-pt-tgl="' + iso + '"' + (mati ? ' disabled' : '') + ' aria-label="' + esc(tglPanjang(iso)) + '"' + (iso === nilai ? ' aria-pressed="true"' : '') + '>' + dt.getDate() + '</button>';
+  }
+  return '<div class="pt-kepala"><button type="button" class="pt-nav" data-pt-geser="-1" aria-label="Bulan sebelumnya">' + ikon('i-kiri') + '</button>' +
+    '<button type="button" class="pt-judul" data-pt-mode="bulan" aria-label="Pilih bulan dan tahun">' + BULAN[m] + ' ' + y + ikon('i-chevron', 'ikon-kecil') + '</button>' +
+    '<button type="button" class="pt-nav" data-pt-geser="1" aria-label="Bulan berikutnya">' + ikon('i-kanan') + '</button></div>' +
+    '<div class="pt-minggu">' + PT_HARI.map(function (h, i) { return '<span' + (i === 6 ? ' class="pt-libur"' : '') + '>' + h + '</span>'; }).join('') + '</div>' +
+    '<div class="pt-grid">' + sel + '</div>' +
+    '<div class="pt-kaki"><button type="button" class="pt-teks-tombol" data-pt-aksi="hapus">Hapus</button><button type="button" class="pt-teks-tombol pt-utama" data-pt-aksi="hariini">Hari ini</button></div>';
+}
+
+function ptHtmlBulan() {
+  const y = PT.bulan.y;
+  return '<div class="pt-kepala"><button type="button" class="pt-nav" data-pt-tahun="-10" aria-label="Mundur 10 tahun">«</button>' +
+    '<button type="button" class="pt-nav" data-pt-tahun="-1" aria-label="Tahun sebelumnya">' + ikon('i-kiri') + '</button>' +
+    '<span class="pt-judul pt-judul-tahun">' + y + '</span>' +
+    '<button type="button" class="pt-nav" data-pt-tahun="1" aria-label="Tahun berikutnya">' + ikon('i-kanan') + '</button>' +
+    '<button type="button" class="pt-nav" data-pt-tahun="10" aria-label="Maju 10 tahun">»</button></div>' +
+    '<div class="pt-grid-bulan">' + BULAN.map(function (b, i) {
+      return '<button type="button" class="pt-bulan' + (i === PT.bulan.m ? ' pt-terpilih' : '') + '" data-pt-bulan="' + i + '">' + b.slice(0, 3) + '</button>';
+    }).join('') + '</div>' +
+    '<div class="pt-kaki"><button type="button" class="pt-teks-tombol" data-pt-mode="hari">Kembali</button></div>';
+}
+
+function ptHtmlJam() {
+  const v = /^(\d{2}):(\d{2})/.exec(PT.input.value || '');
+  const jj = v ? +v[1] : -1, mm = v ? +v[2] : -1;
+  let kolJam = '', kolMenit = '';
+  for (let h = 0; h < 24; h++) kolJam += '<button type="button" class="pt-opsi' + (h === jj ? ' pt-terpilih' : '') + '" data-pt-jam="' + h + '">' + ptZ(h) + '</button>';
+  for (let n = 0; n < 60; n++) kolMenit += '<button type="button" class="pt-opsi' + (n === mm ? ' pt-terpilih' : '') + (n % 5 ? ' pt-menit-kecil' : '') + '" data-pt-menit="' + n + '">' + ptZ(n) + '</button>';
+  const cepat = ['07:00', '08:00', '09:00', '13:00', '15:30', '16:00'];
+  return '<div class="pt-kepala pt-kepala-jam"><span class="pt-judul pt-judul-tahun">' + (v ? v[1] + ':' + v[2] : '--:--') + ' <small>WIT</small></span></div>' +
+    '<div class="pt-cepat">' + cepat.map(function (c) { return '<button type="button" class="pt-chip" data-pt-cepat="' + c + '">' + c + '</button>'; }).join('') + '</div>' +
+    '<div class="pt-jam"><div class="pt-kolom" aria-label="Jam"><span class="pt-kolom-label">Jam</span>' + kolJam + '</div>' +
+    '<div class="pt-kolom" aria-label="Menit"><span class="pt-kolom-label">Menit</span>' + kolMenit + '</div></div>' +
+    '<div class="pt-kaki"><button type="button" class="pt-teks-tombol" data-pt-aksi="hapus">Hapus</button><button type="button" class="pt-teks-tombol pt-utama" data-pt-aksi="selesai">Selesai</button></div>';
+}
+
+function ptSetel(nilai, tutup) {
+  const input = PT.input;
+  input.value = nilai;
+  input.classList.remove('salah');
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+  if (tutup) ptTutup(true);
+}
+
+function ptKlik(e) {
+  const b = e.target.closest('button');
+  if (!b || b.disabled || !PT.input) return;
+  const d = b.dataset;
+  if (d.ptTgl) { ptSetel(d.ptTgl, true); return; }
+  if (d.ptGeser) { const t = new Date(PT.bulan.y, PT.bulan.m + Number(d.ptGeser), 1); PT.bulan = { y: t.getFullYear(), m: t.getMonth() }; ptGambar(); return; }
+  if (d.ptMode) { PT.mode = d.ptMode; ptGambar(); ptPosisi(); return; }
+  if (d.ptTahun) { PT.bulan.y += Number(d.ptTahun); ptGambar(); return; }
+  if (d.ptBulan) { PT.bulan.m = Number(d.ptBulan); PT.mode = 'hari'; ptGambar(); ptPosisi(); return; }
+  if (d.ptJam || d.ptMenit) {
+    const v = /^(\d{2}):(\d{2})/.exec(PT.input.value || '') || [0, '08', '00'];
+    const h = d.ptJam !== undefined ? ptZ(d.ptJam) : v[1];
+    const n = d.ptMenit !== undefined ? ptZ(d.ptMenit) : v[2];
+    const kolom = b.closest('.pt-kolom'), gulir = kolom.scrollTop;
+    ptSetel(h + ':' + n, false);
+    ptGambar();
+    $$('.pt-kolom', document.getElementById('pt-popup'))[d.ptJam !== undefined ? 0 : 1].scrollTop = gulir;
+    const lain = $$('.pt-kolom', document.getElementById('pt-popup'))[d.ptJam !== undefined ? 1 : 0];
+    const s = $('.pt-terpilih', lain); if (s && !lain.scrollTop) lain.scrollTop = s.offsetTop - lain.clientHeight / 2 + 20;
+    return;
+  }
+  if (d.ptCepat) { ptSetel(d.ptCepat, true); return; }
+  if (d.ptAksi === 'hapus') { ptSetel('', true); return; }
+  if (d.ptAksi === 'hariini') { ptSetel(ptHariIni(), true); return; }
+  if (d.ptAksi === 'selesai') { ptTutup(true); }
+}
+
+function ptTombolKeyboard(e) {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ptTutup(true); return; }
+  const h = e.target.closest('.pt-hari');
+  if (!h) return;
+  const geser = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  if (!geser) return;
+  e.preventDefault();
+  const p = pecahTgl(h.dataset.ptTgl);
+  const t = new Date(p.y, p.m - 1, p.d + geser);
+  const iso = ptIso(t.getFullYear(), t.getMonth(), t.getDate());
+  if (t.getMonth() !== PT.bulan.m || t.getFullYear() !== PT.bulan.y) { PT.bulan = { y: t.getFullYear(), m: t.getMonth() }; ptGambar(); }
+  const tujuan = $('.pt-hari[data-pt-tgl="' + iso + '"]', document.getElementById('pt-popup'));
+  if (tujuan) tujuan.focus();
+}
+
+function pasangSemuaPemilih(akar) {
+  $$('input[type="date"], input[type="time"]', akar || document).forEach(pasangPemilih);
+}
+// ===== AKHIR BLOK: PEMILIH_TANGGAL_WAKTU =====
+
 // ===== BLOK: TEMA =====
 // Hanya dua mode: Terang dan Gelap. Pilihan disimpan di localStorage (per perangkat).
 // Kunjungan pertama (belum pernah memilih) mengikuti mode perangkat saat itu, lalu tetap sampai diganti.
@@ -3830,6 +4076,7 @@ function pasangTema() {
 
 function mulai() {
   pasangTema();
+  pasangSemuaPemilih();
   pasangEvent();
   pasangAset(ASET);
   perbaruiNavLogin();
