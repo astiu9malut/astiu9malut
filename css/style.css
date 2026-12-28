@@ -4060,6 +4060,15 @@ html[data-tema="gelap"] .ps-popup { --ps-kartu: #221D27; --ps-kartu2: #2A2430; -
   .ht-grid .pk-tombol { font-size: 10px; padding: 0 8px; }
 }
 /* ===== AKHIR BLOK: TIM_HP_2_KOLOM ===== */
+/* ===== BLOK: FOKUS_KOLOM_CARI ===== */
+/* Kolom cari sudah punya cincin fokus pink pada bingkainya (focus-within),
+   jadi kotak garis (outline) pada input di dalamnya dihilangkan agar tidak dobel. */
+.cari input:focus, .cari input:focus-visible,
+.admin .cari input:focus-visible,
+.ht-cari input:focus, .ht-cari input:focus-visible,
+.ps-cari input:focus, .ps-cari input:focus-visible { outline: 0 !important; box-shadow: none !important; }
+.ps-cari:focus-within { border-color: var(--hb-pink, #E879B9); box-shadow: 0 0 0 3px rgba(232, 121, 185, .18); }
+/* ===== AKHIR BLOK: FOKUS_KOLOM_CARI ===== */
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }
