@@ -215,9 +215,11 @@ function pergi(tujuan, ganti) {
   const h = String(tujuan || 'beranda').replace(/^#/, '') || 'beranda';
   if (h === S.hash && !ganti) { rute(); return; }
   S.hash = h;
-  if (location.hash.slice(1) !== h) {
-    if (ganti) history.replaceState(null, '', '#' + h);
-    else history.pushState(null, '', '#' + h);
+  if ((location.hash.slice(1) || 'beranda') !== h || location.hash === '#beranda') {
+    // Beranda memakai alamat bersih (astiu9malut.vercel.app/) tanpa "#beranda".
+    const url = h === 'beranda' ? location.pathname + location.search : '#' + h;
+    if (ganti) history.replaceState(null, '', url);
+    else history.pushState(null, '', url);
   }
   rute();
 }
@@ -4472,6 +4474,7 @@ function mulai() {
   amati();
   muatDataPublik();
   S.hash = location.hash.slice(1) || 'beranda';
+  if (location.hash === '#beranda') history.replaceState(null, '', location.pathname + location.search);
   const ikutiHash = function () {
     const h = location.hash.slice(1) || 'beranda';
     if (h === S.hash) return;

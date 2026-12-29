@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /README.md
+Disallow: /PANDUAN-INSTALASI.md
+
+Sitemap: https://astiu9malut.vercel.app/sitemap.xml
