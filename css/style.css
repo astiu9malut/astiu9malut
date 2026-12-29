@@ -4069,6 +4069,15 @@ html[data-tema="gelap"] .ps-popup { --ps-kartu: #221D27; --ps-kartu2: #2A2430; -
 .ps-cari input:focus, .ps-cari input:focus-visible { outline: 0 !important; box-shadow: none !important; }
 .ps-cari:focus-within { border-color: var(--hb-pink, #E879B9); box-shadow: 0 0 0 3px rgba(232, 121, 185, .18); }
 /* ===== AKHIR BLOK: FOKUS_KOLOM_CARI ===== */
+/* ===== BLOK: PANAH_TIM_UTAMA ===== */
+/* Tombol geser Tim Utama: berdampingan di kanan judul (tidak terpencar ke dua sisi di HP) */
+.hb-kepala-aksi { margin-left: auto; }
+.hb-kepala-aksi .hb-bulat { flex-shrink: 0; }
+@media (max-width: 760px) {
+  .hb-kepala-aksi { width: auto; justify-content: flex-end; flex-wrap: nowrap; gap: 8px; }
+  .hb-kepala-aksi .hb-bulat { width: 42px; height: 42px; }
+}
+/* ===== AKHIR BLOK: PANAH_TIM_UTAMA ===== */
 /* Cetak: hanya dokumen Buku Pemain */
 @page bkLanskap { size: A4 landscape; margin: 0; }
 @page bkPotret { size: A4 portrait; margin: 0; }
